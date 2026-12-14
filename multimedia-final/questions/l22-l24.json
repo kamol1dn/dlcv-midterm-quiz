@@ -918,5 +918,90 @@
   ],
   "why": "50 000 train + 10 000 test. The second option is MNIST.",
   "source": "L24 slide 61"
+ },
+ {
+  "id": "mf24-019",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Adaptive pooling",
+  "kind": "concept",
+  "q": "With adaptive pooling, which quantity do you fix and which does the layer work out?",
+  "choices": [
+   "You fix the output size; it works out window and stride",
+   "You fix the window size; it works out the output size",
+   "You fix the stride; it works out window and padding",
+   "You fix the padding; it works out the output channels"
+  ],
+  "why": "Adaptive pooling: you pick the output size, and the window and stride follow from the input size. Ordinary pooling is the other way round.",
+  "source": "L24 slide 40 (window rule as in PyTorch)",
+  "star": true,
+  "star_note": "on a second copy of the final-exam topic list (\"Adaptive Pooling\")"
+ },
+ {
+  "id": "mf24-020",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Adaptive pooling",
+  "kind": "concept",
+  "q": "Global average pooling is the same as adaptive average pooling with which output size?",
+  "choices": [
+   "1 × 1 per channel",
+   "2 × 2 per channel",
+   "The input size halved",
+   "The same size as the input"
+  ],
+  "why": "GAP averages the whole map into one number per channel, which is adaptive average pooling to 1 × 1.",
+  "source": "L24 slides 39–40",
+  "star": true,
+  "star_note": "on a second copy of the final-exam topic list (\"Adaptive Pooling\")"
+ },
+ {
+  "id": "mf24-021",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Adaptive pooling",
+  "kind": "calc",
+  "q": "Adaptive pooling takes a 4 × 4 map to 2 × 2. What windows does it use?",
+  "choices": [
+   "2 × 2 windows, stride 2, no overlap",
+   "3 × 3 windows, stride 1, overlapping",
+   "2 × 2 windows, stride 1, overlapping",
+   "4 × 4 window, applied twice"
+  ],
+  "why": "N = 4, M = 2: cells cover indices 0–1 and 2–3, the same as ordinary 2 × 2 stride-2 pooling.",
+  "source": "L24 slide 40 (window rule as in PyTorch)",
+  "star": true,
+  "star_note": "on a second copy of the final-exam topic list (\"Adaptive Pooling\")"
+ },
+ {
+  "id": "mf24-022",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Adaptive pooling",
+  "kind": "calc",
+  "q": "Adaptive pooling takes a 5 × 5 map to 2 × 2 (PyTorch rule). Which input rows does output row 0 pool?",
+  "choices": [
+   "Rows 0–2, overlapping row 2 with output row 1",
+   "Rows 0–1, with row 4 dropped at the end",
+   "Rows 0–2, with no overlap with output row 1",
+   "Rows 0–4, the whole map for every output cell"
+  ],
+  "why": "floor(0·5/2) = 0 to ceil(1·5/2) = 3, so rows 0–2; output row 1 takes rows 2–4. The 3 × 3 windows overlap on row 2.",
+  "source": "L24 slide 40 (window rule as in PyTorch)",
+  "star": true,
+  "star_note": "on a second copy of the final-exam topic list (\"Adaptive Pooling\")"
+ },
+ {
+  "id": "mf24-023",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Adaptive pooling",
+  "kind": "concept",
+  "q": "Why put adaptive pooling before the fully connected layers?",
+  "choices": [
+   "Inputs of any size give the same pooled size for the FC layer",
+   "It adds learned weights that make the FC layer more accurate",
+   "It doubles the feature map so the FC layer sees more detail",
+   "It replaces the activation function between the two layers"
+  ],
+  "why": "A dense layer needs a fixed input length. Adaptive pooling always outputs the chosen size, so images of different sizes still fit. It has no parameters.",
+  "source": "L24 slide 40 (window rule as in PyTorch)",
+  "star": true,
+  "star_note": "on a second copy of the final-exam topic list (\"Adaptive Pooling\")"
  }
 ]

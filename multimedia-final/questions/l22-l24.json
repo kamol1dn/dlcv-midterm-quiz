@@ -1,0 +1,922 @@
+[
+ {
+  "id": "mf22-001",
+  "chapter": "L22 · Deep learning",
+  "topic": "Softmax",
+  "kind": "concept",
+  "q": "The outputs of a softmax layer:",
+  "choices": [
+   "Are in (0, 1) and sum to 1",
+   "Are 0 or 1 only",
+   "Are in (−1, 1)",
+   "Any real number, positive or negative"
+  ],
+  "why": "A probability distribution over the classes.",
+  "source": "L22 slide 47",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-002",
+  "chapter": "L22 · Deep learning",
+  "topic": "Softmax",
+  "kind": "concept",
+  "q": "The softmax of logit zᵢ is:",
+  "choices": [
+   "e^zᵢ / Σⱼ e^zⱼ",
+   "zᵢ / Σⱼ zⱼ",
+   "1 / (1 + e^−zᵢ)",
+   "max(0, zᵢ)"
+  ],
+  "why": "Exponentiate, then normalise. 1/(1 + e^−z) is the sigmoid, max(0, z) is ReLU.",
+  "source": "L22 slide 47",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-003",
+  "chapter": "L22 · Deep learning",
+  "topic": "Softmax",
+  "kind": "calc",
+  "q": "Softmax of the logits (2, 1, 0)?",
+  "choices": [
+   "(0.665, 0.245, 0.090)",
+   "(0.667, 0.333, 0.000)",
+   "(0.500, 0.333, 0.167)",
+   "(0.880, 0.731, 0.500)"
+  ],
+  "why": "e² = 7.389, e¹ = 2.718, e⁰ = 1; sum 11.107. (0.667, 0.333, 0) would be plain division; the last option is three sigmoids.",
+  "source": "L22 slide 47",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-004",
+  "chapter": "L22 · Deep learning",
+  "topic": "Softmax",
+  "kind": "calc",
+  "q": "Softmax of (2.0, 1.0, 0.1): probability of the first class?",
+  "choices": [
+   "≈ 0.659",
+   "≈ 0.645",
+   "≈ 0.881",
+   "≈ 0.500"
+  ],
+  "why": "7.389 / (7.389 + 2.718 + 1.105) = 7.389 / 11.213.",
+  "source": "L22 slide 47",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-005",
+  "chapter": "L22 · Deep learning",
+  "topic": "Softmax",
+  "kind": "concept",
+  "q": "Adding 5 to every logit before softmax:",
+  "choices": [
+   "Changes nothing at all",
+   "Makes them more confident",
+   "Makes them all equal",
+   "Raises each probability by 5"
+  ],
+  "why": "e⁵ multiplies numerator and denominator and cancels; only differences between logits matter.",
+  "source": "L22 slide 47",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-006",
+  "chapter": "L22 · Deep learning",
+  "topic": "Softmax",
+  "kind": "concept",
+  "q": "Multiplying all logits by 2 before softmax makes the output:",
+  "choices": [
+   "Sharper (more confident)",
+   "Flatter (less confident)",
+   "Exactly the same",
+   "Sum to 2"
+  ],
+  "why": "(2, 1, 0.1) → p₁ 0.659; (4, 2, 0.2) → p₁ 0.864. The ranking never changes.",
+  "source": "L22 slide 47",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-007",
+  "chapter": "L22 · Deep learning",
+  "topic": "Softmax",
+  "kind": "concept",
+  "q": "Softmax is used in the output layer for:",
+  "choices": [
+   "Multi-class classification",
+   "Regression of one real value",
+   "Hidden-layer activations",
+   "Weight initialisation"
+  ],
+  "why": "Binary: one sigmoid neuron; regression: one linear neuron.",
+  "source": "L22 slides 48-49",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-008",
+  "chapter": "L22 · Deep learning",
+  "topic": "Softmax",
+  "kind": "calc",
+  "q": "Softmax gives the true class p = 0.665. Categorical cross-entropy?",
+  "choices": [
+   "≈ 0.408",
+   "≈ 0.335",
+   "≈ 0.665",
+   "≈ 1.408"
+  ],
+  "why": "−ln 0.665. A perfect prediction (p = 1) gives 0.",
+  "source": "L22 slide 63",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-009",
+  "chapter": "L22 · Deep learning",
+  "topic": "Output layer",
+  "kind": "calc",
+  "q": "Output neurons for a 10-class problem such as CIFAR-10?",
+  "choices": [
+   "10",
+   "1",
+   "2",
+   "100"
+  ],
+  "why": "One neuron per class with softmax. A binary task needs 1 (sigmoid).",
+  "source": "L22 slides 48-49",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf22-010",
+  "chapter": "L22 · Deep learning",
+  "topic": "Loss",
+  "kind": "concept",
+  "q": "Which cost function fits multi-class classification?",
+  "choices": [
+   "Categorical cross-entropy",
+   "Mean squared error",
+   "Binary cross-entropy",
+   "Root mean squared error (RMSE)"
+  ],
+  "why": "MSE/RMSE for regression; binary cross-entropy for two classes.",
+  "source": "L22 slide 63"
+ },
+ {
+  "id": "mf22-011",
+  "chapter": "L22 · Deep learning",
+  "topic": "Perceptron",
+  "kind": "concept",
+  "q": "A perceptron computes:",
+  "choices": [
+   "y = f(Σ wᵢxᵢ + b)",
+   "y = Σ xᵢ / n (the mean)",
+   "y = max(xᵢ)",
+   "y = Σ wᵢ + b"
+  ],
+  "why": "Weighted sum plus bias, then the activation (a step function).",
+  "source": "L22 slide 28"
+ },
+ {
+  "id": "mf22-012",
+  "chapter": "L22 · Deep learning",
+  "topic": "Perceptron",
+  "kind": "concept",
+  "q": "Why can a single perceptron not compute XOR?",
+  "choices": [
+   "XOR is not linearly separable",
+   "XOR needs a negative bias",
+   "XOR has too many inputs",
+   "The step function is too slow"
+  ],
+  "why": "One perceptron draws one straight line; multi-layer nets with backprop can.",
+  "source": "L22 slide 36"
+ },
+ {
+  "id": "mf22-013",
+  "chapter": "L22 · Deep learning",
+  "topic": "Activations",
+  "kind": "calc",
+  "q": "Sigmoid(0) = ?",
+  "choices": [
+   "0.5",
+   "0",
+   "1",
+   "−0.5"
+  ],
+  "why": "1/(1 + e⁰) = 1/2. Range (0, 1).",
+  "source": "L22 slides 35, 53"
+ },
+ {
+  "id": "mf22-014",
+  "chapter": "L22 · Deep learning",
+  "topic": "Parameters",
+  "kind": "calc",
+  "q": "Network 3 → 4 → 5 → 3 → 2. Total trainable parameters?",
+  "choices": [
+   "67",
+   "53",
+   "14",
+   "120"
+  ],
+  "why": "Weights 12 + 20 + 15 + 6 = 53, biases 4 + 5 + 3 + 2 = 14.",
+  "source": "L22 slide 44"
+ },
+ {
+  "id": "mf22-015",
+  "chapter": "L22 · Deep learning",
+  "topic": "Batch and epoch",
+  "kind": "calc",
+  "q": "1000 samples, batch 128, 50 epochs. Weight updates?",
+  "choices": [
+   "400",
+   "390",
+   "50",
+   "6400"
+  ],
+  "why": "⌈1000/128⌉ = 8 batches per epoch × 50.",
+  "source": "L22 slide 74"
+ },
+ {
+  "id": "mf22-016",
+  "chapter": "L22 · Deep learning",
+  "topic": "Learning types",
+  "kind": "compare",
+  "q": "Clustering unlabelled customer data is which kind of learning?",
+  "choices": [
+   "Unsupervised",
+   "Supervised",
+   "Reinforcement",
+   "Semi-supervised"
+  ],
+  "why": "No labels: find structure (k-means, spectral, GMM, PCA).",
+  "source": "L22 slides 16-20"
+ },
+ {
+  "id": "mf22-017",
+  "chapter": "L22 · Deep learning",
+  "topic": "Training",
+  "kind": "concept",
+  "q": "The vanishing gradient problem means:",
+  "choices": [
+   "Early layers get tiny gradients",
+   "The loss becomes negative",
+   "The weights grow without any limit",
+   "The batch size shrinks"
+  ],
+  "why": "Each sigmoid layer multiplies by ≤ 0.25 on the way back; ReLU helps.",
+  "source": "L22 slide 37"
+ },
+ {
+  "id": "mf22-018",
+  "chapter": "L22 · Deep learning",
+  "topic": "Training",
+  "kind": "concept",
+  "q": "Backpropagation computes gradients:",
+  "choices": [
+   "From the output layer back to the input",
+   "From the input layer forward to the output",
+   "Only for the output layer",
+   "Without using the loss"
+  ],
+  "why": "Chain rule, delta per layer, then gradient descent updates.",
+  "source": "L22 slides 66-69"
+ },
+ {
+  "id": "mf22-019",
+  "chapter": "L22 · Deep learning",
+  "topic": "Data split",
+  "kind": "concept",
+  "q": "Which set should be used only once, at the very end?",
+  "choices": [
+   "The test set",
+   "The training set",
+   "The validation set",
+   "The mini-batch"
+  ],
+  "why": "Validation tunes the model during training; test measures final performance.",
+  "source": "L22 slides 55, 75-76"
+ },
+ {
+  "id": "mf22-020",
+  "chapter": "L22 · Deep learning",
+  "topic": "Famous CNNs",
+  "kind": "compare",
+  "q": "Which network introduced skip (residual) connections?",
+  "choices": [
+   "ResNet (2015)",
+   "AlexNet (2012)",
+   "VGGNet (2014)",
+   "GoogLeNet (2014)"
+  ],
+  "why": "AlexNet 5 conv + 3 FC; VGG deep 3 × 3 stack; GoogLeNet Inception modules.",
+  "source": "L22 slides 83-86"
+ },
+ {
+  "id": "mf23-001",
+  "chapter": "L23 · CNNs",
+  "topic": "CNN pipeline",
+  "kind": "concept",
+  "q": "The usual order of CNN layers is:",
+  "choices": [
+   "Conv → pool → flatten → dense → softmax",
+   "Dense → conv → flatten → pool → softmax",
+   "Pool → conv → softmax → dense → flatten",
+   "Flatten → conv → pool → dense → softmax"
+  ],
+  "why": "Conv + pool extract features; dense + softmax classify.",
+  "source": "L23 slide 3",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-002",
+  "chapter": "L23 · CNNs",
+  "topic": "CNN pipeline",
+  "kind": "concept",
+  "q": "Which part of a CNN does the classification?",
+  "choices": [
+   "Fully connected layers + softmax",
+   "The convolution and pooling layers",
+   "The pooling layers",
+   "The input layer"
+  ],
+  "why": "Convolution + pooling = feature extraction.",
+  "source": "L23 slide 3",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-003",
+  "chapter": "L23 · CNNs",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "28 × 28 input, 3 × 3 kernel, no padding, stride 1. Output size?",
+  "choices": [
+   "26 × 26",
+   "28 × 28",
+   "25 × 25",
+   "14 × 14"
+  ],
+  "why": "(N − K + 2P)/S + 1 = 28 − 3 + 1.",
+  "source": "L23 slides 12-13",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-004",
+  "chapter": "L23 · CNNs",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "7 × 7 input, 3 × 3 filter, stride 2, no padding. Output?",
+  "choices": [
+   "3 × 3",
+   "5 × 5",
+   "2 × 2",
+   "4 × 4"
+  ],
+  "why": "(7 − 3)/2 + 1 = 3. Stride 1 would give 5 × 5.",
+  "source": "L23 slide 24",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-005",
+  "chapter": "L23 · CNNs",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "5 × 5 input, 3 × 3 kernel, padding 1, stride 1. Output?",
+  "choices": [
+   "5 × 5",
+   "3 × 3",
+   "7 × 7",
+   "4 × 4"
+  ],
+  "why": "(5 − 3 + 2)/1 + 1 = 5: 'same' padding keeps the size.",
+  "source": "L23 slides 25-26",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-006",
+  "chapter": "L23 · CNNs",
+  "topic": "Convolution",
+  "kind": "calc",
+  "q": "Patch [1 1 1; 0 1 1; 0 0 1] with kernel [1 0 1; 0 1 0; 1 0 1]. Output value?",
+  "choices": [
+   "4",
+   "5",
+   "6",
+   "3"
+  ],
+  "why": "Corners 1 + 1 + 0 + 1 plus centre 1 = 4 (L22 slide 79's first value).",
+  "source": "L23 slide 5",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-007",
+  "chapter": "L23 · CNNs",
+  "topic": "Conv parameters",
+  "kind": "calc",
+  "q": "Conv2D with 32 filters of 3 × 3 on a greyscale input: parameters?",
+  "choices": [
+   "320",
+   "288",
+   "9",
+   "896"
+  ],
+  "why": "3·3·1·32 + 32 biases. On an RGB input it would be 896.",
+  "source": "L23 slides 12-13",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-008",
+  "chapter": "L23 · CNNs",
+  "topic": "Filters",
+  "kind": "concept",
+  "q": "The depth (channels) of a conv layer's output equals:",
+  "choices": [
+   "The number of filters",
+   "The depth of the input image",
+   "The kernel size",
+   "The stride"
+  ],
+  "why": "Each filter gives one 2-D map; the filter's own depth equals the input depth.",
+  "source": "L23 slides 19, 23",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-009",
+  "chapter": "L23 · CNNs",
+  "topic": "Filters",
+  "kind": "calc",
+  "q": "One 3 × 3 filter on a 6 × 6 × 3 RGB image (no padding) gives:",
+  "choices": [
+   "A 4 × 4 × 1 map",
+   "A 4 × 4 × 3 map",
+   "A 6 × 6 × 3 map",
+   "A 3 × 3 × 3 map"
+  ],
+  "why": "The filter is 3 × 3 × 3; it sums over all channels into one map.",
+  "source": "L23 slide 23",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-010",
+  "chapter": "L23 · CNNs",
+  "topic": "Flatten",
+  "kind": "calc",
+  "q": "Flattening a 13 × 13 × 32 feature map gives a vector of length:",
+  "choices": [
+   "5408",
+   "416",
+   "169",
+   "4096"
+  ],
+  "why": "13 · 13 · 32.",
+  "source": "L23 slide 9",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-011",
+  "chapter": "L23 · CNNs",
+  "topic": "Why CNN",
+  "kind": "concept",
+  "q": "Why does a CNN have far fewer parameters than a dense net on images?",
+  "choices": [
+   "Its small kernels are shared everywhere",
+   "It uses no bias terms at all",
+   "It works only on greyscale input images",
+   "It removes half the pixels first"
+  ],
+  "why": "Shared weights also reduce overfitting.",
+  "source": "L23 slides 14-15",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-012",
+  "chapter": "L23 · CNNs",
+  "topic": "Why CNN",
+  "kind": "concept",
+  "q": "Convolution + pooling make a CNN robust to:",
+  "choices": [
+   "Translation (position) of the object",
+   "Any rotation of the object in the image",
+   "Any change of scale",
+   "Missing training labels"
+  ],
+  "why": "Not rotation: a vertical-edge filter does not find horizontal edges (slides 16–17 overstate it).",
+  "source": "L23 slides 16-17",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-013",
+  "chapter": "L23 · CNNs",
+  "topic": "Receptive field",
+  "kind": "concept",
+  "q": "Two stacked 3 × 3 conv layers have a receptive field of:",
+  "choices": [
+   "5 × 5",
+   "6 × 6",
+   "9 × 9",
+   "3 × 3"
+  ],
+  "why": "Same as one 5 × 5 layer with fewer weights (18C² vs 25C²).",
+  "source": "L23 slide 21",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-014",
+  "chapter": "L23 · CNNs",
+  "topic": "Conv types",
+  "kind": "compare",
+  "q": "A 1 × 1 (pointwise) convolution changes:",
+  "choices": [
+   "Only the number of channels",
+   "Only the width and height",
+   "Both the size and the number of channels",
+   "Nothing at all"
+  ],
+  "why": "It mixes channels at each pixel.",
+  "source": "L23 slides 30-31",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-015",
+  "chapter": "L23 · CNNs",
+  "topic": "Conv types",
+  "kind": "compare",
+  "q": "Depthwise separable convolution is:",
+  "choices": [
+   "Depthwise then pointwise convolution",
+   "Pointwise then max pooling",
+   "Two standard 3 × 3 convolutions in a row",
+   "A transposed convolution"
+  ],
+  "why": "Far fewer parameters, used in MobileNet.",
+  "source": "L23 slide 32",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-016",
+  "chapter": "L23 · CNNs",
+  "topic": "Conv types",
+  "kind": "compare",
+  "q": "Dilated (atrous) convolution:",
+  "choices": [
+   "Enlarges the receptive field, same weights",
+   "Makes the output larger than the input map",
+   "Uses a separate kernel per channel",
+   "Removes the bias from each filter"
+  ],
+  "why": "Kernel taps are spread apart (3 × 3, dilation 2 covers 5 × 5).",
+  "source": "L23 slides 33-34",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-017",
+  "chapter": "L23 · CNNs",
+  "topic": "Conv types",
+  "kind": "compare",
+  "q": "Which convolution type is used to upsample?",
+  "choices": [
+   "Transposed convolution",
+   "Depthwise convolution",
+   "Dilated (atrous) convolution",
+   "Pointwise convolution"
+  ],
+  "why": "Output larger than input; segmentation and generative models.",
+  "source": "L23 slides 35-36",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf23-018",
+  "chapter": "L23 · CNNs",
+  "topic": "Pooling",
+  "kind": "concept",
+  "q": "How many trainable parameters does a max-pooling layer have?",
+  "choices": [
+   "0",
+   "4",
+   "1 per channel",
+   "Kernel² × channels"
+  ],
+  "why": "Max and mean are fixed operations.",
+  "source": "L23 slides 38-39",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-001",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Pooling",
+  "kind": "calc",
+  "q": "2 × 2 max pooling of the block [1 3; 7 4]?",
+  "choices": [
+   "7",
+   "3.75",
+   "15",
+   "4"
+  ],
+  "why": "Keep the maximum; average pooling would give 3.75.",
+  "source": "L24 slide 35",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-002",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Pooling",
+  "kind": "calc",
+  "q": "2 × 2 average pooling of the block [3 0; 1 1]?",
+  "choices": [
+   "1.25",
+   "1.00",
+   "1.75",
+   "5.00"
+  ],
+  "why": "5/4 = 1.25 (slide 38 shows 1, but average pooling does not round).",
+  "source": "L24 slide 38",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-003",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Pooling",
+  "kind": "calc",
+  "q": "Global average pooling of a 4 × 4 map whose values sum to 72?",
+  "choices": [
+   "4.5",
+   "4.0",
+   "18",
+   "7.2"
+  ],
+  "why": "72/16 = 4.5 (slide 39 shows 4, which is wrong).",
+  "source": "L24 slide 39",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-004",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Pooling",
+  "kind": "compare",
+  "q": "Global average pooling turns an H × W × C tensor into:",
+  "choices": [
+   "A vector of length C",
+   "A vector of length H·W·C",
+   "An H × W map",
+   "A single number"
+  ],
+  "why": "One average per channel; replaces Flatten + big dense layers.",
+  "source": "L24 slide 39",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-005",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Pooling",
+  "kind": "compare",
+  "q": "Adaptive pooling lets you choose:",
+  "choices": [
+   "The output size",
+   "The learning rate",
+   "The number of filters",
+   "The activation"
+  ],
+  "why": "Window and stride are worked out from the input size, so any input size works.",
+  "source": "L24 slide 40",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-006",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Pooling",
+  "kind": "compare",
+  "q": "Max vs average pooling:",
+  "choices": [
+   "Max keeps strong features; average smooths",
+   "Max smooths; average keeps strong features",
+   "Both learn their own weights",
+   "Average pooling has a bias term"
+  ],
+  "why": "GAP gives global context; adaptive gives a fixed output size.",
+  "source": "L24 slide 41",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-007",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Fully connected",
+  "kind": "concept",
+  "q": "A fully connected layer computes:",
+  "choices": [
+   "output = W · input + b",
+   "output = max(input)",
+   "output = input ⊛ kernel",
+   "output = mean(input)"
+  ],
+  "why": "W is n × m (n neurons, m inputs), b has n entries.",
+  "source": "L24 slides 52-53",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-008",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Fully connected",
+  "kind": "calc",
+  "q": "Dense layer from 2048 inputs to 128 units: parameters?",
+  "choices": [
+   "262 272",
+   "262 144",
+   "2176",
+   "128"
+  ],
+  "why": "2048 · 128 + 128 biases.",
+  "source": "L24 slides 52, 62-64",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-009",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Fine-tuning",
+  "kind": "concept",
+  "q": "Fine-tuning starts from:",
+  "choices": [
+   "A model pre-trained on a big data set",
+   "Random weights in every layer",
+   "All weights set to zero",
+   "A model already trained on the test set"
+  ],
+  "why": "E.g. VGG, ResNet or Inception trained on ImageNet.",
+  "source": "L24 slides 56, 58",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-010",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Fine-tuning",
+  "kind": "concept",
+  "q": "Why freeze the early layers when fine-tuning?",
+  "choices": [
+   "They hold generic edges and textures",
+   "They are never used at prediction time",
+   "They contain the class labels",
+   "They make training slower only"
+  ],
+  "why": "Generic features transfer; fewer weights to learn from little data.",
+  "source": "L24 slide 58",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-011",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Fine-tuning",
+  "kind": "concept",
+  "q": "Why use a small learning rate when fine-tuning?",
+  "choices": [
+   "To avoid destroying pre-trained weights",
+   "To make each epoch take less time",
+   "To increase the batch size",
+   "To remove the need for a validation set"
+  ],
+  "why": "Large updates would wipe out the ImageNet features (slide 58 says 'to avoid overfitting').",
+  "source": "L24 slide 58",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-012",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Fine-tuning",
+  "kind": "concept",
+  "q": "Fine-tuning helps most when:",
+  "choices": [
+   "The data set is small and the task similar",
+   "The data set is huge and totally unrelated",
+   "There are no labels at all",
+   "The images are 1 × 1 pixels"
+  ],
+  "why": "Watch data size, task similarity, learning rate; use augmentation.",
+  "source": "L24 slides 56, 60",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-013",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Fine-tuning",
+  "kind": "concept",
+  "q": "Which step is NOT part of the deck's fine-tuning recipe?",
+  "choices": [
+   "Re-initialise every layer randomly",
+   "Freeze the early layers",
+   "Add new output layers for the new task",
+   "Retrain top layers with small LR"
+  ],
+  "why": "Random re-initialisation is training from scratch.",
+  "source": "L24 slide 58",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf24-014",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Activations",
+  "kind": "calc",
+  "q": "ReLU6(8) = ?",
+  "choices": [
+   "6",
+   "8",
+   "0",
+   "1"
+  ],
+  "why": "min(max(0, x), 6): ReLU capped at 6, for low-precision mobile nets.",
+  "source": "L24 slide 47"
+ },
+ {
+  "id": "mf24-015",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Activations",
+  "kind": "compare",
+  "q": "The 'dead neuron' problem belongs to:",
+  "choices": [
+   "ReLU",
+   "Sigmoid",
+   "Tanh",
+   "Softmax"
+  ],
+  "why": "A neuron stuck at x < 0 outputs 0 with gradient 0 and stops learning.",
+  "source": "L24 slide 42"
+ },
+ {
+  "id": "mf24-016",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "Training curves",
+  "kind": "concept",
+  "q": "Training loss keeps falling while validation loss rises. This is:",
+  "choices": [
+   "Overfitting",
+   "Underfitting",
+   "Vanishing gradient",
+   "Data augmentation"
+  ],
+  "why": "Slide 66's CIFAR run shows it from about epoch 6; stop early or regularise.",
+  "source": "L24 slide 66"
+ },
+ {
+  "id": "mf24-017",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "YOLO",
+  "kind": "compare",
+  "q": "How does YOLO differ from a sliding-window detector?",
+  "choices": [
+   "One network pass over the whole image",
+   "It runs a classifier at every window",
+   "It needs a Haar cascade first",
+   "It only detects faces"
+  ],
+  "why": "A grid of box and class predictions from a single forward pass.",
+  "source": "L24 slide 68"
+ },
+ {
+  "id": "mf24-018",
+  "chapter": "L24 · CNN layers and fine-tuning",
+  "topic": "CIFAR-10",
+  "kind": "concept",
+  "q": "CIFAR-10 contains:",
+  "choices": [
+   "60 000 colour 32 × 32 images, 10 classes",
+   "70 000 grey 28 × 28 digits, 10 classes",
+   "1.2 M colour images, 1000 classes",
+   "60 000 grey 32 × 32 images, 100 classes"
+  ],
+  "why": "50 000 train + 10 000 test. The second option is MNIST.",
+  "source": "L24 slide 61"
+ }
+]

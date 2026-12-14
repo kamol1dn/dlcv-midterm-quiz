@@ -1,0 +1,683 @@
+[
+ {
+  "id": "mf16-001",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Forward vs reverse mapping",
+  "kind": "concept",
+  "q": "Forward mapping (source → destination) causes:",
+  "choices": [
+   "Holes and overlaps",
+   "Blurring and ringing",
+   "Clipping and overshoot",
+   "Aliasing and moiré"
+  ],
+  "why": "Some destination pixels get nothing, others get two sources.",
+  "source": "L16 slides 6-8",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-002",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Forward vs reverse mapping",
+  "kind": "concept",
+  "q": "Reverse (inverse) mapping works by:",
+  "choices": [
+   "For each output pixel, finding its source",
+   "For each input pixel, finding its output",
+   "Rounding every source coordinate before mapping",
+   "Mapping only the image corners"
+  ],
+  "why": "Every destination pixel gets exactly one value, so no holes; the source address is then interpolated.",
+  "source": "L16 slides 6-8",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-003",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Interpolation",
+  "kind": "compare",
+  "q": "Neighbours used by NN, bilinear and bicubic?",
+  "choices": [
+   "1, 4, 16",
+   "1, 9, 25",
+   "4, 9, 16",
+   "1, 4, 9"
+  ],
+  "why": "NN 1, bilinear 2 × 2 = 4, bicubic 4 × 4 = 16.",
+  "source": "L16 slides 11-26",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-004",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Bilinear",
+  "kind": "calc",
+  "q": "NW 10, NE 20, SW 30, SE 40, dx = 0.25, dy = 0.5. Bilinear value?",
+  "choices": [
+   "22.5",
+   "25.0",
+   "17.5",
+   "27.5"
+  ],
+  "why": "top = 10 + 0.25·10 = 12.5, bottom = 30 + 0.25·10 = 32.5, p = 12.5 + 0.5·20 = 22.5.",
+  "source": "L16 slides 15-17",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-005",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Bilinear",
+  "kind": "calc",
+  "q": "Bilinear value exactly midway between 10, 50, 60 and 20?",
+  "choices": [
+   "35",
+   "40",
+   "30",
+   "45"
+  ],
+  "why": "At dx = dy = 0.5 the four weights are 0.25: (10 + 50 + 60 + 20)/4 = 35.",
+  "source": "L16 slide 15",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-006",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Bilinear",
+  "kind": "calc",
+  "q": "NW 50, NE 30, SW 20, SE 80 at dx = 0.25, dy = 0.75. Value?",
+  "choices": [
+   "37.5",
+   "45.0",
+   "35.0",
+   "42.5"
+  ],
+  "why": "top = 45, bottom = 35, p = 45 + 0.75·(35 − 45) = 37.5.",
+  "source": "L16 slides 15-17",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-007",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Bilinear",
+  "kind": "concept",
+  "q": "The bilinear weight of the NW pixel is:",
+  "choices": [
+   "(1 − dx)(1 − dy)",
+   "(1 − dx) + (1 − dy)",
+   "dx(1 − dy)",
+   "(1 − dx)·dy"
+  ],
+  "why": "The closer pixel gets the larger weight (slide 15's wording has it backwards).",
+  "source": "L16 slide 15",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-008",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Bicubic",
+  "kind": "concept",
+  "q": "Why must cubic-convolution (bicubic) results be clipped?",
+  "choices": [
+   "Negative kernel lobes overshoot edges",
+   "It uses only one neighbour",
+   "Its weights sum to more than 2",
+   "It rounds to the nearest pixel position"
+  ],
+  "why": "The kernel dips below 0 between |x| = 1 and 2, so it can give values below 0 or above 255.",
+  "source": "L16 slides 21-24",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-009",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Bicubic",
+  "kind": "compare",
+  "q": "Which interpolation is smoothest and never needs clipping?",
+  "choices": [
+   "Cubic B-spline",
+   "Cubic convolution",
+   "Nearest neighbour",
+   "Bilinear"
+  ],
+  "why": "The B-spline kernel is never negative: a low-pass filter, the smoothest of all.",
+  "source": "L16 slides 27-29"
+ },
+ {
+  "id": "mf16-010",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Scaling",
+  "kind": "calc",
+  "q": "Zoom ×2 by inverse mapping: destination (1, 1) reads source:",
+  "choices": [
+   "(0.5, 0.5)",
+   "(2.0, 2.0)",
+   "(1.0, 1.0)",
+   "(0.0, 0.5)"
+  ],
+  "why": "x_src = x_dst / 2, so it needs the value between four source pixels.",
+  "source": "L16 slides 9-10",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-011",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Rotation",
+  "kind": "concept",
+  "q": "Inverse mapping for rotation about (0,0): x_s = ?",
+  "choices": [
+   "x_d cos θ + y_d sin θ",
+   "x_d cos θ − y_d sin θ",
+   "x_d sin θ + y_d cos θ",
+   "y_d cos θ − x_d sin θ"
+  ],
+  "why": "x_s = x_d cos θ + y_d sin θ and y_s = y_d cos θ − x_d sin θ.",
+  "source": "L16 slide 37",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-012",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Rotation",
+  "kind": "calc",
+  "q": "Rotate point (1, 0) by 90° with R = [[cos, −sin], [sin, cos]]:",
+  "choices": [
+   "(0, 1)",
+   "(0, −1)",
+   "(−1, 0)",
+   "(1, 1)"
+  ],
+  "why": "(cos 90°, sin 90°) = (0, 1).",
+  "source": "L16 slide 37",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-013",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Translation",
+  "kind": "concept",
+  "q": "Why use homogeneous coordinates for translation?",
+  "choices": [
+   "Translation becomes a matrix product",
+   "They remove the need for rotation",
+   "They make pixels integers",
+   "They store the depth for the z-buffer"
+  ],
+  "why": "In plain (x, y) translation is an addition; with the extra 1 every transform is one matrix.",
+  "source": "L16 slide 43",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-014",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Translation",
+  "kind": "concept",
+  "q": "In the deck's 4 × 4 translation matrix, the offsets X0, Y0, Z0 sit:",
+  "choices": [
+   "In the last column",
+   "On the main diagonal",
+   "In the bottom row",
+   "In the first column"
+  ],
+  "why": "[[1,0,0,X0],[0,1,0,Y0],[0,0,1,Z0],[0,0,0,1]] times (X, Y, Z, 1).",
+  "source": "L16 slide 43",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-015",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Order of transforms",
+  "kind": "concept",
+  "q": "Scale S, then rotate R, then translate T. The single matrix is:",
+  "choices": [
+   "T · R · S",
+   "S · R · T",
+   "R · S · T",
+   "S · T · R"
+  ],
+  "why": "The rightmost matrix acts on the point first.",
+  "source": "L16 slide 46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-016",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Order of transforms",
+  "kind": "calc",
+  "q": "P = (4, 2): scale ×2, rotate 90°, translate (3, −1). Result?",
+  "choices": [
+   "(−1, 7)",
+   "(−2, 14)",
+   "(5, 9)",
+   "(11, 3)"
+  ],
+  "why": "(8, 4) → (−4, 8) → (−1, 7). The reverse order gives (−2, 14): order matters.",
+  "source": "L16 slide 46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-017",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Scaling",
+  "kind": "calc",
+  "q": "Scale (sx, sy) = (2, 3) applied to point (4, 1):",
+  "choices": [
+   "(8, 3)",
+   "(6, 4)",
+   "(2, 3)",
+   "(12, 2)"
+  ],
+  "why": "x' = 2·4, y' = 3·1.",
+  "source": "L16 slide 32",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf16-018",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Minification",
+  "kind": "calc",
+  "q": "Median of the block {13, 4, 8, 2, 9, 6, 7, 25, 16}?",
+  "choices": [
+   "8",
+   "10",
+   "9",
+   "7"
+  ],
+  "why": "Sorted: 2 4 6 7 8 9 13 16 25. The mean would be 90/9 = 10.",
+  "source": "L16 slides 33-34"
+ },
+ {
+  "id": "mf16-019",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Mirroring",
+  "kind": "calc",
+  "q": "Horizontal mirror of a 256-wide image: x = 10 goes to:",
+  "choices": [
+   "245",
+   "246",
+   "266",
+   "128"
+  ],
+  "why": "(x, y) → (W − 1 − x, y) = 255 − 10.",
+  "source": "L16 slides 48-50"
+ },
+ {
+  "id": "mf16-020",
+  "chapter": "L16 · Geometric processing",
+  "topic": "Scaling",
+  "kind": "concept",
+  "q": "Does upscaling with bicubic interpolation add real resolution?",
+  "choices": [
+   "No, it only estimates in-between values",
+   "Yes, if the scale factor is even",
+   "Yes, bicubic recovers the lost fine detail",
+   "Only for colour images"
+  ],
+  "why": "You can never add real resolution, and every resampling degrades the image.",
+  "source": "L16 slide 32"
+ },
+ {
+  "id": "mf17-001",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Point detection",
+  "kind": "concept",
+  "q": "Which mask detects isolated points?",
+  "choices": [
+   "[−1 −1 −1; −1 8 −1; −1 −1 −1]",
+   "[−1 −1 −1; 2 2 2; −1 −1 −1]",
+   "[−1 0 1; −2 0 2; −1 0 1]",
+   "[−1 −1 −1; −1 9 −1; −1 −1 −1]"
+  ],
+  "why": "Centre 8, neighbours −1 (sums to 0). The others: horizontal line mask, Sobel, and a sharpening mask (sums to 1).",
+  "source": "L17 slides 7, 12",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-002",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Point detection",
+  "kind": "concept",
+  "q": "A point is detected where:",
+  "choices": [
+   "|R| ≥ T",
+   "R = 0",
+   "R < 0 only",
+   "R equals the pixel"
+  ],
+  "why": "Threshold the absolute mask response.",
+  "source": "L17 slide 7",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-003",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Point detection",
+  "kind": "concept",
+  "q": "Why does the point mask give 0 on a flat region?",
+  "choices": [
+   "Its weights sum to 0",
+   "It is normalised by 9",
+   "It ignores the centre",
+   "It uses absolute values"
+  ],
+  "why": "8 − 8 = 0: equal pixels cancel.",
+  "source": "L17 slide 12",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-004",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Point detection",
+  "kind": "calc",
+  "q": "Point mask on a 90 surrounded by eight 10s. R = ?",
+  "choices": [
+   "640",
+   "720",
+   "80",
+   "560"
+  ],
+  "why": "8·90 − 8·10 = 720 − 80 = 640.",
+  "source": "L17 slides 7, 12",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-005",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Line detection",
+  "kind": "concept",
+  "q": "Which mask detects horizontal lines?",
+  "choices": [
+   "[−1 −1 −1; 2 2 2; −1 −1 −1]",
+   "[−1 2 −1; −1 2 −1; −1 2 −1]",
+   "[2 −1 −1; −1 2 −1; −1 −1 2]",
+   "[−1 −1 2; −1 2 −1; 2 −1 −1]"
+  ],
+  "why": "The 2s lie along the line direction. The others: vertical, −45°, +45°.",
+  "source": "L17 slide 15",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-006",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Line detection",
+  "kind": "calc",
+  "q": "Window [10 10 10; 60 60 60; 10 10 10], horizontal line mask. R = ?",
+  "choices": [
+   "300",
+   "0",
+   "180",
+   "360"
+  ],
+  "why": "−30 + 2·180 − 30 = 300. The vertical and diagonal masks give 0, so horizontal wins.",
+  "source": "L17 slide 15",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-007",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Edge detection",
+  "kind": "calc",
+  "q": "Left column 20, 20, 30; right column 90, 100, 110. Sobel Gx (right − left)?",
+  "choices": [
+   "310",
+   "230",
+   "400",
+   "90"
+  ],
+  "why": "(90 + 2·100 + 110) − (20 + 2·20 + 30) = 400 − 90. Prewitt would give 230.",
+  "source": "L17 slides 17-18",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-008",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Edge detection",
+  "kind": "concept",
+  "q": "Gradient magnitude from Gx and Gy:",
+  "choices": [
+   "√(Gx² + Gy²)",
+   "Gx · Gy",
+   "tan⁻¹(Gy/Gx)",
+   "Gx² − Gy²"
+  ],
+  "why": "|Gx| + |Gy| is the cheap approximation; tan⁻¹(Gy/Gx) is the direction.",
+  "source": "L17 slides 17-18",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-009",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Edge detection",
+  "kind": "compare",
+  "q": "With the Laplacian, edges are located at:",
+  "choices": [
+   "Zero crossings",
+   "Local maxima of R",
+   "Pixels where R = 255",
+   "Corners of the mask"
+  ],
+  "why": "A second derivative changes sign across an edge; it is noisy and gives no direction.",
+  "source": "L11 slide 45",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-010",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Edge detection",
+  "kind": "compare",
+  "q": "Why does Sobel weight the centre row/column by 2?",
+  "choices": [
+   "It adds smoothing, so less noise",
+   "It detects only diagonal edges",
+   "It makes the mask weights sum to 1",
+   "It doubles the edge thickness"
+  ],
+  "why": "Extra weight on the nearest pixels smooths across the edge compared with Prewitt.",
+  "source": "L17 slide 17; L11 slide 37",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-011",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Edge linking",
+  "kind": "concept",
+  "q": "Edge linking joins neighbouring edge pixels with similar:",
+  "choices": [
+   "Gradient magnitude and direction",
+   "Grey level and hue",
+   "Position and time stamp",
+   "Histogram and area of the region"
+  ],
+  "why": "|∇f(x,y) − ∇f(x′,y′)| ≤ T and |α(x,y) − α(x′,y′)| ≤ A.",
+  "source": "L17 slides 19-21",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-012",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Background subtraction",
+  "kind": "concept",
+  "q": "Background subtraction marks a pixel as foreground when:",
+  "choices": [
+   "|I(x,t) − I0(x,t)| > T",
+   "I(x,t) > T",
+   "|I(x,t) − I(x,t+1)| = 0",
+   "I0(x,t) > I(x,t)"
+  ],
+  "why": "Difference from the background model, thresholded, then eroded.",
+  "source": "L17 slide 41",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-013",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Background subtraction",
+  "kind": "concept",
+  "q": "Which is NOT one of the deck's background models?",
+  "choices": [
+   "Median of the whole video",
+   "Offline average of frames",
+   "The previous frame",
+   "A moving average"
+  ],
+  "why": "Slide 42: offline average, adjacent (previous) frame, moving average.",
+  "source": "L17 slide 42",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-014",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Background subtraction",
+  "kind": "concept",
+  "q": "Using the previous frame as background, a uniform moving object gives:",
+  "choices": [
+   "A ghost and a hollow interior",
+   "A perfect silhouette",
+   "No response at all from the object",
+   "Only its shadow"
+  ],
+  "why": "Frame differencing detects change: the vacated place lights up and the overlap stays dark.",
+  "source": "L17 slide 42",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-015",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Background subtraction",
+  "kind": "concept",
+  "q": "Which step cleans the thresholded foreground mask in the deck?",
+  "choices": [
+   "Erosion",
+   "Histogram equalisation",
+   "Gamma correction",
+   "Bilinear zoom"
+  ],
+  "why": "d_T is eroded to remove isolated noise pixels.",
+  "source": "L17 slide 41",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-016",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Background subtraction",
+  "kind": "concept",
+  "q": "Which is a typical failure of background subtraction?",
+  "choices": [
+   "Shadows detected as objects",
+   "Too few colour channels in the frame",
+   "Integer overflow in II",
+   "Aliasing of the sync"
+  ],
+  "why": "Also lighting changes, camera motion and dynamic backgrounds (trees, water).",
+  "source": "L17 slides 39-46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-017",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Background subtraction",
+  "kind": "calc",
+  "q": "Background 50, frame 140, T = 30. Foreground?",
+  "choices": [
+   "Yes, |140 − 50| = 90 > 30",
+   "No, 140 − 50 is not > 140",
+   "No, 90 is below 2T",
+   "Yes, 140 > 50 + 1"
+  ],
+  "why": "d = 90 exceeds the threshold.",
+  "source": "L17 slide 41",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf17-018",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Shot boundaries",
+  "kind": "concept",
+  "q": "A shot boundary (cut) is detected when:",
+  "choices": [
+   "Consecutive frames differ by a lot",
+   "One frame has a dark histogram",
+   "The camera stops moving for a second",
+   "Two shots have the same length"
+  ],
+  "why": "Frame, histogram, block or edge difference above a threshold.",
+  "source": "L17 slides 37-38"
+ },
+ {
+  "id": "mf17-019",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Segmentation",
+  "kind": "compare",
+  "q": "Which pair are similarity-based segmentation methods?",
+  "choices": [
+   "Thresholding, region growing",
+   "Point, line and edge detection",
+   "Edge and corner detection",
+   "Sobel and Prewitt"
+  ],
+  "why": "Discontinuity = point, line, edge. Similarity = thresholding, region growing, split and merge.",
+  "source": "L17 slide 8"
+ },
+ {
+  "id": "mf17-020",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Segmentation",
+  "kind": "concept",
+  "q": "P(Ri ∪ Rj) = FALSE is required for which regions?",
+  "choices": [
+   "Adjacent regions",
+   "All regions",
+   "Regions of equal size",
+   "Only the background"
+  ],
+  "why": "Two separate dark objects may both be 'dark'; only neighbours that should merge matter.",
+  "source": "L17 slide 10"
+ },
+ {
+  "id": "mf17-021",
+  "chapter": "L17 · Segmentation I",
+  "topic": "Gestalt",
+  "kind": "concept",
+  "q": "Which is a Gestalt grouping factor?",
+  "choices": [
+   "Common fate",
+   "Common subcarrier",
+   "Common kernel",
+   "Common histogram"
+  ],
+  "why": "Proximity, similarity, common fate, common region, parallelism, symmetry, continuity, closure.",
+  "source": "L17 slides 29-33"
+ }
+]

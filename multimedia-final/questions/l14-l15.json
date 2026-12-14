@@ -1,0 +1,622 @@
+[
+ {
+  "id": "mf14-001",
+  "chapter": "L14 · Video",
+  "topic": "NTSC vs PAL vs SECAM",
+  "kind": "compare",
+  "q": "Lines per frame and frame rate of NTSC?",
+  "choices": [
+   "525 lines, 29.97 fps",
+   "625 lines, 25 fps",
+   "525 lines, 25 fps",
+   "625 lines, 29.97 fps"
+  ],
+  "why": "NTSC: 525 lines at 29.97 fps. PAL and SECAM: 625 lines at 25 fps.",
+  "source": "L14 slides 26-30",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-002",
+  "chapter": "L14 · Video",
+  "topic": "NTSC vs PAL vs SECAM",
+  "kind": "compare",
+  "q": "Which pair of numbers do PAL and SECAM share?",
+  "choices": [
+   "625 lines and 25 fps",
+   "525 lines and 30 fps",
+   "6 MHz and 29.97 fps",
+   "625 lines and 30 fps"
+  ],
+  "why": "Both European systems use 625 lines at 25 frames per second, 4:3, interlaced.",
+  "source": "L14 slides 28-30",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-003",
+  "chapter": "L14 · Video",
+  "topic": "NTSC vs PAL vs SECAM",
+  "kind": "compare",
+  "q": "Channel width of NTSC vs PAL?",
+  "choices": [
+   "6 MHz vs 8 MHz",
+   "8 MHz vs 6 MHz",
+   "6 MHz vs 6 MHz",
+   "4.2 MHz vs 5.5 MHz"
+  ],
+  "why": "NTSC uses a 6 MHz channel; PAL and SECAM use 8 MHz. 4.2 and 5.5 MHz are their luma bandwidths.",
+  "source": "L14 slide 30",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-004",
+  "chapter": "L14 · Video",
+  "topic": "PAL",
+  "kind": "concept",
+  "q": "What does the abbreviation PAL stand for?",
+  "choices": [
+   "Phase Alternating Line",
+   "Progressive Analog Line",
+   "Picture Amplitude Level",
+   "Primary Analog Luma"
+  ],
+  "why": "Phase Alternating Line: the phase of the chroma signal is inverted on every other line.",
+  "source": "L14 slide 28",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-005",
+  "chapter": "L14 · Video",
+  "topic": "PAL",
+  "kind": "concept",
+  "q": "In PAL, what alternates from one scan line to the next?",
+  "choices": [
+   "The sign (phase) of the chroma",
+   "The order of the two fields",
+   "The luma black level",
+   "The order of the odd and even fields"
+  ],
+  "why": "The chroma phase flips every line, so a comb filter can average two lines.",
+  "source": "L14 slide 28",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-006",
+  "chapter": "L14 · Video",
+  "topic": "PAL",
+  "kind": "concept",
+  "q": "Why does PAL flip the chroma phase on alternate lines?",
+  "choices": [
+   "Averaging two lines cancels hue errors",
+   "It doubles the vertical resolution",
+   "It removes the need for any sync pulses",
+   "It halves the chroma bandwidth"
+  ],
+  "why": "A phase error shifts the hue one way on one line and the other way on the next; averaging cancels it.",
+  "source": "L14 slide 28",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-007",
+  "chapter": "L14 · Video",
+  "topic": "SECAM",
+  "kind": "concept",
+  "q": "How does SECAM transmit the two colour-difference signals?",
+  "choices": [
+   "U and V on alternate lines",
+   "U and V in quadrature on one line",
+   "Only V; U is computed from Y",
+   "U and V on two separate cables"
+  ],
+  "why": "SECAM sends one colour difference per line and the receiver remembers the previous line (mémoire).",
+  "source": "L14 slide 29",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-008",
+  "chapter": "L14 · Video",
+  "topic": "NTSC vs PAL vs SECAM",
+  "kind": "compare",
+  "q": "Which colour model does NTSC use for its chroma?",
+  "choices": [
+   "YIQ",
+   "YUV",
+   "HSV",
+   "RGB"
+  ],
+  "why": "NTSC sends I and Q; PAL and SECAM send U and V.",
+  "source": "L14 slides 26-30",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-009",
+  "chapter": "L14 · Video",
+  "topic": "NTSC vs PAL vs SECAM",
+  "kind": "compare",
+  "q": "Colour subcarrier of NTSC vs PAL?",
+  "choices": [
+   "≈ 3.58 MHz vs ≈ 4.43 MHz",
+   "≈ 4.43 MHz vs ≈ 3.58 MHz",
+   "≈ 13.5 MHz vs ≈ 6.75 MHz",
+   "≈ 4.25 MHz vs ≈ 4.41 MHz"
+  ],
+  "why": "NTSC 3.58 MHz, PAL 4.43 MHz. 4.25 and 4.41 MHz are SECAM's own two subcarriers.",
+  "source": "L14 slides 9, 28-29",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-010",
+  "chapter": "L14 · Video",
+  "topic": "NTSC vs PAL vs SECAM",
+  "kind": "compare",
+  "q": "Where is NTSC mainly used?",
+  "choices": [
+   "North America and Japan",
+   "Western Europe and China",
+   "France and Eastern Europe",
+   "India and Australia"
+  ],
+  "why": "NTSC: North America and Japan. PAL: Western Europe, China, India and many others.",
+  "source": "L14 slide 30",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-011",
+  "chapter": "L14 · Video",
+  "topic": "Line timing",
+  "kind": "calc",
+  "q": "One NTSC line lasts 1/(525 × 29.97) s. About how long is that?",
+  "choices": [
+   "63.6 µs",
+   "64.0 µs",
+   "52.7 µs",
+   "33.4 µs"
+  ],
+  "why": "1/15 734 Hz = 63.6 µs = 10.9 µs retrace + 52.7 µs active. PAL: 1/(625 × 25) = 64 µs.",
+  "source": "L14 slide 26",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-012",
+  "chapter": "L14 · Video",
+  "topic": "Line timing",
+  "kind": "calc",
+  "q": "How many lines are in one PAL field?",
+  "choices": [
+   "312.5",
+   "625",
+   "262.5",
+   "156.25"
+  ],
+  "why": "Two interlaced fields make one frame: 625/2 = 312.5. NTSC: 525/2 = 262.5.",
+  "source": "L14 slides 26-28",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf14-013",
+  "chapter": "L14 · Video",
+  "topic": "Scanning",
+  "kind": "concept",
+  "q": "What is interlaced scanning?",
+  "choices": [
+   "Odd lines first, then even lines",
+   "Every line drawn in order from the top",
+   "Each line drawn twice with different colours",
+   "Two cameras scan the scene at once"
+  ],
+  "why": "The odd field is drawn first, then the even field; together they form one frame.",
+  "source": "L14 slides 15-17"
+ },
+ {
+  "id": "mf14-014",
+  "chapter": "L14 · Video",
+  "topic": "Video signals",
+  "kind": "compare",
+  "q": "Which artefacts are typical of composite video?",
+  "choices": [
+   "Dot crawl and cross-colour",
+   "Blocking and ringing artefacts",
+   "Banding and posterization",
+   "Tearing and judder"
+  ],
+  "why": "Luma and chroma share one wire, so fine luma patterns decode as colour and chroma leaks into luma.",
+  "source": "L14 slides 8-10"
+ },
+ {
+  "id": "mf14-015",
+  "chapter": "L14 · Video",
+  "topic": "Video signals",
+  "kind": "compare",
+  "q": "How many signals (wires) does S-Video use?",
+  "choices": [
+   "Two: luma and chroma",
+   "One: luma and chroma mixed",
+   "Three: R, G and B",
+   "Three: Y, Pb and Pr"
+  ],
+  "why": "Component = 3, S-Video = 2 (Y and C), composite = 1.",
+  "source": "L14 slides 6-11"
+ },
+ {
+  "id": "mf14-016",
+  "chapter": "L14 · Video",
+  "topic": "Chroma subsampling",
+  "kind": "calc",
+  "q": "Bits per pixel of 4:2:0 video at 8 bits per sample?",
+  "choices": [
+   "12",
+   "16",
+   "24",
+   "8"
+  ],
+  "why": "A 4 × 2 block has 8 Y + 2 Cb + 2 Cr = 12 samples = 96 bits for 8 pixels. 4:2:2 = 16, 4:4:4 = 24.",
+  "source": "L14 slides 21-25"
+ },
+ {
+  "id": "mf14-017",
+  "chapter": "L14 · Video",
+  "topic": "Chroma subsampling",
+  "kind": "calc",
+  "q": "Raw rate of 720 × 576, 25 fps, 4:2:2 (16 bpp)?",
+  "choices": [
+   "≈ 165.9 Mbit/s",
+   "≈ 248.8 Mbit/s",
+   "≈ 124.4 Mbit/s",
+   "≈ 82.9 Mbit/s"
+  ],
+  "why": "720 × 576 × 16 × 25 = 165 888 000 bit/s. 4:4:4 gives 248.8, 4:2:0 gives 124.4.",
+  "source": "L14 slides 21-25"
+ },
+ {
+  "id": "mf14-018",
+  "chapter": "L14 · Video",
+  "topic": "Chroma subsampling",
+  "kind": "concept",
+  "q": "Why can chroma be sent with less bandwidth than luma?",
+  "choices": [
+   "The eye resolves colour detail poorly",
+   "Chroma signals are always much smaller",
+   "Colour is added back by the TV",
+   "Luma carries the colour as well"
+  ],
+  "why": "We see fine brightness detail but only fairly large blobs of colour.",
+  "source": "L14 slides 11, 21"
+ },
+ {
+  "id": "mf14-019",
+  "chapter": "L14 · Video",
+  "topic": "Digital video",
+  "kind": "concept",
+  "q": "Rec. 601 samples standard-definition luma at:",
+  "choices": [
+   "13.5 MHz",
+   "4.43 MHz",
+   "27 MHz",
+   "6.75 MHz"
+  ],
+  "why": "13.5 MHz for both 525- and 625-line systems (858 and 864 samples per line).",
+  "source": "L14 slide 20"
+ },
+ {
+  "id": "mf14-020",
+  "chapter": "L14 · Video",
+  "topic": "Compression",
+  "kind": "concept",
+  "q": "A B-frame is predicted from:",
+  "choices": [
+   "A past and a future frame",
+   "Only the previous frame",
+   "Nothing; it is coded alone",
+   "Only the next I-frame"
+  ],
+  "why": "I = intra-coded alone; P = from a past frame; B = bidirectional, past and future.",
+  "source": "L14 slide 34"
+ },
+ {
+  "id": "mf15-001",
+  "chapter": "L15 · Graphics",
+  "topic": "Areas of graphics",
+  "kind": "concept",
+  "q": "The three main areas of computer graphics are:",
+  "choices": [
+   "Modeling, rendering, animation",
+   "Sampling, coding, transmission",
+   "Modeling, scanning, printing",
+   "Rendering, filtering, coding"
+  ],
+  "why": "Modeling (shape), rendering (images from models), animation (motion).",
+  "source": "L15 slides 8-9",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-002",
+  "chapter": "L15 · Graphics",
+  "topic": "Modeling",
+  "kind": "concept",
+  "q": "Modeling means:",
+  "choices": [
+   "A math description of shape and appearance",
+   "Turning 3D models into final shaded images",
+   "Making motion from a sequence of images",
+   "Converting vector shapes into pixels"
+  ],
+  "why": "E.g. a mug as 3D points, an interpolation rule and a reflection model.",
+  "source": "L15 slide 8",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-003",
+  "chapter": "L15 · Graphics",
+  "topic": "Rendering",
+  "kind": "concept",
+  "q": "Rendering means:",
+  "choices": [
+   "Making shaded images from 3D models",
+   "Describing a shape mathematically",
+   "Storing the image as a pixel grid",
+   "Measuring a real object with a scanner"
+  ],
+  "why": "Rendering includes visibility (z-buffer), lighting and global illumination (ray tracing).",
+  "source": "L15 slides 8, 12-15",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-004",
+  "chapter": "L15 · Graphics",
+  "topic": "Raster vs vector",
+  "kind": "compare",
+  "q": "Which image type stays sharp at any magnification?",
+  "choices": [
+   "Vector",
+   "Raster",
+   "JPEG",
+   "Bitmap"
+  ],
+  "why": "Vector images store shapes, so they are resolution independent. Raster gets blocky.",
+  "source": "L15 slides 33-35",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-005",
+  "chapter": "L15 · Graphics",
+  "topic": "Raster vs vector",
+  "kind": "compare",
+  "q": "What must happen to a vector image before a screen can show it?",
+  "choices": [
+   "It must be rasterized",
+   "It must be compressed",
+   "It must be alpha blended",
+   "It must be gamma corrected"
+  ],
+  "why": "Displays are raster devices, so shapes are converted to pixels (rasterization).",
+  "source": "L15 slides 41-44",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-006",
+  "chapter": "L15 · Graphics",
+  "topic": "Raster vs vector",
+  "kind": "compare",
+  "q": "Which is the better format for a logo printed at many sizes?",
+  "choices": [
+   "Vector (e.g. SVG)",
+   "Raster (e.g. PNG)",
+   "Raster (e.g. JPEG)",
+   "Raster (e.g. PPM)"
+  ],
+  "why": "One vector file scales from a business card to a banner without losing sharpness.",
+  "source": "L15 slides 33-35, 48",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-007",
+  "chapter": "L15 · Graphics",
+  "topic": "Raster vs vector",
+  "kind": "compare",
+  "q": "A raster image stores:",
+  "choices": [
+   "A colour value for every pixel",
+   "A list of shapes to draw as instructions",
+   "Only the edges of objects",
+   "A 3D mesh and a camera"
+  ],
+  "why": "Raster = 2D array of pixel values; vector = shape descriptions.",
+  "source": "L15 slide 33",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-008",
+  "chapter": "L15 · Graphics",
+  "topic": "Alpha compositing",
+  "kind": "concept",
+  "q": "The alpha 'over' formula is:",
+  "choices": [
+   "c = α·c_f + (1 − α)·c_b",
+   "c = (1 − α)·c_f + α·c_b",
+   "c = α·(c_f + c_b)",
+   "c = c_f + α·c_b"
+  ],
+  "why": "α = fraction of the pixel covered by the foreground.",
+  "source": "L15 slides 45-46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-009",
+  "chapter": "L15 · Graphics",
+  "topic": "Alpha compositing",
+  "kind": "calc",
+  "q": "Foreground 200 with α = 0.25 over background 40. Result?",
+  "choices": [
+   "80",
+   "160",
+   "120",
+   "60"
+  ],
+  "why": "0.25·200 + 0.75·40 = 50 + 30 = 80. (160 swaps α and 1 − α.)",
+  "source": "L15 slide 46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-010",
+  "chapter": "L15 · Graphics",
+  "topic": "Alpha compositing",
+  "kind": "calc",
+  "q": "F = (200, 100, 50), α = 0.3, over B = (40, 80, 240). Result?",
+  "choices": [
+   "(88, 86, 183)",
+   "(152, 94, 107)",
+   "(60, 30, 15)",
+   "(120, 90, 145)"
+  ],
+  "why": "0.3F + 0.7B = (60 + 28, 30 + 56, 15 + 168).",
+  "source": "L15 slide 46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-011",
+  "chapter": "L15 · Graphics",
+  "topic": "Alpha compositing",
+  "kind": "calc",
+  "q": "Result 100, foreground 200, background 50. What was α?",
+  "choices": [
+   "1/3",
+   "1/2",
+   "2/3",
+   "1/4"
+  ],
+  "why": "α = (c − c_b)/(c_f − c_b) = 50/150.",
+  "source": "L15 slide 46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-012",
+  "chapter": "L15 · Graphics",
+  "topic": "Alpha compositing",
+  "kind": "concept",
+  "q": "With α = 0 the composited pixel equals:",
+  "choices": [
+   "The background",
+   "The foreground",
+   "Their average",
+   "Black"
+  ],
+  "why": "α = 0 means the foreground covers none of the pixel.",
+  "source": "L15 slide 46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-013",
+  "chapter": "L15 · Graphics",
+  "topic": "Alpha compositing",
+  "kind": "concept",
+  "q": "Why is the over formula safe when F and B have the same colour?",
+  "choices": [
+   "Its weights sum to 1",
+   "α is always 0.5",
+   "It averages the alphas",
+   "It clips the result"
+  ],
+  "why": "α + (1 − α) = 1, so αc + (1 − α)c = c whatever α is.",
+  "source": "L15 slide 46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf15-014",
+  "chapter": "L15 · Graphics",
+  "topic": "Displays",
+  "kind": "compare",
+  "q": "An LCD pixel is:",
+  "choices": [
+   "Transmissive: it filters a backlight",
+   "Emissive: each pixel makes its own light",
+   "Reflective: it needs room light",
+   "Emissive: it uses phosphors"
+  ],
+  "why": "LCD: backlight + two polarizers, the crystal rotates polarization. LED/OLED are emissive.",
+  "source": "L15 slides 36-40"
+ },
+ {
+  "id": "mf15-015",
+  "chapter": "L15 · Graphics",
+  "topic": "Pipeline",
+  "kind": "concept",
+  "q": "What is the z-buffer used for?",
+  "choices": [
+   "Visibility (hidden surfaces)",
+   "Colour correction",
+   "Anti-aliasing of polygon edges",
+   "Texture compression"
+  ],
+  "why": "Each pixel keeps the depth of the nearest surface; visibility is solved by brute force.",
+  "source": "L15 slides 14, 24-25"
+ },
+ {
+  "id": "mf15-016",
+  "chapter": "L15 · Graphics",
+  "topic": "History",
+  "kind": "concept",
+  "q": "Who introduced ray tracing (1980)?",
+  "choices": [
+   "Whitted",
+   "Catmull",
+   "Sutherland",
+   "Kajiya"
+  ],
+  "why": "Whitted 1980 ray tracing; Catmull z-buffer; Sutherland Sketchpad; Kajiya rendering equation.",
+  "source": "L15 slides 12-15"
+ },
+ {
+  "id": "mf15-017",
+  "chapter": "L15 · Graphics",
+  "topic": "Formats",
+  "kind": "compare",
+  "q": "Which pair is lossy vs lossless?",
+  "choices": [
+   "JPEG lossy, PNG lossless",
+   "PNG lossy, JPEG lossless",
+   "TIFF lossy, PPM lossless",
+   "PNG lossy, TIFF lossless"
+  ],
+  "why": "JPEG for natural images (lossy); PNG, TIFF lossless; PPM uncompressed.",
+  "source": "L15 slide 47"
+ },
+ {
+  "id": "mf15-018",
+  "chapter": "L15 · Graphics",
+  "topic": "Raster size",
+  "kind": "calc",
+  "q": "Raw size of a 1920 × 1080 8-bit RGB raster image?",
+  "choices": [
+   "≈ 6.2 MB",
+   "≈ 2.1 MB",
+   "≈ 8.3 MB",
+   "≈ 18.7 MB"
+  ],
+  "why": "1920 × 1080 × 3 bytes = 6 220 800 B. With alpha (RGBA) it would be 8.3 MB.",
+  "source": "L15 slide 33"
+ }
+]

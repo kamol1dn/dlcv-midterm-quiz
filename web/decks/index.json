@@ -52,6 +52,15 @@
   "count": 274
  },
  {
+  "key": "multimedia-final",
+  "title": "Multimedia Computing: FINAL",
+  "subtitle": "L14–L24 · 10 MCQ + 10 open (problems in iut-classes)",
+  "exam": "Tue 15 Dec, 17:00",
+  "unit": "L",
+  "share": null,
+  "count": 222
+ },
+ {
   "key": "ai-final",
   "title": "Artificial Intelligence: FINAL",
   "subtitle": "Weeks 7–13 · DNN to Transformers & GPT-2",

@@ -1,0 +1,719 @@
+[
+ {
+  "id": "mf20-001",
+  "chapter": "L20 · Face detection",
+  "topic": "Viola-Jones",
+  "kind": "concept",
+  "q": "The four ingredients of Viola–Jones are:",
+  "choices": [
+   "Haar features, integral image, AdaBoost, cascade",
+   "SIFT, RANSAC, k-means, softmax",
+   "HOG, SVM, sliding window, NMS",
+   "Sobel edges, Otsu threshold, contours, image moments"
+  ],
+  "why": "Simple features, fast sums, feature selection, early rejection.",
+  "source": "L20 slide 39",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-002",
+  "chapter": "L20 · Face detection",
+  "topic": "Haar features",
+  "kind": "concept",
+  "q": "The value of a Haar feature is:",
+  "choices": [
+   "Sum of white − sum of black pixels",
+   "Sum of all pixels in the window",
+   "Maximum of white minus minimum of black",
+   "Mean of the black rectangle"
+  ],
+  "why": "Above a learned threshold, the feature is 'present'.",
+  "source": "L20 slides 40, 46",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-003",
+  "chapter": "L20 · Face detection",
+  "topic": "Haar features",
+  "kind": "concept",
+  "q": "Which is NOT a Haar feature type in the deck?",
+  "choices": [
+   "Circular blob feature",
+   "Edge (two-rectangle)",
+   "Line (three-rectangle)",
+   "Centre-surround"
+  ],
+  "why": "Edge, line and centre-surround, some rotated 45°.",
+  "source": "L20 slide 38",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-004",
+  "chapter": "L20 · Face detection",
+  "topic": "Integral image",
+  "kind": "concept",
+  "q": "II(x, y) of an integral image is:",
+  "choices": [
+   "Sum of pixels above and left, inclusive",
+   "Average of the 3 × 3 neighbourhood",
+   "Sum of pixels in the same row up to x only",
+   "Gradient magnitude at (x, y)"
+  ],
+  "why": "One pass: II = I + II(above) + II(left) − II(above-left).",
+  "source": "L20 slides 41-44, 47",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-005",
+  "chapter": "L20 · Face detection",
+  "topic": "Integral image",
+  "kind": "calc",
+  "q": "Image [1 5 2; 2 4 1; 2 1 1]. Integral value at the bottom-right?",
+  "choices": [
+   "19",
+   "12",
+   "15",
+   "8"
+  ],
+  "why": "It is the sum of the whole image: 1+5+2+2+4+1+2+1+1.",
+  "source": "L20 slide 43",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-006",
+  "chapter": "L20 · Face detection",
+  "topic": "Integral image",
+  "kind": "calc",
+  "q": "Image [1 5 2; 2 4 1; 2 1 1]. Integral value at row 2, column 2 (1-based)?",
+  "choices": [
+   "12",
+   "4",
+   "10",
+   "6"
+  ],
+  "why": "1 + 5 + 2 + 4 = 12.",
+  "source": "L20 slide 43",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-007",
+  "chapter": "L20 · Face detection",
+  "topic": "Integral image",
+  "kind": "concept",
+  "q": "Rectangle sum from integral-image corners (D bottom-right):",
+  "choices": [
+   "D − B − C + A",
+   "D + B + C − A",
+   "D − A",
+   "A + B + C + D"
+  ],
+  "why": "B above the top-right, C left of the bottom-left, A diagonally above-left.",
+  "source": "L20 slides 40, 45",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-008",
+  "chapter": "L20 · Face detection",
+  "topic": "Integral image",
+  "kind": "calc",
+  "q": "II corners D = 37, B = 8, C = 13, A = 3. Rectangle sum?",
+  "choices": [
+   "19",
+   "13",
+   "61",
+   "29"
+  ],
+  "why": "37 − 8 − 13 + 3 = 19.",
+  "source": "L20 slide 45",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-009",
+  "chapter": "L20 · Face detection",
+  "topic": "Integral image",
+  "kind": "concept",
+  "q": "Cost of any rectangle sum with an integral image:",
+  "choices": [
+   "4 look-ups, 3 operations",
+   "One operation per pixel",
+   "8 look-ups, 7 operations",
+   "Grows with rectangle area"
+  ],
+  "why": "Independent of size, which is why thousands of features per window are affordable.",
+  "source": "L20 slide 45",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-010",
+  "chapter": "L20 · Face detection",
+  "topic": "Confusion matrix",
+  "kind": "concept",
+  "q": "A false negative (FN) is:",
+  "choices": [
+   "A real face the detector missed",
+   "A box on something that is not a face",
+   "A non-face correctly ignored",
+   "A face found in the right place"
+  ],
+  "why": "FN = missed positive; FP = false alarm; TN = correct rejection.",
+  "source": "L20 slides 15-16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-011",
+  "chapter": "L20 · Face detection",
+  "topic": "Confusion matrix",
+  "kind": "concept",
+  "q": "A false positive (FP) is:",
+  "choices": [
+   "A detection on a non-face",
+   "A face the detector missed",
+   "A correct detection",
+   "A window never examined"
+  ],
+  "why": "False alarm, the box on the background in slide 6's picture.",
+  "source": "L20 slides 6, 16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-012",
+  "chapter": "L20 · Face detection",
+  "topic": "Rates",
+  "kind": "concept",
+  "q": "TPR (recall) is:",
+  "choices": [
+   "TP / (TP + FN)",
+   "TP / (TP + FP)",
+   "FP / (FP + TN)",
+   "TN / (TN + FN)"
+  ],
+  "why": "Fraction of the real positives that were found.",
+  "source": "L20 slide 16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-013",
+  "chapter": "L20 · Face detection",
+  "topic": "Rates",
+  "kind": "concept",
+  "q": "Precision (PPV) is:",
+  "choices": [
+   "TP / (TP + FP)",
+   "TP / (TP + FN)",
+   "TN / (TN + FP)",
+   "FP / (TP + FP)"
+  ],
+  "why": "Fraction of detections that are correct.",
+  "source": "L20 slide 16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-014",
+  "chapter": "L20 · Face detection",
+  "topic": "Rates",
+  "kind": "concept",
+  "q": "FPR is:",
+  "choices": [
+   "FP / (FP + TN)",
+   "FP / (FP + TP)",
+   "FN / (FN + TP)",
+   "TN / (FP + TN)"
+  ],
+  "why": "False alarms among all real negatives; the x-axis of the ROC.",
+  "source": "L20 slide 16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-015",
+  "chapter": "L20 · Face detection",
+  "topic": "Rates",
+  "kind": "calc",
+  "q": "TP 18, FN 2, FP 4, TN 76. Accuracy?",
+  "choices": [
+   "0.94",
+   "0.90",
+   "0.82",
+   "0.95"
+  ],
+  "why": "(18 + 76)/100. TPR 0.90, FPR 0.05, PPV 0.82.",
+  "source": "L20 slides 15-16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-016",
+  "chapter": "L20 · Face detection",
+  "topic": "Rates",
+  "kind": "calc",
+  "q": "TP 18, FN 2, FP 4, TN 76. Precision?",
+  "choices": [
+   "0.82",
+   "0.90",
+   "0.94",
+   "0.05"
+  ],
+  "why": "18/(18 + 4) = 0.818.",
+  "source": "L20 slides 15-16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-017",
+  "chapter": "L20 · Face detection",
+  "topic": "Rates",
+  "kind": "calc",
+  "q": "TP 35, FP 5, FN 15, TN 45. Recall?",
+  "choices": [
+   "0.70",
+   "0.875",
+   "0.80",
+   "0.90"
+  ],
+  "why": "35/(35 + 15). Precision 0.875, accuracy 0.80.",
+  "source": "L20 slide 16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-018",
+  "chapter": "L20 · Face detection",
+  "topic": "Rates",
+  "kind": "calc",
+  "q": "60 faces, 940 non-faces; a detector that always says 'no face'. Accuracy?",
+  "choices": [
+   "0.94, yet it finds no faces",
+   "0.06, since it finds no faces",
+   "0.50, it is a guess",
+   "0, it never detects"
+  ],
+  "why": "With unbalanced classes accuracy misleads; use TPR/FPR or precision/recall.",
+  "source": "L20 slide 16",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-019",
+  "chapter": "L20 · Face detection",
+  "topic": "ROC",
+  "kind": "concept",
+  "q": "An ROC curve plots:",
+  "choices": [
+   "TPR (y) against FPR (x)",
+   "Precision against recall",
+   "Accuracy against threshold",
+   "FPR (y) against TPR (x)"
+  ],
+  "why": "One point per threshold; diagonal = guessing; compare by AUC.",
+  "source": "L20 slides 13-14",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf20-020",
+  "chapter": "L20 · Face detection",
+  "topic": "Cascade",
+  "kind": "concept",
+  "q": "In a cascade, a window is labelled 'face' only if it:",
+  "choices": [
+   "Passes every stage",
+   "Passes the first stage",
+   "Passes most stages",
+   "Fails the last stage"
+  ],
+  "why": "Rejected at the first failed stage, so most non-faces cost only a few features.",
+  "source": "L20 slide 5"
+ },
+ {
+  "id": "mf20-021",
+  "chapter": "L20 · Face detection",
+  "topic": "Cascade",
+  "kind": "calc",
+  "q": "20 stages, each with detection 0.995 and false-alarm 0.5. Overall detection?",
+  "choices": [
+   "≈ 0.90",
+   "≈ 0.995",
+   "≈ 0.50",
+   "≈ 10⁻⁶"
+  ],
+  "why": "0.995²⁰ ≈ 0.90; false alarms 0.5²⁰ ≈ 10⁻⁶.",
+  "source": "L20 slide 5"
+ },
+ {
+  "id": "mf20-022",
+  "chapter": "L20 · Face detection",
+  "topic": "AdaBoost",
+  "kind": "concept",
+  "q": "After an AdaBoost round, misclassified examples get:",
+  "choices": [
+   "Heavier weights",
+   "Removed from training",
+   "Lighter weights",
+   "Relabelled"
+  ],
+  "why": "So the next weak classifier focuses on them.",
+  "source": "L20 slides 24, 26"
+ },
+ {
+  "id": "mf20-023",
+  "chapter": "L20 · Face detection",
+  "topic": "detectMultiScale",
+  "kind": "concept",
+  "q": "Raising minNeighbors in detectMultiScale gives:",
+  "choices": [
+   "Fewer false boxes, more misses",
+   "More false boxes, fewer misses",
+   "Faster search at more scales",
+   "Larger minimum face size"
+  ],
+  "why": "A box needs more overlapping raw hits to survive.",
+  "source": "L20 slides 49-50"
+ },
+ {
+  "id": "mf21-001",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT steps",
+  "kind": "concept",
+  "q": "The four SIFT steps in order:",
+  "choices": [
+   "Extrema, localisation, orientation, descriptor",
+   "Descriptor, orientation, extrema, then matching",
+   "Localisation, extrema, descriptor, RANSAC",
+   "Orientation, extrema, descriptor, pooling"
+  ],
+  "why": "Scale-space extrema → keypoint localisation → orientation → descriptor; matching follows.",
+  "source": "L21 slides 56-61",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-002",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT steps",
+  "kind": "concept",
+  "q": "SIFT's scale space uses the DoG as a cheap approximation of:",
+  "choices": [
+   "The Laplacian of Gaussian",
+   "The Sobel gradient",
+   "The Harris corner response",
+   "The box filter"
+  ],
+  "why": "Blur at increasing σ and subtract neighbours, per octave.",
+  "source": "L21 slides 57-58",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-003",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT steps",
+  "kind": "calc",
+  "q": "A DoG pixel is a candidate if it beats how many neighbours?",
+  "choices": [
+   "26",
+   "8",
+   "9",
+   "18"
+  ],
+  "why": "8 in its own image + 9 in the scale above + 9 below.",
+  "source": "L21 slides 57-58",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-004",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT descriptor",
+  "kind": "calc",
+  "q": "Why is the SIFT descriptor 128 numbers long?",
+  "choices": [
+   "4 × 4 cells × 8 orientation bins",
+   "16 × 16 pixels ÷ 2",
+   "36 bins × 4 cells − 16",
+   "8 × 8 cells × 2 gradient directions"
+  ],
+  "why": "A 16 × 16 window split into 16 cells of 4 × 4 pixels, an 8-bin histogram each.",
+  "source": "L21 slides 53, 61",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-005",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT orientation",
+  "kind": "calc",
+  "q": "Bins in SIFT's orientation histogram (step 3)?",
+  "choices": [
+   "36",
+   "8",
+   "16",
+   "128"
+  ],
+  "why": "36 × 10° = 360°.",
+  "source": "L21 slide 60",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-006",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT orientation",
+  "kind": "concept",
+  "q": "Any orientation peak ≥ 80% of the highest:",
+  "choices": [
+   "Creates an extra keypoint",
+   "Is discarded as noise",
+   "Is merged with the highest",
+   "Lowers the contrast threshold"
+  ],
+  "why": "Same location and scale, different orientation.",
+  "source": "L21 slide 60",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-007",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT localisation",
+  "kind": "concept",
+  "q": "In step 2, SIFT rejects keypoints that have:",
+  "choices": [
+   "Low contrast or lie on edges",
+   "High contrast or lie on corners",
+   "More than 26 neighbours",
+   "An orientation above 180°"
+  ],
+  "why": "Contrast threshold 0.03 (OpenCV 0.04); edgeThreshold 10.",
+  "source": "L21 slide 59",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-008",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT invariance",
+  "kind": "concept",
+  "q": "What makes SIFT rotation invariant?",
+  "choices": [
+   "It is measured relative to its orientation",
+   "It only uses horizontal gradients",
+   "The image is rotated to 0° before matching",
+   "The 128 values are sorted"
+  ],
+  "why": "Rotating the image rotates the reference direction too.",
+  "source": "L21 slide 60",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-009",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT invariance",
+  "kind": "concept",
+  "q": "What makes SIFT scale invariant?",
+  "choices": [
+   "It finds each keypoint's own scale",
+   "It resizes every image to 256 × 256 px",
+   "Its window is always 16 pixels",
+   "It ignores small keypoints"
+  ],
+  "why": "Extrema are searched across the DoG pyramid; the window follows σ.",
+  "source": "L21 slides 57-58",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-010",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT invariance",
+  "kind": "concept",
+  "q": "Normalising the descriptor to unit length gives invariance to:",
+  "choices": [
+   "Contrast changes",
+   "Rotation of the whole image",
+   "Scale of the object",
+   "Partial occlusion"
+  ],
+  "why": "Unit length removes a × brightness factor; gradients already ignore an added constant.",
+  "source": "L21 slides 53-54",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-011",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT matching",
+  "kind": "concept",
+  "q": "Lowe's ratio test accepts a match if:",
+  "choices": [
+   "d1 / d2 < 0.8",
+   "d1 < 0.8",
+   "d2 / d1 < 0.8",
+   "d1 − d2 > 0.8"
+  ],
+  "why": "Nearest over second-nearest distance; removes ~90% of false matches, loses ~5% of correct ones.",
+  "source": "L21 slide 62",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-012",
+  "chapter": "L21 · Feature matching",
+  "topic": "SIFT matching",
+  "kind": "calc",
+  "q": "Nearest 80, second-nearest 95. Ratio test (0.8)?",
+  "choices": [
+   "Reject: 0.84 is ambiguous",
+   "Accept: 80 is the smallest",
+   "Accept: 0.84 > 0.8",
+   "Reject: 95 is too large"
+  ],
+  "why": "80/95 = 0.84 > 0.8; the two candidates are too similar to trust.",
+  "source": "L21 slide 62",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-013",
+  "chapter": "L21 · Feature matching",
+  "topic": "Template matching",
+  "kind": "compare",
+  "q": "The main limitations of template matching are:",
+  "choices": [
+   "Not scale or rotation invariant",
+   "Needs labelled training data first",
+   "Works only on colour images",
+   "Needs a GPU to run"
+  ],
+  "why": "It compares raw pixels at one size and angle (slide 6).",
+  "source": "L21 slide 6",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-014",
+  "chapter": "L21 · Feature matching",
+  "topic": "Template matching",
+  "kind": "calc",
+  "q": "Image 544 × 363, template 56 × 48. Result map size?",
+  "choices": [
+   "489 × 316",
+   "544 × 363",
+   "488 × 315",
+   "600 × 411"
+  ],
+  "why": "(W − w + 1) × (H − h + 1).",
+  "source": "L21 slides 3-5",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-015",
+  "chapter": "L21 · Feature matching",
+  "topic": "Template matching",
+  "kind": "concept",
+  "q": "For TM_SQDIFF the best match is:",
+  "choices": [
+   "The minimum of the result map",
+   "The maximum of the result map",
+   "The value closest to 1",
+   "The value closest to 0.5"
+  ],
+  "why": "Squared difference: 0 is a perfect match (slide 5's 'brightest spot' is wrong here).",
+  "source": "L21 slide 5",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-016",
+  "chapter": "L21 · Feature matching",
+  "topic": "Template matching",
+  "kind": "compare",
+  "q": "Plain TM_CCORR often picks the wrong spot because:",
+  "choices": [
+   "Bright regions score high anyway",
+   "It ignores the template",
+   "It is rotation invariant",
+   "It averages the whole image first"
+  ],
+  "why": "Σ T·I grows with brightness; normalised CCOEFF fixes it.",
+  "source": "L21 slide 5",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-017",
+  "chapter": "L21 · Feature matching",
+  "topic": "Template matching",
+  "kind": "concept",
+  "q": "TM_CCOEFF_NORMED scores lie in:",
+  "choices": [
+   "[−1, 1]",
+   "[0, 255]",
+   "[0, ∞)",
+   "[−255, 255]"
+  ],
+  "why": "It is a correlation coefficient; 1 = perfect match.",
+  "source": "L21 slide 5",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf21-018",
+  "chapter": "L21 · Feature matching",
+  "topic": "Harris",
+  "kind": "compare",
+  "q": "Harris corners are invariant to rotation but NOT to:",
+  "choices": [
+   "Scale",
+   "Translation",
+   "Adding a constant brightness",
+   "Small noise"
+  ],
+  "why": "Zoom in and a corner looks like an edge to a fixed window.",
+  "source": "L21 slides 36-38"
+ },
+ {
+  "id": "mf21-019",
+  "chapter": "L21 · Feature matching",
+  "topic": "Harris",
+  "kind": "concept",
+  "q": "Both eigenvalues of H large means the window is on:",
+  "choices": [
+   "A corner",
+   "An edge",
+   "A flat region",
+   "A blob centre"
+  ],
+  "why": "Both small = flat; one large = edge; both large = corner.",
+  "source": "L21 slides 24-27"
+ },
+ {
+  "id": "mf21-020",
+  "chapter": "L21 · Feature matching",
+  "topic": "Blobs",
+  "kind": "calc",
+  "q": "A disc of radius 6 px gives the peak normalised Laplacian at σ =",
+  "choices": [
+   "≈ 4.24",
+   "6",
+   "≈ 8.49",
+   "3"
+  ],
+  "why": "σ = r/√2.",
+  "source": "L21 slide 45"
+ }
+]

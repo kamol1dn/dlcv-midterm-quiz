@@ -1,0 +1,744 @@
+[
+ {
+  "id": "mf18-001",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Thresholding",
+  "kind": "concept",
+  "q": "Global thresholding turns a grey image into:",
+  "choices": [
+   "A binary image",
+   "A colour image",
+   "An integral image",
+   "A histogram"
+  ],
+  "why": "g = 1 if f ≥ T, else 0.",
+  "source": "L18 slides 4, 19",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-002",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Thresholding",
+  "kind": "concept",
+  "q": "For a bimodal histogram, a good global threshold lies:",
+  "choices": [
+   "In the valley between the peaks",
+   "At the highest peak of the histogram",
+   "At the brightest level",
+   "At the darkest level"
+  ],
+  "why": "The valley separates the object and background populations.",
+  "source": "L18 slides 5-8",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-003",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Iterative threshold",
+  "kind": "concept",
+  "q": "In the iterative (basic global) method, the new T is:",
+  "choices": [
+   "(m1 + m2) / 2",
+   "max(m1, m2)",
+   "m1 × m2",
+   "(m1 − m2) / 2"
+  ],
+  "why": "Split at T, take the two group means, average them, repeat until T stops changing.",
+  "source": "L18 slides 21-23, 32",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-004",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Iterative threshold",
+  "kind": "calc",
+  "q": "T = 30 splits pixels into G1 mean 45 and G2 mean 15. Next T?",
+  "choices": [
+   "30, so it has converged",
+   "45, the larger of the two means",
+   "60, the sum of means",
+   "15, the smaller mean"
+  ],
+  "why": "(45 + 15)/2 = 30 = the old T, so the algorithm stops.",
+  "source": "L18 slide 23",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-005",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Iterative threshold",
+  "kind": "calc",
+  "q": "Pixels 10, 20, 30, 40, 60, 150, 160, 170. First T is the mean. Next T?",
+  "choices": [
+   "96",
+   "80",
+   "90",
+   "101"
+  ],
+  "why": "Mean 80; G1 = {150, 160, 170} → 160; G2 → 32; (160 + 32)/2 = 96.",
+  "source": "L18 slide 23",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-006",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Otsu",
+  "kind": "concept",
+  "q": "Otsu's method chooses T to maximise:",
+  "choices": [
+   "The between-class variance",
+   "The within-class variance",
+   "The number of object pixels",
+   "The histogram valley depth"
+  ],
+  "why": "σb² = ω0·ω1·(μ1 − μ0)²; equivalently it minimises the within-class variance.",
+  "source": "L18 slides 26-29",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-007",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Otsu",
+  "kind": "concept",
+  "q": "Is Otsu's method 'finding the valley' of the histogram?",
+  "choices": [
+   "No, it maximises class separation",
+   "Yes, it finds the lowest bin",
+   "Yes, but only for 8-bit images",
+   "No, it uses the median level"
+  ],
+  "why": "Slide 27 says 'lowest point', but Otsu maximises between-class variance and works without a valley.",
+  "source": "L18 slide 27",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-008",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Adaptive thresholding",
+  "kind": "concept",
+  "q": "Adaptive thresholding is needed when the image has:",
+  "choices": [
+   "Uneven lighting or shadows",
+   "Two well-separated histogram peaks",
+   "Very little noise",
+   "Only one grey level"
+  ],
+  "why": "One global T cannot fit both the bright and the shadowed parts.",
+  "source": "L18 slides 15-18",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-009",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Adaptive thresholding",
+  "kind": "concept",
+  "q": "cv2.adaptiveThreshold sets each pixel's threshold to:",
+  "choices": [
+   "Weighted mean of its block minus C",
+   "The global image mean plus a constant C",
+   "The Otsu level of the whole image",
+   "The median of its row"
+  ],
+  "why": "Gaussian (or plain) mean of a block × block neighbourhood minus a constant; block size odd.",
+  "source": "L18 slide 17",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-010",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Adaptive thresholding",
+  "kind": "compare",
+  "q": "Lit paper 200, lit ink 120, shadow paper 100. Why does one global T fail?",
+  "choices": [
+   "Shadowed paper is darker than lit ink",
+   "Ink and paper have the same mean",
+   "The image has no histogram",
+   "The shadow is brighter than the ink"
+  ],
+  "why": "Any T that keeps lit ink as ink also turns the shadowed paper into ink.",
+  "source": "L18 slides 16-18",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-011",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Hierarchical clustering",
+  "kind": "compare",
+  "q": "What does hierarchical clustering NOT need up front, unlike k-means?",
+  "choices": [
+   "The number of clusters k",
+   "A distance measure between points",
+   "The data points",
+   "A linkage rule"
+  ],
+  "why": "It builds all partitions P1…Pn; you cut the dendrogram afterwards.",
+  "source": "L18 slides 39-42",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-012",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Agglomerative",
+  "kind": "compare",
+  "q": "Agglomerative clustering starts with:",
+  "choices": [
+   "Every point as its own cluster",
+   "All points together in one cluster",
+   "k random centres",
+   "A similarity graph"
+  ],
+  "why": "Bottom-up: merge the closest pair each step. Divisive is top-down.",
+  "source": "L18 slide 41",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-013",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Linkage",
+  "kind": "concept",
+  "q": "Single linkage measures the cluster distance as:",
+  "choices": [
+   "The minimum pairwise distance",
+   "The maximum pairwise distance",
+   "The distance between means",
+   "The mean pairwise distance"
+  ],
+  "why": "Single = min, complete = max, average = mean, centroid = distance between means.",
+  "source": "L18 slide 43",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-014",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Linkage",
+  "kind": "concept",
+  "q": "Complete linkage uses:",
+  "choices": [
+   "The maximum pairwise distance",
+   "The minimum pairwise distance",
+   "The distance of the medoids",
+   "The sum of all distances"
+  ],
+  "why": "Complete linkage gives compact clusters; single linkage tends to chain.",
+  "source": "L18 slide 43",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-015",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Dendrogram",
+  "kind": "concept",
+  "q": "In a dendrogram, the height of a join is:",
+  "choices": [
+   "The distance at which they merged",
+   "The number of points that were merged",
+   "The order of the merge",
+   "The size of the new cluster"
+  ],
+  "why": "Leaves are points; cut horizontally to get clusters.",
+  "source": "L18 slides 46-48",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-016",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Dendrogram",
+  "kind": "concept",
+  "q": "To get k clusters from a dendrogram you:",
+  "choices": [
+   "Cut it where it has k subtrees",
+   "Delete the k largest leaves of the tree",
+   "Run k-means on the leaves",
+   "Take the k lowest merges"
+  ],
+  "why": "The number of vertical lines the horizontal cut crosses = number of clusters.",
+  "source": "L18 slide 48",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-017",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Agglomerative",
+  "kind": "calc",
+  "q": "Single linkage on 18, 22, 25, 27, 42, 43: the first merge is:",
+  "choices": [
+   "42 + 43 at distance 1",
+   "25 + 27 at distance 2",
+   "18 + 22 at distance 4",
+   "27 + 42 at distance 15"
+  ],
+  "why": "Merges: 42+43 (1), 25+27 (2), +22 (3), +18 (4), then the two groups at 15.",
+  "source": "L18 slides 49-53",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-018",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Agglomerative",
+  "kind": "calc",
+  "q": "Single linkage on 18, 22, 25, 27, 42, 43: the last merge height is:",
+  "choices": [
+   "15",
+   "25",
+   "24",
+   "1"
+  ],
+  "why": "min distance between {18…27} and {42, 43} is 42 − 27 = 15. Complete linkage would give 25.",
+  "source": "L18 slides 49-53",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-019",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Agglomerative",
+  "kind": "calc",
+  "q": "Complete-linkage distance between {42, 43} and {18, 22, 25, 27}?",
+  "choices": [
+   "25",
+   "15",
+   "24",
+   "16"
+  ],
+  "why": "Maximum pair: 43 − 18 = 25.",
+  "source": "L18 slides 43, 50",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-020",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Agglomerative",
+  "kind": "calc",
+  "q": "Single linkage on 2, 4, 9, 10, 20: heights of the four merges?",
+  "choices": [
+   "1, 2, 5, 10",
+   "1, 2, 7, 18",
+   "2, 1, 5, 11",
+   "1, 2, 6, 10"
+  ],
+  "why": "9+10 (1), 2+4 (2), {2,4}+{9,10} at 9 − 4 = 5, then 20 − 10 = 10.",
+  "source": "L18 slides 49-53",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf18-021",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Linkage",
+  "kind": "concept",
+  "q": "Single-linkage clustering is equivalent to cutting the:",
+  "choices": [
+   "Minimum spanning tree",
+   "Maximum spanning tree",
+   "Shortest path tree",
+   "Binary search tree"
+  ],
+  "why": "Build the MST, cut its longest edges.",
+  "source": "L18 slide 44"
+ },
+ {
+  "id": "mf18-022",
+  "chapter": "L18 · Segmentation II",
+  "topic": "Otsu",
+  "kind": "calc",
+  "q": "MATLAB graythresh returns 0.5804. The 8-bit threshold is about:",
+  "choices": [
+   "148",
+   "58",
+   "128",
+   "180"
+  ],
+  "why": "0.5804 × 255 ≈ 148.",
+  "source": "L18 slide 30"
+ },
+ {
+  "id": "mf19-001",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "K-means",
+  "kind": "concept",
+  "q": "The two alternating steps of k-means (Lloyd) are:",
+  "choices": [
+   "Assign to nearest centre; update means",
+   "Merge the closest pair; update distances",
+   "Shift window to mean; repeat",
+   "Build graph; take eigenvectors"
+  ],
+  "why": "Repeat until the centres stop moving. The others are agglomerative, mean shift, spectral.",
+  "source": "L17 slides 48-52",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-002",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "K-means",
+  "kind": "concept",
+  "q": "K-means minimises:",
+  "choices": [
+   "The within-cluster sum of squares",
+   "The distance between cluster centres",
+   "The number of clusters",
+   "The largest cluster radius"
+  ],
+  "why": "Σ over clusters Σ ‖x − μ‖².",
+  "source": "L17 slide 50",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-003",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "K-means",
+  "kind": "concept",
+  "q": "Why can k-means give different answers on the same data?",
+  "choices": [
+   "Local minimum; depends on the start",
+   "It picks k at random each run",
+   "It ignores some points each time",
+   "It sorts the data in a different order"
+  ],
+  "why": "Run several times (cv2.kmeans attempts) and keep the lowest SSE.",
+  "source": "L17 slides 51-53",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-004",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "K-means",
+  "kind": "calc",
+  "q": "Data 2 3 4 7 9 10 11 12 16 18 19 23 24 25 30, centres 3, 16, 25. New centres?",
+  "choices": [
+   "5, 14.33, 25.5",
+   "4.5, 14.33, 25",
+   "5, 15.5, 24.75",
+   "3, 16.0, 25.0"
+  ],
+  "why": "{2,3,4,7,9} → 5; {10,11,12,16,18,19} → 14.33; {23,24,25,30} → 25.5. Then it converges.",
+  "source": "L17 slide 53",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-005",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "K-means",
+  "kind": "calc",
+  "q": "1-D data 1, 3, 4, 10, 11, 15, centres 1 and 4. Centres after iteration 1?",
+  "choices": [
+   "1 and 8.6",
+   "2 and 10",
+   "2.67 and 12",
+   "1 and 10"
+  ],
+  "why": "{1} and {3, 4, 10, 11, 15} (43/5). Iteration 2 gives 2.67 and 12.",
+  "source": "L17 slide 52",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-006",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "K-means",
+  "kind": "concept",
+  "q": "Adding (x, y) to the (R, G, B) features of k-means makes segments:",
+  "choices": [
+   "Spatially coherent",
+   "More speckled",
+   "Exactly k pixels each",
+   "Independent of colour"
+  ],
+  "why": "Colour alone groups pixels wherever they are; position makes neighbours stick together.",
+  "source": "L17 slides 56-60",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-007",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Mean shift",
+  "kind": "concept",
+  "q": "Mean shift moves each window to:",
+  "choices": [
+   "The mean of the points inside it",
+   "The nearest cluster centre",
+   "The farthest data point inside the window",
+   "The global data mean"
+  ],
+  "why": "Repeat until it stops at a density peak (mode).",
+  "source": "L19 slides 3-4",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-008",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Mean shift",
+  "kind": "compare",
+  "q": "Instead of k, mean shift needs you to choose:",
+  "choices": [
+   "The bandwidth (window size)",
+   "The linkage rule for merging",
+   "The number of eigenvectors",
+   "The cascade depth"
+  ],
+  "why": "The number of clusters comes out of the data.",
+  "source": "L19 slides 3-8",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-009",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Mean shift",
+  "kind": "concept",
+  "q": "Increasing the mean shift bandwidth usually gives:",
+  "choices": [
+   "Fewer clusters",
+   "More clusters",
+   "The same clusters",
+   "Exactly k clusters"
+  ],
+  "why": "Wider windows merge nearby modes; small h over-segments.",
+  "source": "L19 slides 5-8",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-010",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Mean shift",
+  "kind": "calc",
+  "q": "Points 1, 2, 3, 4, 8, 9; flat window radius 3 starting at 4. Where does it stop?",
+  "choices": [
+   "2.5",
+   "4",
+   "4.5",
+   "6"
+  ],
+  "why": "Window [1, 7] holds 1–4, mean 2.5; window [−0.5, 5.5] holds the same points.",
+  "source": "L19 slide 4",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-011",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Mean shift",
+  "kind": "compare",
+  "q": "A disadvantage of mean shift is:",
+  "choices": [
+   "Choosing h; weak in high dimensions",
+   "It needs k chosen first",
+   "It only finds round, convex clusters",
+   "It is very sensitive to outliers"
+  ],
+  "why": "Pros: any number and shape of clusters, robust to outliers.",
+  "source": "L19 slides 7-8",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-012",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Spectral clustering",
+  "kind": "concept",
+  "q": "The graph Laplacian in spectral clustering is:",
+  "choices": [
+   "L = D − S",
+   "L = S − D",
+   "L = D + S",
+   "L = D · S"
+  ],
+  "why": "D = diagonal degree matrix (row sums of S), S = similarity matrix.",
+  "source": "L19 slide 11",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-013",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Spectral clustering",
+  "kind": "concept",
+  "q": "Spectral clustering then runs k-means on:",
+  "choices": [
+   "Eigenvectors of the k smallest eigenvalues",
+   "Eigenvectors of the k largest eigenvalues of S",
+   "The raw pixel values",
+   "The rows of the degree matrix"
+  ],
+  "why": "Each row of the n × k eigenvector matrix is a new point.",
+  "source": "L19 slide 12",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-014",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Spectral clustering",
+  "kind": "compare",
+  "q": "Two concentric rings: which method separates inner from outer?",
+  "choices": [
+   "Spectral clustering",
+   "K-means",
+   "Global thresholding",
+   "Template matching"
+  ],
+  "why": "K-means only makes convex clusters; spectral uses graph connectivity.",
+  "source": "L19 slides 9, 13-14",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-015",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Spectral clustering",
+  "kind": "calc",
+  "q": "Similarity row (0, 0.9, 0.2, 0) belongs to point 1. Its degree D11?",
+  "choices": [
+   "1.1",
+   "0.9",
+   "0.2",
+   "0.55"
+  ],
+  "why": "Degree = row sum of S.",
+  "source": "L19 slide 11",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-016",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Contours",
+  "kind": "concept",
+  "q": "A contour (OpenCV findContours) is:",
+  "choices": [
+   "The closed boundary of an object",
+   "A filled region of one colour",
+   "An edge pixel with high gradient",
+   "A line through the centroid"
+  ],
+  "why": "Found in a binary image; each contour is a list of boundary points.",
+  "source": "L19 slides 27-28",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-017",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Contours",
+  "kind": "calc",
+  "q": "Moments m00 = 13, m10 = 31, m01 = 31. Centroid (cx, cy)?",
+  "choices": [
+   "(2.38, 2.38)",
+   "(31, 31)",
+   "(13, 13)",
+   "(0.42, 0.42)"
+  ],
+  "why": "cx = m10/m00, cy = m01/m00.",
+  "source": "L19 slide 32",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-018",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Contours",
+  "kind": "concept",
+  "q": "Which OpenCV function gives a contour's perimeter?",
+  "choices": [
+   "cv2.arcLength",
+   "cv2.contourArea",
+   "cv2.moments",
+   "cv2.drawContours"
+  ],
+  "why": "arcLength(c, True); contourArea gives the area.",
+  "source": "L19 slides 40-42",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-019",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Detection vs recognition",
+  "kind": "compare",
+  "q": "'Is there a face, and where?' is:",
+  "choices": [
+   "Detection",
+   "Recognition",
+   "Identification",
+   "Verification"
+  ],
+  "why": "Recognition / identification asks whose face it is; it comes after detection.",
+  "source": "L19 slides 43-45",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-020",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Detection vs recognition",
+  "kind": "compare",
+  "q": "'Is this Jane or Erik?' is:",
+  "choices": [
+   "Recognition (identification)",
+   "Detection of the face region",
+   "Segmentation",
+   "Localisation"
+  ],
+  "why": "Detection finds and locates; recognition names.",
+  "source": "L19 slide 45",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-021",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Detection",
+  "kind": "concept",
+  "q": "The basic face detection scheme classifies windows taken:",
+  "choices": [
+   "At every location and several scales",
+   "Only at the image centre",
+   "Only at detected corners",
+   "At one fixed size and one place only"
+  ],
+  "why": "Train offline on face / non-face, then slide a window over all positions and resolutions.",
+  "source": "L19 slide 49",
+  "star": true,
+  "star_note": "on the professor's final-exam board"
+ },
+ {
+  "id": "mf19-022",
+  "chapter": "L19 · Clustering and detection",
+  "topic": "Skin detection",
+  "kind": "calc",
+  "q": "Skin rule S > 40 AND H ≤ 15 (OpenCV). Pixel (H, S) = (12, 30) is:",
+  "choices": [
+   "Not skin: saturation too low",
+   "Skin: the hue is inside the range",
+   "Not skin: hue too high",
+   "Skin: both tests pass"
+  ],
+  "why": "Low saturation means grey/white (shirts, teeth); both filters must pass.",
+  "source": "L19 slides 18-22"
+ }
+]

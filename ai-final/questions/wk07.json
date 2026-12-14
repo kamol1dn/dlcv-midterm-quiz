@@ -1,0 +1,542 @@
+[
+ {
+  "id": "af07-001",
+  "chapter": "Week 7 · DNN",
+  "topic": "Perceptron",
+  "kind": "concept",
+  "q": "In the deck's perceptron ŷ = g(w₀ + Σ xᵢwᵢ), what is w₀?",
+  "choices": [
+   "The bias term",
+   "The learning rate",
+   "The first input value",
+   "The activation function"
+  ],
+  "why": "w₀ is added to the weighted sum regardless of the inputs: the bias. g is the activation, α the learning rate.",
+  "source": "7.1 slide 3"
+ },
+ {
+  "id": "af07-002",
+  "chapter": "Week 7 · DNN",
+  "topic": "Perceptron",
+  "kind": "concept",
+  "q": "What are the three steps of the perceptron's forward pass, in order?",
+  "choices": [
+   "Multiply inputs by weights, sum with bias, apply non-linearity",
+   "Apply non-linearity, multiply by weights, then sum with bias",
+   "Sum the inputs, apply non-linearity, then multiply by weights",
+   "Multiply inputs by weights, apply non-linearity, then add bias"
+  ],
+  "why": "Weighted sum z = w₀ + Σ xᵢwᵢ first, then ŷ = g(z).",
+  "source": "7.1 slide 3"
+ },
+ {
+  "id": "af07-003",
+  "chapter": "Week 7 · DNN",
+  "topic": "Perceptron",
+  "kind": "concept",
+  "q": "Which activation does the 7.1 deck show inside the perceptron, with output 0.5 at z = 0?",
+  "choices": [
+   "Sigmoid",
+   "ReLU",
+   "Tanh",
+   "Leaky ReLU"
+  ],
+  "why": "Slide 4 plots g(z) = 1/(1 + e⁻ᶻ), whose value at 0 is 0.5. Tanh and ReLU are 0 at z = 0.",
+  "source": "7.1 slide 4"
+ },
+ {
+  "id": "af07-004",
+  "chapter": "Week 7 · DNN",
+  "topic": "Non-linearity",
+  "kind": "concept",
+  "q": "Why must the activation g be non-linear?",
+  "choices": [
+   "Without it, stacked layers collapse into one linear map",
+   "Without it, the gradients cannot be computed at all",
+   "Without it, the network has no trainable bias terms",
+   "Without it, the loss function cannot be minimised"
+  ],
+  "why": "W₂(W₁x + b₁) + b₂ is still linear in x, so depth adds nothing. The notebook's activation-free net is just linear regression.",
+  "source": "7.1 slide 3"
+ },
+ {
+  "id": "af07-005",
+  "chapter": "Week 7 · DNN",
+  "topic": "Network shape",
+  "kind": "concept",
+  "q": "The deck's 'single layer neural network' has 3 inputs, 4 hidden units and 2 outputs. How many hidden layers is that?",
+  "choices": [
+   "One",
+   "Zero",
+   "Two",
+   "Three"
+  ],
+  "why": "'Single layer' refers to one hidden layer between the input and output layers.",
+  "source": "7.1 slide 7"
+ },
+ {
+  "id": "af07-006",
+  "chapter": "Week 7 · DNN",
+  "topic": "Network shape",
+  "kind": "calc",
+  "q": "A 3-4-2 network (3 inputs, 4 hidden, 2 outputs) with biases. How many parameters?",
+  "choices": [
+   "26",
+   "20",
+   "24",
+   "18"
+  ],
+  "why": "Hidden: 3·4 + 4 = 16. Output: 4·2 + 2 = 10. Total 26.",
+  "source": "7.1 slide 7"
+ },
+ {
+  "id": "af07-007",
+  "chapter": "Week 7 · DNN",
+  "topic": "Network shape",
+  "kind": "calc",
+  "q": "How many trainable parameters does the deck's 2-2-1 network have?",
+  "choices": [
+   "9",
+   "6",
+   "7",
+   "8"
+  ],
+  "why": "Weights w11, w12, w13, w14, w21, w22 and biases b11, b12, b2: nine.",
+  "source": "7.1 slide 17"
+ },
+ {
+  "id": "af07-008",
+  "chapter": "Week 7 · DNN",
+  "topic": "2-2-1 naming",
+  "kind": "concept",
+  "q": "In the deck's 2-2-1 network, which weight connects x₂ to a₁?",
+  "choices": [
+   "w13",
+   "w12",
+   "w14",
+   "w21"
+  ],
+  "why": "w11: x₁→a₁, w12: x₁→a₂, w13: x₂→a₁, w14: x₂→a₂.",
+  "source": "7.1 slide 17"
+ },
+ {
+  "id": "af07-009",
+  "chapter": "Week 7 · DNN",
+  "topic": "2-2-1 naming",
+  "kind": "concept",
+  "q": "Page 18 prints a₂ = g(x₁w₁₂ + x₂w₁₂ + b₁₂). What is the correct second term?",
+  "choices": [
+   "x₂w₁₄",
+   "x₂w₁₃",
+   "x₂w₂₂",
+   "x₁w₁₄"
+  ],
+  "why": "By the diagram x₂ reaches a₂ through w14. The slide repeats w12 by mistake.",
+  "source": "7.1 slide 18"
+ },
+ {
+  "id": "af07-010",
+  "chapter": "Week 7 · DNN",
+  "topic": "Losses",
+  "kind": "concept",
+  "q": "Which loss does the deck pair with outputs that are a probability between 0 and 1?",
+  "choices": [
+   "Binary cross-entropy",
+   "Mean squared error",
+   "Mean absolute error",
+   "Hinge loss"
+  ],
+  "why": "BCE −(1/m) Σ[y ln ŷ + (1 − y) ln(1 − ŷ)] is for probability outputs (classification).",
+  "source": "7.1 slide 12"
+ },
+ {
+  "id": "af07-011",
+  "chapter": "Week 7 · DNN",
+  "topic": "Losses",
+  "kind": "concept",
+  "q": "Which loss does the deck use for regression models that output continuous real numbers?",
+  "choices": [
+   "Mean squared error",
+   "Binary cross-entropy",
+   "Categorical cross-entropy",
+   "Log loss"
+  ],
+  "why": "MSE (1/m) Σ(ŷ − y)² for real-valued outputs.",
+  "source": "7.1 slide 13"
+ },
+ {
+  "id": "af07-012",
+  "chapter": "Week 7 · DNN",
+  "topic": "Losses",
+  "kind": "calc",
+  "q": "Labels y = (1, 0), predictions ŷ = (0.9, 0.2). What is the BCE (natural log)?",
+  "choices": [
+   "0.164",
+   "0.105",
+   "0.223",
+   "0.328"
+  ],
+  "why": "(−ln 0.9 − ln 0.8)/2 = (0.1054 + 0.2231)/2 = 0.164.",
+  "source": "7.1 slide 12"
+ },
+ {
+  "id": "af07-013",
+  "chapter": "Week 7 · DNN",
+  "topic": "Losses",
+  "kind": "calc",
+  "q": "Labels y = (1, 0, 1), ŷ = (0.9, 0.2, 0.6). What is the MSE?",
+  "choices": [
+   "0.07",
+   "0.21",
+   "0.10",
+   "0.14"
+  ],
+  "why": "(0.1² + 0.2² + 0.4²)/3 = (0.01 + 0.04 + 0.16)/3 = 0.07.",
+  "source": "7.1 slide 13"
+ },
+ {
+  "id": "af07-014",
+  "chapter": "Week 7 · DNN",
+  "topic": "Losses",
+  "kind": "concept",
+  "q": "What is wrong with page 12's BCE formula as typeset?",
+  "choices": [
+   "The −1/m Σ covers only the first term; brackets are missing",
+   "It uses log base 2 instead of the natural logarithm",
+   "It sums over the weights instead of over the samples",
+   "It is missing the squared term of the prediction error"
+  ],
+  "why": "Both y ln ŷ and (1 − y) ln(1 − ŷ) belong inside the sum; the slide drops the brackets.",
+  "source": "7.1 slide 12"
+ },
+ {
+  "id": "af07-015",
+  "chapter": "Week 7 · DNN",
+  "topic": "Gradient descent",
+  "kind": "concept",
+  "q": "What is the gradient-descent update rule in the deck?",
+  "choices": [
+   "W := W − α · ∂J(W)/∂W",
+   "W := W + α · ∂J(W)/∂W",
+   "W := α · W − ∂J(W)/∂W",
+   "W := W − ∂J(W)/∂α"
+  ],
+  "why": "Step against the gradient, scaled by the learning rate α.",
+  "source": "7.1 slide 15"
+ },
+ {
+  "id": "af07-016",
+  "chapter": "Week 7 · DNN",
+  "topic": "Gradient descent",
+  "kind": "concept",
+  "q": "What is the first step of the deck's gradient-descent algorithm?",
+  "choices": [
+   "Initialize the weights randomly",
+   "Compute the loss on the test set",
+   "Set every weight to exactly zero",
+   "Choose the activation per neuron"
+  ],
+  "why": "1. Initialize weights randomly. 2. Loop until convergence: compute gradient, update. 3. Return weights.",
+  "source": "7.1 slide 15"
+ },
+ {
+  "id": "af07-017",
+  "chapter": "Week 7 · DNN",
+  "topic": "Gradient descent",
+  "kind": "concept",
+  "q": "What happens if the learning rate α is much too large?",
+  "choices": [
+   "Updates overshoot and the loss can rise or diverge",
+   "Training becomes slow but always converges smoothly",
+   "The gradients vanish to zero in the early layers",
+   "The network stops using its bias terms entirely"
+  ],
+  "why": "Big steps jump past the minimum. Too small an α is slow instead.",
+  "source": "7.1 slide 15"
+ },
+ {
+  "id": "af07-018",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "concept",
+  "q": "Backpropagation is the repeated application of which rule?",
+  "choices": [
+   "The chain rule of derivatives",
+   "The product rule for matrices",
+   "Bayes' rule for probabilities",
+   "The quotient rule of calculus"
+  ],
+  "why": "Gradients are multiplied along the path from the loss back to each weight.",
+  "source": "7.1 slide 19"
+ },
+ {
+  "id": "af07-019",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "concept",
+  "q": "For the per-sample loss L = (ŷ − y)², what is ∂L/∂ŷ?",
+  "choices": [
+   "2(ŷ − y)",
+   "(ŷ − y)",
+   "2(y − ŷ)²",
+   "−2ŷ"
+  ],
+  "why": "Power rule: d/dŷ (ŷ − y)² = 2(ŷ − y).",
+  "source": "7.1 slide 20"
+ },
+ {
+  "id": "af07-020",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "concept",
+  "q": "With δ = ∂L/∂z at the output neuron, what is ∂L/∂w21?",
+  "choices": [
+   "δ · a₁",
+   "δ · x₁",
+   "δ · w21",
+   "δ · a₂"
+  ],
+  "why": "w21 multiplies a₁ on its way to ŷ, so its gradient is the output error times a₁.",
+  "source": "7.1 slide 21"
+ },
+ {
+  "id": "af07-021",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "concept",
+  "q": "Which chain gives ∂L/∂w11 in the 2-2-1 network?",
+  "choices": [
+   "∂L/∂ŷ · ∂ŷ/∂a₁ · ∂a₁/∂w11",
+   "∂L/∂ŷ · ∂ŷ/∂a₂ · ∂a₂/∂w11",
+   "∂L/∂ŷ · ∂ŷ/∂w21 · ∂w21/∂w11",
+   "∂L/∂a₁ · ∂a₁/∂x₁ · ∂x₁/∂w11"
+  ],
+  "why": "w11 feeds a₁, which feeds ŷ. The chain follows that path.",
+  "source": "7.1 slide 22"
+ },
+ {
+  "id": "af07-022",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "concept",
+  "q": "Pages 21 and 22 are titled 'Hidden layer weights' and 'Input layer weights'. What do they actually compute?",
+  "choices": [
+   "Page 21: hidden→output weights; page 22: input→hidden weights",
+   "Page 21: input→hidden weights; page 22: hidden→output weights",
+   "Both pages compute only the gradients of the three bias terms",
+   "Both pages compute the gradient with respect to the inputs x"
+  ],
+  "why": "Step 3 handles w21, w22, b2 (hidden→output); step 4 handles w11, w13, b11 (input→hidden). The headings are shifted.",
+  "source": "7.1 slides 21-22"
+ },
+ {
+  "id": "af07-023",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "calc",
+  "q": "Sigmoid hidden unit with a₁ = 0.6. What is σ′(z₁)?",
+  "choices": [
+   "0.24",
+   "0.36",
+   "0.40",
+   "0.60"
+  ],
+  "why": "σ′ = a(1 − a) = 0.6 · 0.4 = 0.24.",
+  "source": "7.1 slide 22"
+ },
+ {
+  "id": "af07-024",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "calc",
+  "q": "Linear output, L = (ŷ − y)², ŷ = 2, y = 3, a₁ = 2. What is ∂L/∂w21?",
+  "choices": [
+   "−4",
+   "−2",
+   "4",
+   "−1"
+  ],
+  "why": "δ = 2(2 − 3) = −2, then δ·a₁ = −4.",
+  "source": "7.1 slide 21"
+ },
+ {
+  "id": "af07-025",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "calc",
+  "q": "Gradient ∂L/∂w = −4, w = 1, α = 0.05. What is w after one update?",
+  "choices": [
+   "1.2",
+   "0.8",
+   "1.05",
+   "0.95"
+  ],
+  "why": "w − α·grad = 1 − 0.05·(−4) = 1.2.",
+  "source": "7.1 slide 23"
+ },
+ {
+  "id": "af07-026",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "concept",
+  "q": "A hidden ReLU unit has z = −1.5 for a sample. What gradient reaches its incoming weights?",
+  "choices": [
+   "Zero, because ReLU′ is 0 for negative z",
+   "The full output error, because ReLU′ is 1",
+   "Half the output error, the average slope",
+   "A small negative value set by the slope 0.01"
+  ],
+  "why": "ReLU′(z) = 0 for z < 0, so that branch learns nothing this step (dying ReLU). Only Leaky ReLU passes a small slope.",
+  "source": "7.1 slide 26"
+ },
+ {
+  "id": "af07-027",
+  "chapter": "Week 7 · DNN",
+  "topic": "Backprop",
+  "kind": "concept",
+  "q": "What is wrong with doing regression with the deck's ŷ = g(…) when g is the sigmoid?",
+  "choices": [
+   "The output can never leave (0, 1)",
+   "The gradient of the MSE becomes negative",
+   "The network can no longer be trained by backprop",
+   "The sigmoid needs a cross-entropy loss to work"
+  ],
+  "why": "A regression output should be linear. The notebook drops the activation on the output layer.",
+  "source": "7.1 slide 19"
+ },
+ {
+  "id": "af07-028",
+  "chapter": "Week 7 · DNN",
+  "topic": "Activations",
+  "kind": "concept",
+  "q": "What is the range of the tanh activation?",
+  "choices": [
+   "(−1, 1)",
+   "(0, 1)",
+   "[0, ∞)",
+   "(−∞, ∞)"
+  ],
+  "why": "tanh is zero-centred and bounded by −1 and 1. Sigmoid is (0, 1), ReLU [0, ∞).",
+  "source": "7.1 slide 25"
+ },
+ {
+  "id": "af07-029",
+  "chapter": "Week 7 · DNN",
+  "topic": "Activations",
+  "kind": "concept",
+  "q": "What is the largest value the sigmoid's derivative can take?",
+  "choices": [
+   "0.25",
+   "0.5",
+   "1",
+   "0.1"
+  ],
+  "why": "σ′ = σ(1 − σ), maximised at σ = 0.5: 0.25. Stacking sigmoids shrinks gradients by ≥ 4× per layer.",
+  "source": "7.1 slide 25"
+ },
+ {
+  "id": "af07-030",
+  "chapter": "Week 7 · DNN",
+  "topic": "Activations",
+  "kind": "concept",
+  "q": "What is the main weakness of ReLU?",
+  "choices": [
+   "Units can 'die': zero output and zero gradient for z < 0",
+   "It saturates for large positive inputs like the sigmoid",
+   "It is expensive because it needs an exponential function",
+   "Its output is always between 0 and 1, like a probability"
+  ],
+  "why": "ReLU = max(0, z) never saturates for z > 0 and is cheap, but is flat at 0 for negative z.",
+  "source": "7.1 slide 26"
+ },
+ {
+  "id": "af07-031",
+  "chapter": "Week 7 · DNN",
+  "topic": "Activations",
+  "kind": "concept",
+  "q": "What does Leaky ReLU change compared with ReLU?",
+  "choices": [
+   "A small slope for z < 0 keeps a gradient",
+   "It caps the output at 1 for large positive z",
+   "It adds an exponential curve for z > 0",
+   "It sets the output to −1 for every z < 0"
+  ],
+  "why": "The slide plots max(0.1z, z); PyTorch's default slope is 0.01.",
+  "source": "7.1 slide 26"
+ },
+ {
+  "id": "af07-032",
+  "chapter": "Week 7 · DNN",
+  "topic": "Activations",
+  "kind": "concept",
+  "q": "Which activation is λ × ELU with fixed constants α ≈ 1.6733 and λ ≈ 1.0507?",
+  "choices": [
+   "SELU",
+   "GELU",
+   "Leaky ReLU",
+   "Softplus"
+  ],
+  "why": "SELU (scaled ELU) uses fixed constants; plain ELU has a free α, commonly 1.",
+  "source": "7.1 slide 27"
+ },
+ {
+  "id": "af07-033",
+  "chapter": "Week 7 · DNN",
+  "topic": "Activations",
+  "kind": "calc",
+  "q": "ELU with α = 1. What is ELU(−2)?",
+  "choices": [
+   "−0.865",
+   "−2",
+   "0",
+   "−0.135"
+  ],
+  "why": "α(e⁻² − 1) = 0.1353 − 1 = −0.865.",
+  "source": "7.1 slide 27"
+ },
+ {
+  "id": "af07-034",
+  "chapter": "Week 7 · DNN",
+  "topic": "Activations",
+  "kind": "concept",
+  "q": "Page 25 labels the activations with σ(z) and φ(z). What is the catch?",
+  "choices": [
+   "It writes σ for tanh and φ for sigmoid, swapping the usual names",
+   "It writes σ for ReLU and φ for the Leaky ReLU on the same page",
+   "It plots both functions with exactly the same output range",
+   "It shows the derivative instead of the function for both"
+  ],
+  "why": "σ normally means the sigmoid. Don't mix them up on the exam.",
+  "source": "7.1 slide 25"
+ },
+ {
+  "id": "af07-035",
+  "chapter": "Week 7 · DNN",
+  "topic": "Notebook",
+  "kind": "concept",
+  "q": "The 7.1 notebook classifier uses a ReLU hidden layer and which output/loss pair?",
+  "choices": [
+   "Sigmoid output with BCE loss",
+   "Linear output with MSE loss",
+   "Softmax output with MSE loss",
+   "Tanh output with hinge loss"
+  ],
+  "why": "Classification: sigmoid output and binary cross-entropy (91% test accuracy).",
+  "source": "7.1 notebook"
+ },
+ {
+  "id": "af07-036",
+  "chapter": "Week 7 · DNN",
+  "topic": "Deep vs shallow",
+  "kind": "concept",
+  "q": "The worked 2-2-1 network has one hidden layer. What makes a network 'deep'?",
+  "choices": [
+   "Several hidden layers stacked",
+   "Using sigmoid in every layer",
+   "Having more than two inputs",
+   "Training with backpropagation"
+  ],
+  "why": "Page 10's picture has 3 hidden layers; the notebook's last model too. One hidden layer is shallow.",
+  "source": "7.1 slide 10"
+ }
+]

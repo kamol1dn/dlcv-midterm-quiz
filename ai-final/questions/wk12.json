@@ -1,0 +1,662 @@
+[
+ {
+  "id": "af12-001",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Why subwords",
+  "kind": "compare",
+  "q": "'tokenization' at character, word and subword level: how many tokens each?",
+  "choices": [
+   "12, 1, 2",
+   "12, 1, 4",
+   "11, 1, 2",
+   "12, 2, 3"
+  ],
+  "why": "t-o-k-e-n-i-z-a-t-i-o-n = 12; one word; token + ization = 2.",
+  "source": "12.2 slide 4"
+ },
+ {
+  "id": "af12-002",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Why subwords",
+  "kind": "compare",
+  "q": "Main weakness of word-level tokenization?",
+  "choices": [
+   "Huge vocabulary and unseen words become [UNK]",
+   "Very long sequences for every short sentence",
+   "Every single letter carries too little meaning",
+   "It cannot represent any word it saw in training"
+  ],
+  "why": "Character-level has the long-sequence problem instead.",
+  "source": "12.2 slide 4"
+ },
+ {
+  "id": "af12-003",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Why subwords",
+  "kind": "concept",
+  "q": "Where does vocabulary size V show up in a model's parameters?",
+  "choices": [
+   "Embedding and output layers, V × d each",
+   "Only in the attention's Q, K, V matrices",
+   "Only in the feed-forward hidden layer",
+   "In the positional table, V × context"
+  ],
+  "why": "Bigger V = shorter sequences but bigger embedding/output layers.",
+  "source": "12.2 slide 3"
+ },
+ {
+  "id": "af12-004",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Why subwords",
+  "kind": "concept",
+  "q": "How does attention cost grow with the number of tokens n?",
+  "choices": [
+   "About n²",
+   "About n",
+   "About log n",
+   "About 2ⁿ"
+  ],
+  "why": "Every token is compared with every other: n × n scores. Fewer tokens per text = cheaper.",
+  "source": "12.2 slide 3"
+ },
+ {
+  "id": "af12-005",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Running example",
+  "kind": "calc",
+  "q": "Words pugs ×6, hugs ×4, nut ×3, news ×2, pug ×1. Weighted count of the character u?",
+  "choices": [
+   "14",
+   "12",
+   "13",
+   "11"
+  ],
+  "why": "pugs 6 + hugs 4 + nut 3 + pug 1 = 14 (news has no u).",
+  "source": "12.2 slide 5"
+ },
+ {
+  "id": "af12-006",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Byte-level BPE",
+  "kind": "concept",
+  "q": "Why can byte-level BPE never produce an unknown token?",
+  "choices": [
+   "Its base vocabulary is all 256 byte values",
+   "Its vocabulary contains every word of English",
+   "It maps unknown words to the nearest known word",
+   "It deletes characters it has never seen"
+  ],
+  "why": "Any text in any language is a byte sequence.",
+  "source": "12.2 slide 7"
+ },
+ {
+  "id": "af12-007",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Byte-level BPE",
+  "kind": "concept",
+  "q": "What does the symbol Ġ mean in GPT-2's BPE?",
+  "choices": [
+   "A space byte (0x20) on the front of a word",
+   "A word piece that continues the previous word",
+   "The end-of-document special token, ID 50256",
+   "A byte that is not valid UTF-8 text in the input"
+  ],
+  "why": "' pugs' becomes Ġpugs. ## is WordPiece's continuation marker.",
+  "source": "12.2 slide 9"
+ },
+ {
+  "id": "af12-008",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Byte-level BPE",
+  "kind": "concept",
+  "q": "Why are 'hugs' (×1) and 'Ġhugs' (×3) different word types in the running example?",
+  "choices": [
+   "The first word of the text has no space before it",
+   "One of them is capitalised in the original text",
+   "The regex splits the final s off one of the two",
+   "One of them is followed by a punctuation mark"
+  ],
+  "why": "Byte-level BPE keeps the leading space, so the first word differs. SentencePiece adds ▁ to every word.",
+  "source": "12.2 slide 9"
+ },
+ {
+  "id": "af12-009",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Byte-level BPE",
+  "kind": "concept",
+  "q": "What is the output of BPE training?",
+  "choices": [
+   "An ordered list of merge rules",
+   "A probability for every token",
+   "A list of the most common words",
+   "A score table for every pair"
+  ],
+  "why": "The merge list is the tokenizer; encoding replays it in order.",
+  "source": "12.2 slide 10"
+ },
+ {
+  "id": "af12-010",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Byte-level BPE",
+  "kind": "calc",
+  "q": "GPT-2 vocabulary size 50,257 = 256 bytes + merges + special tokens. How many merges?",
+  "choices": [
+   "50,000",
+   "50,001",
+   "50,256",
+   "49,999"
+  ],
+  "why": "256 + 50,000 + 1 (<|endoftext|>) = 50,257.",
+  "source": "12.2 slide 10"
+ },
+ {
+  "id": "af12-011",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE merges",
+  "kind": "concept",
+  "q": "How does BPE choose the next merge?",
+  "choices": [
+   "The adjacent pair with the highest frequency-weighted count",
+   "The pair with the highest count(ab) / (count(a)·count(b))",
+   "The token whose removal raises the corpus loss the least",
+   "The longest substring that occurs at least four times in all"
+  ],
+  "why": "WordPiece uses the ratio; Unigram removes tokens.",
+  "source": "12.2 slide 10"
+ },
+ {
+  "id": "af12-012",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE merges",
+  "kind": "calc",
+  "q": "Running example: first BPE merge u g → ug. What is its count?",
+  "choices": [
+   "11",
+   "10",
+   "14",
+   "7"
+  ],
+  "why": "Ġpugs 6 + Ġhugs 3 + hugs 1 + Ġpug 1 = 11. Runner-up g s = 10.",
+  "source": "12.2 slide 11"
+ },
+ {
+  "id": "af12-013",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE merges",
+  "kind": "concept",
+  "q": "What are the four BPE merges on the running example, in order?",
+  "choices": [
+   "u g, ug s, Ġ p, Ġp ugs",
+   "u g, g s, Ġ p, Ġp ugs",
+   "u g, ug s, Ġ h, Ġh ugs",
+   "g s, u gs, Ġ p, Ġp ugs"
+  ],
+  "why": "Counts 11, 10, 7, 6. The most frequent word Ġpugs ends up as one token.",
+  "source": "12.2 slides 11-14"
+ },
+ {
+  "id": "af12-014",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE merges",
+  "kind": "calc",
+  "q": "Why does merge 3 (Ġ p → Ġp) have count 7 while p ugs is only 6?",
+  "choices": [
+   "Ġpug reads Ġ p ug, so it adds to Ġ p but not to p ugs",
+   "Ġhugs adds one more Ġ p pair to the running count",
+   "The first word hugs has no space marker in front",
+   "p ugs was already merged away in step 2 earlier"
+  ],
+  "why": "Ġpugs ×6 + Ġpug ×1 = 7 for Ġ p.",
+  "source": "12.2 slide 13"
+ },
+ {
+  "id": "af12-015",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE merges",
+  "kind": "calc",
+  "q": "Corpus hug 10, pug 5, pun 12, bun 4, hugs 5. First BPE merge?",
+  "choices": [
+   "u g (20)",
+   "p u (17)",
+   "u n (16)",
+   "h u (15)"
+  ],
+  "why": "u g: hug 10 + pug 5 + hugs 5 = 20.",
+  "source": "12.2 slide 10"
+ },
+ {
+  "id": "af12-016",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE merges",
+  "kind": "calc",
+  "q": "Same corpus after u g → ug. Second merge?",
+  "choices": [
+   "u n (16)",
+   "h ug (15)",
+   "p u (17)",
+   "p ug (5)"
+  ],
+  "why": "p u now occurs only in 'pun' (12); u n = pun 12 + bun 4 = 16.",
+  "source": "12.2 slide 10"
+ },
+ {
+  "id": "af12-017",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE encoding",
+  "kind": "calc",
+  "q": "Merges 1. u g, 2. u n, 3. h ug, 4. p un. Encode 'bugs'.",
+  "choices": [
+   "b ug s",
+   "b u g s",
+   "bug s",
+   "b ugs"
+  ],
+  "why": "Rule 1 gives b ug s; no other rule fits. Merges are replayed in learned order.",
+  "source": "12.2 slide 15"
+ },
+ {
+  "id": "af12-018",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE encoding",
+  "kind": "calc",
+  "q": "Merges 1. u g → ug, 2. ug s → ugs, 3. Ġ p → Ġp, 4. Ġp ugs → Ġpugs. Encode ' pug'.",
+  "choices": [
+   "Ġp ug",
+   "Ġ pug",
+   "Ġpug",
+   "Ġ p ug"
+  ],
+  "why": "Ġ p u g → rule 1 → Ġ p ug → rule 3 → Ġp ug. Rule 4 needs ugs.",
+  "source": "12.2 slide 15"
+ },
+ {
+  "id": "af12-019",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "BPE encoding",
+  "kind": "concept",
+  "q": "How does byte-level BPE encode ' café'?",
+  "choices": [
+   "Ġ c a f plus two byte tokens for é (C3 A9)",
+   "Ġ c a f [UNK], because é is never seen",
+   "Ġcafe, after removing the accent first",
+   "Ġ café kept as one single fallback token"
+  ],
+  "why": "é is 2 UTF-8 bytes, shown as Ã ©. Never [UNK], but rare scripts cost many tokens.",
+  "source": "12.2 slide 15"
+ },
+ {
+  "id": "af12-020",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "WordPiece",
+  "kind": "concept",
+  "q": "WordPiece's merge score?",
+  "choices": [
+   "count(ab) / (count(a) × count(b))",
+   "count(ab) − count(a) − count(b) + 1",
+   "count(a) × count(b) / count(ab)",
+   "log count(ab) / log count(a)·count(b)"
+  ],
+  "why": "High when the parts rarely appear apart (like PMI).",
+  "source": "12.2 slide 16"
+ },
+ {
+  "id": "af12-021",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "WordPiece",
+  "kind": "concept",
+  "q": "What does ## mark in WordPiece?",
+  "choices": [
+   "A piece that continues a word (not its first piece)",
+   "A piece that starts a new word after a space",
+   "A byte that could not be decoded as UTF-8 text",
+   "A token that is masked out during pre-training"
+  ],
+  "why": "p ##u ##g ##s: the first piece has no ##.",
+  "source": "12.2 slide 17"
+ },
+ {
+  "id": "af12-022",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "WordPiece",
+  "kind": "calc",
+  "q": "Running example: first WordPiece merge ##e ##w → ##ew. Its score?",
+  "choices": [
+   "0.500",
+   "0.200",
+   "0.071",
+   "0.083"
+  ],
+  "why": "count 2 / (2·2) = 0.5. BPE's choice ##u ##g scores only 11/(14·11) = 0.071.",
+  "source": "12.2 slide 18"
+ },
+ {
+  "id": "af12-023",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "WordPiece",
+  "kind": "calc",
+  "q": "Units ##g 20, ##s 5, pair ##g ##s count 5. Score?",
+  "choices": [
+   "0.050",
+   "0.250",
+   "0.028",
+   "0.200"
+  ],
+  "why": "5/(20·5) = 0.05. It beats ##u ##g = 20/(36·20) = 0.028 because ##u is everywhere.",
+  "source": "12.2 slide 16"
+ },
+ {
+  "id": "af12-024",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "WordPiece",
+  "kind": "concept",
+  "q": "Why do very common units like ##u merge late in WordPiece?",
+  "choices": [
+   "A big count(a) in the denominator lowers the score",
+   "They are protected as single characters forever",
+   "They are removed earlier by the Unigram pruning step",
+   "Their pairs never reach the minimum frequency count"
+  ],
+  "why": "Frequency alone wins BPE; WordPiece penalises common parts.",
+  "source": "12.2 slide 17"
+ },
+ {
+  "id": "af12-025",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "WordPiece",
+  "kind": "concept",
+  "q": "How does WordPiece encode a word at inference?",
+  "choices": [
+   "Greedy longest-match-first from the vocabulary",
+   "Replay the ordered merge list from the very start",
+   "Viterbi search for the most probable split",
+   "Sample a segmentation with probability P(x)^α"
+  ],
+  "why": "Take the longest prefix in the vocabulary, then repeat on the rest with ## pieces.",
+  "source": "12.2 slide 22"
+ },
+ {
+  "id": "af12-026",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "WordPiece",
+  "kind": "concept",
+  "q": "Vocabulary h p n ##u ##g ##s ##t ##e ##w ##ew new news ##gs. Encoding of 'bug'?",
+  "choices": [
+   "[UNK]",
+   "b ##u ##g",
+   "[UNK] ##u ##g",
+   "##b ##u ##g"
+  ],
+  "why": "b is not in the vocabulary, so the whole word becomes [UNK].",
+  "source": "12.2 slide 22"
+ },
+ {
+  "id": "af12-027",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "WordPiece",
+  "kind": "concept",
+  "q": "Same vocabulary. Encoding of 'hugs'?",
+  "choices": [
+   "h ##u ##gs",
+   "h ##u ##g ##s",
+   "hu ##gs",
+   "h ##ugs"
+  ],
+  "why": "hugs, hug, hu not in vocab → h; then ##ugs, ##ug not in → ##u; then ##gs.",
+  "source": "12.2 slide 22"
+ },
+ {
+  "id": "af12-028",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Unigram",
+  "kind": "compare",
+  "q": "How does Unigram LM build its vocabulary compared with BPE and WordPiece?",
+  "choices": [
+   "Starts too big and prunes tokens",
+   "Starts from bytes and merges pairs",
+   "Starts from words and splits them",
+   "Starts from characters and merges"
+  ],
+  "why": "BPE and WordPiece grow; Unigram shrinks (16 → 14 → 12 → 11 here).",
+  "source": "12.2 slide 23"
+ },
+ {
+  "id": "af12-029",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Unigram",
+  "kind": "concept",
+  "q": "In Unigram LM, what is the probability of a segmentation x₁…x_m?",
+  "choices": [
+   "p(x₁) · p(x₂) · … · p(x_m)",
+   "p(x₁) + p(x₂) + … + p(x_m)",
+   "max over i of p(xᵢ)",
+   "p(x_m | x₁ … x_{m−1})"
+  ],
+  "why": "Tokens are treated as independent. −log turns it into a sum of costs.",
+  "source": "12.2 slide 24"
+ },
+ {
+  "id": "af12-030",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Unigram",
+  "kind": "calc",
+  "q": "p(hug) = 0.15, p(s) = 0.15. Probability and cost (−ln) of 'hug|s'?",
+  "choices": [
+   "0.0225 and 3.794",
+   "0.30 and 1.204",
+   "0.0225 and 1.897",
+   "0.15 and 3.794"
+  ],
+  "why": "0.15·0.15 = 0.0225; −ln = 1.897 + 1.897 = 3.794.",
+  "source": "12.2 slide 26"
+ },
+ {
+  "id": "af12-031",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Unigram",
+  "kind": "concept",
+  "q": "Which algorithm finds the lowest-cost segmentation in Unigram?",
+  "choices": [
+   "Viterbi (dynamic programming)",
+   "Greedy longest-match-first",
+   "Replaying the merge list in order",
+   "Beam search over merge rules"
+  ],
+  "why": "best[i] = min over j of best[j] + (−log p(word[j:i])), O(n²) per word.",
+  "source": "12.2 slide 24"
+ },
+ {
+  "id": "af12-032",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Unigram",
+  "kind": "concept",
+  "q": "What is a token's removal score in Unigram training?",
+  "choices": [
+   "L(without t) − L: how much the corpus loss would rise",
+   "count(t) / total count: how often the token appears",
+   "Its −log p: how expensive the token is to use in a split",
+   "Its length in characters: longer tokens are removed first"
+  ],
+  "why": "Remove the lowest-score tokens. A token unused in any best segmentation scores 0.",
+  "source": "12.2 slide 25"
+ },
+ {
+  "id": "af12-033",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Unigram",
+  "kind": "concept",
+  "q": "Which tokens does Unigram never remove?",
+  "choices": [
+   "Single characters",
+   "The most frequent tokens",
+   "Tokens of length 3 or more",
+   "Special tokens only"
+  ],
+  "why": "Keeping all characters means every word stays encodable.",
+  "source": "12.2 slide 25"
+ },
+ {
+  "id": "af12-034",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Unigram",
+  "kind": "calc",
+  "q": "Seed vocabulary Σ freq = 112, p(ug) = 11/112. What is −ln p(ug)?",
+  "choices": [
+   "2.321",
+   "0.098",
+   "2.079",
+   "2.416"
+  ],
+  "why": "11/112 = 0.0982, −ln 0.0982 = 2.321.",
+  "source": "12.2 slide 25"
+ },
+ {
+  "id": "af12-035",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Unigram",
+  "kind": "concept",
+  "q": "Subword regularization samples segmentations with probability ∝ P(x)^α. What does α → ∞ give?",
+  "choices": [
+   "Always the Viterbi best split",
+   "A uniform choice among splits",
+   "Character-level splits only",
+   "The split with the most tokens"
+  ],
+  "why": "α → 0 approaches uniform (more noise); α = 1 is proportional to P.",
+  "source": "12.2 slide 30"
+ },
+ {
+  "id": "af12-036",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "SentencePiece",
+  "kind": "concept",
+  "q": "What is SentencePiece?",
+  "choices": [
+   "A toolkit that runs BPE or Unigram on raw text",
+   "A new merge rule based on sentence frequency",
+   "A tokenizer that splits running text into sentences",
+   "A Google algorithm that replaced WordPiece in BERT"
+  ],
+  "why": "model_type = unigram (default), bpe, char or word.",
+  "source": "12.2 slide 32"
+ },
+ {
+  "id": "af12-037",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "SentencePiece",
+  "kind": "concept",
+  "q": "Why does SentencePiece work for Chinese, Japanese and Thai?",
+  "choices": [
+   "It needs no whitespace pre-tokenizer",
+   "It uses a separate vocabulary per script",
+   "It translates the text to English first",
+   "It treats each sentence as one token"
+  ],
+  "why": "It reads raw text and marks spaces with ▁, so no spaces are needed to find words.",
+  "source": "12.2 slide 32"
+ },
+ {
+  "id": "af12-038",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "SentencePiece",
+  "kind": "concept",
+  "q": "What does ▁ mark in SentencePiece?",
+  "choices": [
+   "A space, on every word including the first",
+   "A space, on every word except the first",
+   "A continuation piece inside a word, like ##",
+   "An unknown byte that has no token of its own"
+  ],
+  "why": "The dummy prefix gives the first word ▁ too, so all four 'hugs' are one type.",
+  "source": "12.2 slide 33"
+ },
+ {
+  "id": "af12-039",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "SentencePiece",
+  "kind": "concept",
+  "q": "What does byte_fallback = True do?",
+  "choices": [
+   "Unknown characters become UTF-8 byte tokens like <0xCA>",
+   "Unknown words are split into their single characters",
+   "Unknown characters are mapped to the nearest letter",
+   "Every token is stored as raw bytes on disk instead"
+  ],
+  "why": "Off by default; then unknown characters become <unk>.",
+  "source": "12.2 slide 36"
+ },
+ {
+  "id": "af12-040",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "SentencePiece",
+  "kind": "calc",
+  "q": "'hugs pugs nut' after 4 merges: byte-level BPE gives 6 tokens. How many does SentencePiece give?",
+  "choices": [
+   "7",
+   "6",
+   "5",
+   "8"
+  ],
+  "why": "▁ h ugs ▁pugs ▁ n u t: the first word also gets ▁.",
+  "source": "12.2 slide 36"
+ },
+ {
+  "id": "af12-041",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Comparison",
+  "kind": "compare",
+  "q": "Which model uses WordPiece?",
+  "choices": [
+   "BERT",
+   "GPT-2",
+   "T5",
+   "Llama 3"
+  ],
+  "why": "GPT-2 and Llama 3 use byte-level BPE; T5 uses Unigram via SentencePiece.",
+  "source": "12.2 slide 37"
+ },
+ {
+  "id": "af12-042",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Comparison",
+  "kind": "compare",
+  "q": "What happens to unseen input in each method?",
+  "choices": [
+   "BPE: impossible; WordPiece: whole word [UNK]",
+   "BPE: whole word [UNK]; WordPiece: impossible",
+   "BPE: <unk> per char; WordPiece: byte tokens",
+   "Both map unseen input to <0x..> byte tokens"
+  ],
+  "why": "Unigram: <unk> unless byte fallback is on.",
+  "source": "12.2 slide 37"
+ },
+ {
+  "id": "af12-043",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Comparison",
+  "kind": "compare",
+  "q": "Practical lesson on vocabulary size: what is the trend from Llama 2 to Gemma?",
+  "choices": [
+   "32K → 128K → 256K",
+   "256K → 128K → 32K",
+   "50K → 50K → 50K",
+   "8K → 16K → 32K"
+  ],
+  "why": "Larger V: shorter sequences but bigger embedding and output layers.",
+  "source": "12.2 slide 38"
+ },
+ {
+  "id": "af12-044",
+  "chapter": "Week 12 · Tokenization for LLMs",
+  "topic": "Comparison",
+  "kind": "concept",
+  "q": "Why do under-represented languages like Uzbek cost more with an English-trained tokenizer?",
+  "choices": [
+   "The merges were learned on English, so words split into more pieces",
+   "The tokenizer refuses any non-ASCII characters it has never seen",
+   "Uzbek words are longer, so each one needs its own extra special token",
+   "The tokenizer translates Uzbek into English before it encodes the text"
+  ],
+  "why": "More tokens per word: shorter effective context, higher cost (Petrov et al. 2023).",
+  "source": "12.2 slide 38"
+ }
+]

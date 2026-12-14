@@ -52,6 +52,15 @@
   "count": 274
  },
  {
+  "key": "ai-final",
+  "title": "Artificial Intelligence: FINAL",
+  "subtitle": "Weeks 7–13 · DNN to Transformers & GPT-2",
+  "exam": "Wed 16 Dec, 15:30",
+  "unit": "Week",
+  "share": null,
+  "count": 312
+ },
+ {
   "key": "dl-final",
   "title": "Deep Learning for CV: FINAL",
   "subtitle": "Robot and AI · weeks 7–11 · MDP to PPO, MPPI, imitation",

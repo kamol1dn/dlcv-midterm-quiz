@@ -1,0 +1,737 @@
+[
+ {
+  "id": "af09-001",
+  "chapter": "Week 9 · CNN",
+  "topic": "History",
+  "kind": "concept",
+  "q": "Which 2012 network (Krizhevsky, Sutskever, Hinton) does 9.1 open with as the start of the CNN era?",
+  "choices": [
+   "AlexNet",
+   "LeNet-5",
+   "VGGNet",
+   "ResNet"
+  ],
+  "why": "AlexNet won ImageNet 2012 (top-5 error 16.4%).",
+  "source": "9.1 slide 3"
+ },
+ {
+  "id": "af09-002",
+  "chapter": "Week 9 · CNN",
+  "topic": "Image storage",
+  "kind": "concept",
+  "q": "How is an 8-bit RGB image stored?",
+  "choices": [
+   "3 channels, each pixel value 0–255",
+   "1 channel, each pixel value 0–255",
+   "3 channels, each pixel value 0–1",
+   "3 channels, each pixel value 0–127"
+  ],
+  "why": "8 bits give 256 levels per channel. Grayscale has 1 channel.",
+  "source": "9.1 slide 11"
+ },
+ {
+  "id": "af09-003",
+  "chapter": "Week 9 · CNN",
+  "topic": "Image storage",
+  "kind": "concept",
+  "q": "In 8-bit grayscale, what does pixel value 0 mean?",
+  "choices": [
+   "Black",
+   "White",
+   "Mid grey",
+   "Transparent"
+  ],
+  "why": "0 = black, 255 = white. Page 13 labels the scale backwards.",
+  "source": "9.1 slide 13"
+ },
+ {
+  "id": "af09-004",
+  "chapter": "Week 9 · CNN",
+  "topic": "Image storage",
+  "kind": "concept",
+  "q": "Pages 14–19 call a 0/1 image '2 bit color format'. How many bits per pixel does a 2-level image need?",
+  "choices": [
+   "1",
+   "2",
+   "4",
+   "8"
+  ],
+  "why": "Two levels need only 1 bit; 2 bits would give 4 grey levels.",
+  "source": "9.1 slide 14"
+ },
+ {
+  "id": "af09-005",
+  "chapter": "Week 9 · CNN",
+  "topic": "Why CNN",
+  "kind": "concept",
+  "q": "Why is a fully connected layer a poor fit for images?",
+  "choices": [
+   "It flattens the image, losing spatial structure, and needs huge weights",
+   "It cannot use any non-linear activation function between two of its layers",
+   "It can only process grayscale images, never RGB images with 3 channels",
+   "It requires all images in a dataset to have different sizes"
+  ],
+  "why": "32×32×3 stretched to 3072 numbers forgets which pixels are neighbours, and every output connects to every pixel.",
+  "source": "9.1 slide 20"
+ },
+ {
+  "id": "af09-006",
+  "chapter": "Week 9 · CNN",
+  "topic": "Why CNN",
+  "kind": "concept",
+  "q": "Which two properties let a conv layer use far fewer weights than a fully connected one?",
+  "choices": [
+   "Local connectivity and weight sharing",
+   "Zero padding together with a larger stride",
+   "Max pooling and dropout layers",
+   "Batch normalisation and ReLU"
+  ],
+  "why": "Each filter sees a small patch, and the same filter is reused at every position.",
+  "source": "9.1 slides 21-30"
+ },
+ {
+  "id": "af09-007",
+  "chapter": "Week 9 · CNN",
+  "topic": "Filters",
+  "kind": "concept",
+  "q": "A conv layer's input is 32×32×3. What depth must a 5×5 filter have?",
+  "choices": [
+   "3",
+   "1",
+   "5",
+   "32"
+  ],
+  "why": "Filters always extend the full depth of the input volume: 5×5×3.",
+  "source": "9.1 slide 22"
+ },
+ {
+  "id": "af09-008",
+  "chapter": "Week 9 · CNN",
+  "topic": "Filters",
+  "kind": "calc",
+  "q": "A 5×5×3 filter at one position computes wᵀx + b. How long is that dot product?",
+  "choices": [
+   "75",
+   "25",
+   "15",
+   "76"
+  ],
+  "why": "5·5·3 = 75 multiplications, then the bias is added.",
+  "source": "9.1 slide 24"
+ },
+ {
+  "id": "af09-009",
+  "chapter": "Week 9 · CNN",
+  "topic": "Filters",
+  "kind": "concept",
+  "q": "What does sliding ONE filter over all positions produce?",
+  "choices": [
+   "One 2-D activation map",
+   "One output per channel",
+   "A single number",
+   "A full output volume"
+  ],
+  "why": "One filter → one activation map; K filters → K maps stacked (depth K).",
+  "source": "9.1 slide 26"
+ },
+ {
+  "id": "af09-010",
+  "chapter": "Week 9 · CNN",
+  "topic": "Filters",
+  "kind": "calc",
+  "q": "32×32×3 input, six 5×5 filters, stride 1, no padding. Output volume?",
+  "choices": [
+   "28×28×6",
+   "32×32×6",
+   "28×28×3",
+   "27×27×6"
+  ],
+  "why": "(32 − 5)/1 + 1 = 28; depth = number of filters = 6.",
+  "source": "9.1 slide 30"
+ },
+ {
+  "id": "af09-011",
+  "chapter": "Week 9 · CNN",
+  "topic": "Output size",
+  "kind": "concept",
+  "q": "What is the conv output-size formula?",
+  "choices": [
+   "(W − F + 2P)/S + 1",
+   "(W − F + P)/S + 1",
+   "(W + F − 2P)/S − 1",
+   "(W − 2F + P)/S + 1"
+  ],
+  "why": "W input size, F filter, P padding (both sides, so 2P), S stride.",
+  "source": "9.1 slide 59"
+ },
+ {
+  "id": "af09-012",
+  "chapter": "Week 9 · CNN",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "7×7 input, 3×3 filter, stride 2, no padding. Output?",
+  "choices": [
+   "3×3",
+   "5×5",
+   "2×2",
+   "4×4"
+  ],
+  "why": "(7 − 3)/2 + 1 = 3.",
+  "source": "9.1 slide 44"
+ },
+ {
+  "id": "af09-013",
+  "chapter": "Week 9 · CNN",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "7×7 input, 3×3 filter, stride 3, no padding. What happens?",
+  "choices": [
+   "It doesn't fit: (7 − 3)/3 + 1 = 2.33",
+   "Output 2×2 with one column dropped",
+   "Output 3×3 after automatic padding",
+   "Output 1×1 because the stride is 3"
+  ],
+  "why": "The result must be a whole number. PyTorch silently rounds down; the deck says it doesn't fit.",
+  "source": "9.1 slide 46"
+ },
+ {
+  "id": "af09-014",
+  "chapter": "Week 9 · CNN",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "7×7 input, 3×3 filter, stride 1, padding 1. Output?",
+  "choices": [
+   "7×7",
+   "5×5",
+   "9×9",
+   "6×6"
+  ],
+  "why": "(7 − 3 + 2)/1 + 1 = 7: padding 1 keeps the size for a 3×3 filter.",
+  "source": "9.1 slide 48"
+ },
+ {
+  "id": "af09-015",
+  "chapter": "Week 9 · CNN",
+  "topic": "Output size",
+  "kind": "concept",
+  "q": "At stride 1, which padding keeps the spatial size for a 5×5 filter?",
+  "choices": [
+   "P = 2",
+   "P = 1",
+   "P = 5",
+   "P = 4"
+  ],
+  "why": "P = (F − 1)/2 = 2. For F = 3, P = 1; F = 7, P = 3.",
+  "source": "9.1 slide 49"
+ },
+ {
+  "id": "af09-016",
+  "chapter": "Week 9 · CNN",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "AlexNet conv1: 227×227×3 input, 96 filters of 11×11, stride 4, pad 0. Output?",
+  "choices": [
+   "55×55×96",
+   "54×54×96",
+   "56×56×96",
+   "57×57×96"
+  ],
+  "why": "(227 − 11)/4 + 1 = 55.",
+  "source": "9.1 slide 59 (AlexNet example)"
+ },
+ {
+  "id": "af09-017",
+  "chapter": "Week 9 · CNN",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "28×28×8 input, 16 filters 3×3, stride 2, padding 0. What is the output width?",
+  "choices": [
+   "It doesn't fit (13.5)",
+   "13 after rounding down",
+   "14 after rounding up",
+   "It fits exactly at 13"
+  ],
+  "why": "(28 − 3)/2 + 1 = 13.5, not a whole number.",
+  "source": "9.1 slide 59"
+ },
+ {
+  "id": "af09-018",
+  "chapter": "Week 9 · CNN",
+  "topic": "Output size",
+  "kind": "calc",
+  "q": "Input 28×28×16, 32 filters 4×4, stride 2, padding 0. Output volume?",
+  "choices": [
+   "13×13×32",
+   "14×14×32",
+   "13×13×16",
+   "12×12×32"
+  ],
+  "why": "(28 − 4)/2 + 1 = 13; depth 32.",
+  "source": "9.1 slide 59"
+ },
+ {
+  "id": "af09-019",
+  "chapter": "Week 9 · CNN",
+  "topic": "Parameters",
+  "kind": "concept",
+  "q": "What is the parameter count of a conv layer?",
+  "choices": [
+   "F²·C·K + K",
+   "F²·K·C + C",
+   "F·C·K + F·K",
+   "(F + C)·K + K"
+  ],
+  "why": "Each of the K filters has F·F·C weights and one bias. C is the input depth.",
+  "source": "9.1 slide 59"
+ },
+ {
+  "id": "af09-020",
+  "chapter": "Week 9 · CNN",
+  "topic": "Parameters",
+  "kind": "calc",
+  "q": "32×32×3 input, ten 5×5 filters, stride 1, pad 2. How many parameters?",
+  "choices": [
+   "760",
+   "750",
+   "250",
+   "7,680"
+  ],
+  "why": "Each filter 5·5·3 + 1 = 76; × 10 = 760. The output is 32×32×10.",
+  "source": "9.1 slide 58"
+ },
+ {
+  "id": "af09-021",
+  "chapter": "Week 9 · CNN",
+  "topic": "Parameters",
+  "kind": "calc",
+  "q": "Conv 3×3, 8 input channels, 16 filters, with biases. Parameters?",
+  "choices": [
+   "1,168",
+   "1,152",
+   "160",
+   "1,296"
+  ],
+  "why": "3·3·8·16 + 16 = 1,152 + 16 = 1,168.",
+  "source": "9.1 slide 59"
+ },
+ {
+  "id": "af09-022",
+  "chapter": "Week 9 · CNN",
+  "topic": "Parameters",
+  "kind": "calc",
+  "q": "AlexNet conv1: 96 filters of 11×11 on a 3-channel input. Parameters?",
+  "choices": [
+   "34,944",
+   "34,848",
+   "11,616",
+   "290,400"
+  ],
+  "why": "11·11·3·96 + 96 = 34,848 + 96 = 34,944.",
+  "source": "9.1 slide 59 (AlexNet example)"
+ },
+ {
+  "id": "af09-023",
+  "chapter": "Week 9 · CNN",
+  "topic": "Parameters",
+  "kind": "calc",
+  "q": "nn.Conv2d(3, 64, kernel_size=3, padding=1). Parameters?",
+  "choices": [
+   "1,792",
+   "1,728",
+   "576",
+   "1,795"
+  ],
+  "why": "3·3·3·64 + 64 = 1,728 + 64 = 1,792 (notebook cell 2).",
+  "source": "9.1 notebook"
+ },
+ {
+  "id": "af09-024",
+  "chapter": "Week 9 · CNN",
+  "topic": "Conv by hand",
+  "kind": "calc",
+  "q": "Filter [[1,2,1],[0,0,0],[1,2,1]], b = 0, window rows (0,0,0)/(0,3,2)/(0,1,1) (left column is padding). Output?",
+  "choices": [
+   "3",
+   "8",
+   "5",
+   "7"
+  ],
+  "why": "Middle row is zero. Top row 0; bottom row 0·1 + 1·2 + 1·1 = 3. Total 3.",
+  "source": "9.1 slides 50-54 (practice window)"
+ },
+ {
+  "id": "af09-025",
+  "chapter": "Week 9 · CNN",
+  "topic": "Conv by hand",
+  "kind": "calc",
+  "q": "Vertical-edge filter [[1,0,−1]]×3 rows on window [[1,2,0],[0,1,3],[2,1,0]], bias 1. Output?",
+  "choices": [
+   "1",
+   "0",
+   "−1",
+   "3"
+  ],
+  "why": "Left column 1 + 0 + 2 = 3, right column 0 + 3 + 0 = 3, difference 0, plus bias 1.",
+  "source": "9.1 slides 50-54"
+ },
+ {
+  "id": "af09-026",
+  "chapter": "Week 9 · CNN",
+  "topic": "Conv by hand",
+  "kind": "concept",
+  "q": "What does a CNN's 'convolution' actually compute?",
+  "choices": [
+   "Cross-correlation: the filter is not flipped",
+   "A true convolution with a flipped filter",
+   "An element-wise product with no summation step",
+   "A Fourier transform of each image patch"
+  ],
+  "why": "Deep-learning convs slide the filter as is. With a symmetric filter the two agree.",
+  "source": "9.1 slide 50"
+ },
+ {
+  "id": "af09-027",
+  "chapter": "Week 9 · CNN",
+  "topic": "Conv by hand",
+  "kind": "concept",
+  "q": "Page 54's 7×7 output grid for the worked convolution: how reliable is it?",
+  "choices": [
+   "Seven cells are wrong; the first three are right",
+   "Every cell is correct and matches a NumPy check",
+   "Only the corner cells are wrong because of padding",
+   "The whole grid is transposed relative to the input"
+  ],
+  "why": "Pages 51–53 build 8, 10, 10 correctly; the full grid has 7 wrong cells (e.g. row 2 col 1 is 8, not 6).",
+  "source": "9.1 slide 54"
+ },
+ {
+  "id": "af09-028",
+  "chapter": "Week 9 · CNN",
+  "topic": "Pooling",
+  "kind": "concept",
+  "q": "What are the pooling layer's hyperparameters?",
+  "choices": [
+   "Spatial extent F and stride S",
+   "Number of filters K and padding P",
+   "Filter depth C and the bias b",
+   "Learning rate and the number of epochs"
+  ],
+  "why": "Pooling has F and S, and no learnable parameters.",
+  "source": "9.1 slide 64"
+ },
+ {
+  "id": "af09-029",
+  "chapter": "Week 9 · CNN",
+  "topic": "Pooling",
+  "kind": "concept",
+  "q": "How many learnable parameters does a max-pooling layer have?",
+  "choices": [
+   "0",
+   "F²·C",
+   "1 per channel",
+   "F² + 1"
+  ],
+  "why": "It only takes a max (or mean) over each window; nothing to learn.",
+  "source": "9.1 slide 64"
+ },
+ {
+  "id": "af09-030",
+  "chapter": "Week 9 · CNN",
+  "topic": "Pooling",
+  "kind": "concept",
+  "q": "What does pooling do to the depth of the volume?",
+  "choices": [
+   "Unchanged",
+   "Halved",
+   "Becomes 1",
+   "Squared"
+  ],
+  "why": "Pooling works on each activation map separately: 224×224×64 → 112×112×64.",
+  "source": "9.1 slide 61"
+ },
+ {
+  "id": "af09-031",
+  "chapter": "Week 9 · CNN",
+  "topic": "Pooling",
+  "kind": "calc",
+  "q": "Max pool 2×2, stride 2 on the window values {1, 1, 5, 6}. Output?",
+  "choices": [
+   "6",
+   "3.25",
+   "5",
+   "13"
+  ],
+  "why": "Max keeps the largest value: 6. Average would give 3.25.",
+  "source": "9.1 slide 62"
+ },
+ {
+  "id": "af09-032",
+  "chapter": "Week 9 · CNN",
+  "topic": "Pooling",
+  "kind": "calc",
+  "q": "Average pool 2×2, stride 2 on the window {2, 4, 7, 8}. Output?",
+  "choices": [
+   "5.25",
+   "8.00",
+   "5.00",
+   "21.0"
+  ],
+  "why": "(2 + 4 + 7 + 8)/4 = 21/4 = 5.25.",
+  "source": "9.1 slide 63"
+ },
+ {
+  "id": "af09-033",
+  "chapter": "Week 9 · CNN",
+  "topic": "Pooling",
+  "kind": "calc",
+  "q": "13×13×32 input, max pool 3×3 with stride 2. Output volume?",
+  "choices": [
+   "6×6×32",
+   "5×5×32",
+   "6×6×16",
+   "7×7×32"
+  ],
+  "why": "(13 − 3)/2 + 1 = 6, depth unchanged.",
+  "source": "9.1 slide 64"
+ },
+ {
+  "id": "af09-034",
+  "chapter": "Week 9 · CNN",
+  "topic": "LeNet-5",
+  "kind": "calc",
+  "q": "LeNet-5 (page 8): 32×32 → conv 5×5 → pool 2/2 → conv 5×5 → pool 2/2. Final spatial size?",
+  "choices": [
+   "5×5",
+   "4×4",
+   "6×6",
+   "7×7"
+  ],
+  "why": "32 → 28 → 14 → 10 → 5. 16·5·5 = 400 values go into the 120-unit layer.",
+  "source": "9.1 slide 8"
+ },
+ {
+  "id": "af09-035",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Grouped conv",
+  "kind": "concept",
+  "q": "Grouped conv with groups = 1 is the same as what?",
+  "choices": [
+   "A standard convolution",
+   "A depthwise convolution",
+   "A 1×1 pointwise convolution",
+   "A max-pooling layer"
+  ],
+  "why": "With one group, every filter sees all input channels (slide 7 reuses slide 3's animation).",
+  "source": "9.2 slide 7"
+ },
+ {
+  "id": "af09-036",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Grouped conv",
+  "kind": "concept",
+  "q": "8 input channels, 8 filters, groups = 2. Which channels does filter 1 see?",
+  "choices": [
+   "Channels 1–4 only",
+   "All 8 channels",
+   "Channel 1 only",
+   "Channels 5–8 only"
+  ],
+  "why": "Filters 1–4 see channels 1–4, filters 5–8 see channels 5–8. Each filter is 3×3×4.",
+  "source": "9.2 slide 8"
+ },
+ {
+  "id": "af09-037",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Grouped conv",
+  "kind": "concept",
+  "q": "What does groups = C_in (one filter per input channel) give?",
+  "choices": [
+   "A depthwise convolution",
+   "A standard convolution",
+   "A pointwise convolution",
+   "A fully connected layer"
+  ],
+  "why": "Each filter sees exactly one channel: slide 10, groups = 8.",
+  "source": "9.2 slide 10"
+ },
+ {
+  "id": "af09-038",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Grouped conv",
+  "kind": "calc",
+  "q": "3×3 filters, C_in = 64, C_out = 128, groups = 4. Weights (no biases)?",
+  "choices": [
+   "18,432",
+   "73,728",
+   "4,608",
+   "9,216"
+  ],
+  "why": "F²·(C_in/g)·C_out = 9·16·128 = 18,432, 4× fewer than standard.",
+  "source": "9.2 slide 8"
+ },
+ {
+  "id": "af09-039",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Depthwise separable",
+  "kind": "concept",
+  "q": "Depthwise separable conv = which two steps?",
+  "choices": [
+   "Depthwise F×F per channel, then a 1×1 pointwise conv",
+   "A 1×1 pointwise conv, then a standard F×F conv",
+   "A grouped conv with g = 2, followed by max pooling",
+   "A standard F×F conv, then a depthwise 1×1 conv"
+  ],
+  "why": "Depthwise does the spatial filtering, pointwise mixes the channels.",
+  "source": "9.2 slide 11"
+ },
+ {
+  "id": "af09-040",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Depthwise separable",
+  "kind": "concept",
+  "q": "Why does depthwise separable conv need the 1×1 pointwise step?",
+  "choices": [
+   "The depthwise step never mixes information between channels",
+   "The depthwise step cannot change the spatial size at all",
+   "The pointwise step adds the padding the depthwise step lacks",
+   "The pointwise step is needed to apply the ReLU activation"
+  ],
+  "why": "Each depthwise filter sees one channel; the 1×1 conv combines them.",
+  "source": "9.2 slide 11"
+ },
+ {
+  "id": "af09-041",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Depthwise separable",
+  "kind": "concept",
+  "q": "Parameter count of a depthwise separable layer (weights only)?",
+  "choices": [
+   "F²·C_in + C_in·C_out",
+   "F²·C_in·C_out + C_out",
+   "F²·C_out + C_in",
+   "F²·(C_in/g)·C_out"
+  ],
+  "why": "Depthwise F²·C_in plus pointwise 1·1·C_in·C_out.",
+  "source": "9.2 slide 11"
+ },
+ {
+  "id": "af09-042",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Depthwise separable",
+  "kind": "calc",
+  "q": "3×3, C_in = 64, C_out = 128. Depthwise separable weights (no biases)?",
+  "choices": [
+   "8,768",
+   "73,728",
+   "8,192",
+   "576"
+  ],
+  "why": "Depthwise 9·64 = 576, pointwise 64·128 = 8,192, total 8,768 (vs 73,728 standard).",
+  "source": "9.2 slide 11"
+ },
+ {
+  "id": "af09-043",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Depthwise separable",
+  "kind": "calc",
+  "q": "Approximately how many times cheaper is depthwise separable than standard for 3×3 filters and many channels?",
+  "choices": [
+   "8–9 times",
+   "2–3 times",
+   "About 64 times",
+   "About 1.5 times"
+  ],
+  "why": "Ratio = 1/C_out + 1/F² ≈ 1/9 when C_out is large.",
+  "source": "9.2 slide 11"
+ },
+ {
+  "id": "af09-044",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Depthwise separable",
+  "kind": "calc",
+  "q": "The deck's animation: 7×7×8 input, 8 filters of 3×3. Standard conv weights vs depthwise separable weights?",
+  "choices": [
+   "576 vs 136",
+   "576 vs 72",
+   "288 vs 136",
+   "576 vs 64"
+  ],
+  "why": "Standard 3·3·8·8 = 576. Separable 72 (depthwise) + 64 (pointwise) = 136.",
+  "source": "9.2 slides 3, 11"
+ },
+ {
+  "id": "af09-045",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "Depthwise separable",
+  "kind": "concept",
+  "q": "Why does the separable LeNet-5 (42,160) save almost nothing against the standard one (42,890)?",
+  "choices": [
+   "Most of its parameters are in the fully connected layers",
+   "Depthwise separable convs only help with 1×1 filters",
+   "LeNet-5's convs already use groups equal to channels",
+   "Its filters are too small for the separable trick to apply"
+  ],
+  "why": "41,854 of the parameters sit in the FC layers; lightweight convs only pay off where convs dominate.",
+  "source": "9.2 notebook"
+ },
+ {
+  "id": "af09-046",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "BatchNorm",
+  "kind": "concept",
+  "q": "What are the slide's BatchNorm steps?",
+  "choices": [
+   "Split into mini-batches, standardise each, then scale γ and shift β",
+   "Shuffle the data, clip large gradients, then rescale the learning rate",
+   "Split into mini-batches, drop random units, then average the outputs",
+   "Normalise each image to 0–1, then subtract the dataset's mean image"
+  ],
+  "why": "Standardise (x − mean)/std per batch, then γx̂ + β so the network can undo it.",
+  "source": "9.2 slide 13"
+ },
+ {
+  "id": "af09-047",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "BatchNorm",
+  "kind": "concept",
+  "q": "What does BatchNorm use at test time instead of batch statistics?",
+  "choices": [
+   "Running averages of μ and σ² from training",
+   "The mean and variance of the single test image",
+   "The statistics of the whole test set",
+   "No normalisation: it is switched off"
+  ],
+  "why": "model.eval() switches to the running averages; model.train() switches back.",
+  "source": "9.2 slide 13"
+ },
+ {
+  "id": "af09-048",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "BatchNorm",
+  "kind": "calc",
+  "q": "BatchNorm on the batch (2, 4, 6, 8), ε = 0, γ = 1, β = 0. What is x̂ for the value 8?",
+  "choices": [
+   "1.342",
+   "1.500",
+   "0.750",
+   "3.000"
+  ],
+  "why": "μ = 5, σ² = (9 + 1 + 1 + 9)/4 = 5, x̂ = 3/√5 = 1.342.",
+  "source": "9.2 slide 13"
+ },
+ {
+  "id": "af09-049",
+  "chapter": "Week 9 · Lightweight CNN",
+  "topic": "ImageNet",
+  "kind": "concept",
+  "q": "ImageNet top-5 error on slide 14: AlexNet (2012), human, ResNet (2015)?",
+  "choices": [
+   "16.4%, ~5%, 3.6%",
+   "28%, ~5%, 6.7%",
+   "16.4%, ~1%, 11.7%",
+   "11.7%, ~5%, 2.3%"
+  ],
+  "why": "AlexNet 16.4%, human about 5%, ResNet 3.6% (first below human).",
+  "source": "9.2 slide 14"
+ }
+]

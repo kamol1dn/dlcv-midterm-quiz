@@ -1,0 +1,1007 @@
+[
+ {
+  "id": "af11-001",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Why RNN",
+  "kind": "concept",
+  "q": "What does a vanilla feed-forward network lack for sequence data?",
+  "choices": [
+   "Memory: information only flows forward, no state between steps",
+   "Weights: it cannot learn parameters from labelled training data",
+   "Depth: it is limited to a single hidden layer by its definition",
+   "Activations: it cannot use tanh or sigmoid in its hidden layer"
+  ],
+  "why": "An RNN carries a hidden state from step to step.",
+  "source": "11.1 slide 3"
+ },
+ {
+  "id": "af11-002",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Recurrence",
+  "kind": "concept",
+  "q": "What is the RNN recurrence (written correctly)?",
+  "choices": [
+   "h_t = tanh(W_h h_{t−1} + W_x x_t + b)",
+   "h_t = tanh(W_h h_{t−1}) + W_x x_t + b",
+   "h_t = σ(W_h x_{t−1} + W_x h_t + b)",
+   "h_t = W_h tanh(h_{t−1}) · W_x x_t + b"
+  ],
+  "why": "Slides 12 and 45 print a comma instead of the +; page 54 has it right.",
+  "source": "11.1 slide 12"
+ },
+ {
+  "id": "af11-003",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Recurrence",
+  "kind": "concept",
+  "q": "Why doesn't an RNN's model size grow with the sequence length?",
+  "choices": [
+   "The same weights are reused at every time step",
+   "Long sequences are cut to a fixed window first",
+   "The hidden state is reset to zero at every step",
+   "Only the last input is used to update the weights"
+  ],
+  "why": "One W_x, W_h, W_y shared by all steps; any length works.",
+  "source": "11.1 slides 8-13"
+ },
+ {
+  "id": "af11-004",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Recurrence",
+  "kind": "calc",
+  "q": "Scalar RNN: W_x = 0.5, W_h = 1, b = 0, h₀ = 0, x₁ = 1. What is h₁?",
+  "choices": [
+   "0.462",
+   "0.500",
+   "0.731",
+   "0.762"
+  ],
+  "why": "tanh(0.5·1 + 1·0) = tanh(0.5) = 0.462.",
+  "source": "11.1 slide 12"
+ },
+ {
+  "id": "af11-005",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Recurrence",
+  "kind": "calc",
+  "q": "Continuing: W_x = 0.5, W_h = 1, h₁ = 0.462, x₂ = 2. What is h₂?",
+  "choices": [
+   "0.898",
+   "0.762",
+   "0.964",
+   "1.462"
+  ],
+  "why": "tanh(0.5·2 + 1·0.462) = tanh(1.462) = 0.898.",
+  "source": "11.1 slide 12"
+ },
+ {
+  "id": "af11-006",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Recurrence",
+  "kind": "calc",
+  "q": "W_x = 1, W_h = 0.8, h_{t−1} = 0.7616, x_t = 0. What is h_t?",
+  "choices": [
+   "0.544",
+   "0.609",
+   "0.762",
+   "0.000"
+  ],
+  "why": "tanh(0.8·0.7616) = tanh(0.609) = 0.544. The memory decays when the input is 0.",
+  "source": "11.1 slide 12"
+ },
+ {
+  "id": "af11-007",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "I/O patterns",
+  "kind": "concept",
+  "q": "Image captioning (one image → a sentence) is which pattern?",
+  "choices": [
+   "One to many",
+   "Many to one",
+   "Many to many",
+   "One to one"
+  ],
+  "why": "One input, a sequence of outputs.",
+  "source": "11.1 slide 5"
+ },
+ {
+  "id": "af11-008",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "I/O patterns",
+  "kind": "concept",
+  "q": "Sentiment of a review (read all words, output one label) is which pattern?",
+  "choices": [
+   "Many to one",
+   "One to many",
+   "Many to many",
+   "One to one"
+  ],
+  "why": "The Keras code on page 63 is many-to-one; so is the notebook (3 readings → next value).",
+  "source": "11.1 slide 5"
+ },
+ {
+  "id": "af11-009",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "I/O patterns",
+  "kind": "concept",
+  "q": "Machine translation (read the whole sentence, then write it) is which pattern?",
+  "choices": [
+   "Many to many, delayed",
+   "Many to many, aligned",
+   "One to many",
+   "Many to one"
+  ],
+  "why": "Aligned (one output per input) is e.g. tagging each word or video frame.",
+  "source": "11.1 slide 5"
+ },
+ {
+  "id": "af11-010",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "I/O patterns",
+  "kind": "concept",
+  "q": "In a one-to-many RNN, what are the inputs at steps 2, 3, …?",
+  "choices": [
+   "Zeros, or the previous output y_{t−1}",
+   "The same first input copied each step",
+   "Random noise sampled at every step",
+   "The hidden state from the last step only"
+  ],
+  "why": "Page 19 shows zeros, page 20 feeds back the previous output.",
+  "source": "11.1 slides 17-20"
+ },
+ {
+  "id": "af11-011",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Training",
+  "kind": "concept",
+  "q": "How is the total loss of a many-to-many RNN formed?",
+  "choices": [
+   "Sum of per-step losses L₁ + L₂ + … + L_T",
+   "Only the loss at the final time step L_T",
+   "Maximum of the per-step losses over time",
+   "Product of the per-step losses over time"
+  ],
+  "why": "Each output has a loss; they are added.",
+  "source": "11.1 slide 15"
+ },
+ {
+  "id": "af11-012",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Training",
+  "kind": "concept",
+  "q": "In backpropagation through time, how is a shared weight's gradient formed?",
+  "choices": [
+   "Sum of its gradients from every time step",
+   "Its gradient from the last time step only",
+   "Average of the first and last step only",
+   "Its gradient from the step with the largest loss"
+  ],
+  "why": "The weight is used at every step, so each step contributes.",
+  "source": "11.1 notebook"
+ },
+ {
+  "id": "af11-013",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Gradients",
+  "kind": "concept",
+  "q": "Going one step back in BPTT multiplies the gradient by what?",
+  "choices": [
+   "tanh′(…) · W_hh",
+   "σ′(…) · W_xh + 1",
+   "W_hy · W_hh · x_t",
+   "tanh(W_hh)"
+  ],
+  "why": "∂h_t/∂h_{t−1} = tanh′(W_hh h_{t−1} + W_xh x_t) · W_hh.",
+  "source": "11.1 slides 54-55"
+ },
+ {
+  "id": "af11-014",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Gradients",
+  "kind": "calc",
+  "q": "Toy RNN, 4 cells, W_h = 2. By what factor is x₁ multiplied by the last cell?",
+  "choices": [
+   "8",
+   "16",
+   "4",
+   "2"
+  ],
+  "why": "4 cells → 3 links → 2³ = 8 ('amplified 8 times').",
+  "source": "11.1 slide 34"
+ },
+ {
+  "id": "af11-015",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Gradients",
+  "kind": "calc",
+  "q": "10 cells, W_h = 0.5. Factor on x₁ at the last cell?",
+  "choices": [
+   "0.5⁹ ≈ 0.002",
+   "0.5¹⁰ ≈ 0.001",
+   "0.5⁵ ≈ 0.031",
+   "0.5² = 0.25"
+  ],
+  "why": "Cells − 1 = 9 links. The slides' 'W_h^(cells)' is off by one.",
+  "source": "11.1 slides 33, 42"
+ },
+ {
+  "id": "af11-016",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Gradients",
+  "kind": "concept",
+  "q": "W_h > 1 in the toy RNN leads to what?",
+  "choices": [
+   "Exploding gradients: huge steps that bounce around",
+   "Vanishing gradients: steps too small to learn",
+   "Dead units: zero output and gradient for negative inputs",
+   "Overfitting: memorising the training data"
+  ],
+  "why": "2⁴⁹ is enormous; gradient descent jumps instead of settling.",
+  "source": "11.1 slides 37-39"
+ },
+ {
+  "id": "af11-017",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Gradients",
+  "kind": "concept",
+  "q": "What is the practical effect of vanishing gradients in an RNN?",
+  "choices": [
+   "It cannot learn that far-back inputs mattered",
+   "Its weights grow without bound during training",
+   "Its hidden state saturates at exactly 1",
+   "It trains faster but generalises worse"
+  ],
+  "why": "Early steps get almost no gradient: hard to access information from many steps back.",
+  "source": "11.1 slide 46"
+ },
+ {
+  "id": "af11-018",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Gradients",
+  "kind": "concept",
+  "q": "Why does tanh make vanishing more likely than exploding?",
+  "choices": [
+   "tanh′ ≤ 1, so every step back shrinks the gradient",
+   "tanh′ ≥ 1, so every step back grows the gradient",
+   "tanh outputs are positive, so gradients add up",
+   "tanh has no derivative at 0, so gradients stop"
+  ],
+  "why": "tanh′(z) = 1 − tanh²(z), equal to 1 only at z = 0.",
+  "source": "11.1 slide 55"
+ },
+ {
+  "id": "af11-019",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Gradients",
+  "kind": "concept",
+  "q": "Standard fix for exploding gradients?",
+  "choices": [
+   "Gradient clipping",
+   "Adding more time steps",
+   "Using sigmoid gates",
+   "Removing the bias"
+  ],
+  "why": "Scale the gradient down if its norm is above a threshold. Vanishing → LSTM/GRU.",
+  "source": "11.1 slides 37-44 (fix not on the slides)"
+ },
+ {
+  "id": "af11-020",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Gradients",
+  "kind": "concept",
+  "q": "Pages 26–44 explain exploding values with forward values x₁·W_h^n. What is the catch?",
+  "choices": [
+   "tanh bounds h; it is the gradient that explodes or vanishes",
+   "In a real RNN W_h is always below 1, so values can only vanish",
+   "In a real RNN the inputs are normalised, so nothing ever explodes",
+   "In a real RNN every time step uses a different W_h matrix"
+  ],
+  "why": "h_t ∈ (−1, 1) because of tanh. The backward multiplication by W_h and tanh′ is the real problem.",
+  "source": "11.1 slides 26-44"
+ },
+ {
+  "id": "af11-021",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Pros and cons",
+  "kind": "concept",
+  "q": "Which is an RNN disadvantage on slide 46?",
+  "choices": [
+   "Recurrent computation is slow (no parallelism over steps)",
+   "Model size grows with the length of the input sequence",
+   "It cannot process inputs of different lengths",
+   "Each time step uses its own separate set of weight matrices"
+  ],
+  "why": "Advantages: any length, size fixed, same weights at every step. Disadvantages: slow, hard to reach far back.",
+  "source": "11.1 slide 46"
+ },
+ {
+  "id": "af11-022",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "LSTM",
+  "kind": "concept",
+  "q": "What problem was the LSTM designed to mitigate?",
+  "choices": [
+   "The vanishing gradient of traditional RNNs",
+   "The high memory use of convolutional layers",
+   "The need for labelled data in sequence tasks",
+   "The slowness of the softmax over large vocabularies"
+  ],
+  "why": "Memory that can last thousands of time steps.",
+  "source": "11.1 slide 48"
+ },
+ {
+  "id": "af11-023",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "LSTM",
+  "kind": "concept",
+  "q": "What are the LSTM's three gates?",
+  "choices": [
+   "Forget, input, output",
+   "Update, reset, output",
+   "Input, reset, forget",
+   "Read, write, erase"
+  ],
+  "why": "Update and reset are the GRU's gates.",
+  "source": "11.1 slides 50-53"
+ },
+ {
+  "id": "af11-024",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "LSTM",
+  "kind": "concept",
+  "q": "Which activation does every LSTM gate use, and why?",
+  "choices": [
+   "Sigmoid, so each gate is in (0, 1): block to pass",
+   "Tanh, so each gate is in (−1, 1): negative to pass",
+   "ReLU, so each gate is non-negative and unbounded",
+   "Softmax, so the three gates always add up to 1"
+  ],
+  "why": "0 = block, 1 = let through. The candidate g uses tanh.",
+  "source": "11.1 slide 49"
+ },
+ {
+  "id": "af11-025",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "LSTM",
+  "kind": "concept",
+  "q": "LSTM cell-state update?",
+  "choices": [
+   "c_t = f ⊙ c_{t−1} + i ⊙ g",
+   "c_t = i ⊙ c_{t−1} + f ⊙ g",
+   "c_t = o ⊙ tanh(c_{t−1})",
+   "c_t = f ⊙ g + o ⊙ h_{t−1}"
+  ],
+  "why": "Keep part of the old memory (f), add part of the candidate (i). Then h_t = o ⊙ tanh(c_t).",
+  "source": "11.1 slide 49"
+ },
+ {
+  "id": "af11-026",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "LSTM",
+  "kind": "concept",
+  "q": "What does the forget gate decide?",
+  "choices": [
+   "How much of the previous cell state to keep",
+   "How much of the new candidate to write into the cell",
+   "How much of the cell state to show as h_t",
+   "Whether to reset the hidden state to zero"
+  ],
+  "why": "f = 1 keep, f = 0 erase.",
+  "source": "11.1 slide 51"
+ },
+ {
+  "id": "af11-027",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "LSTM",
+  "kind": "concept",
+  "q": "Why does the LSTM cell state let gradients flow back?",
+  "choices": [
+   "∂c_t/∂c_{t−1} = f: no weight matrix and no tanh′",
+   "∂c_t/∂c_{t−1} = W_hh, which is kept close to 1",
+   "The cell state is never used in backpropagation",
+   "The output gate rescales the gradient every step"
+  ],
+  "why": "With f ≈ 1 the gradient passes almost unchanged: 'uninterrupted gradient flow'.",
+  "source": "11.1 slide 56"
+ },
+ {
+  "id": "af11-028",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "LSTM",
+  "kind": "calc",
+  "q": "c_{t−1} = 1, f = 0.881, i = 0.5, g = 0.762. What is c_t?",
+  "choices": [
+   "1.262",
+   "0.881",
+   "1.643",
+   "0.762"
+  ],
+  "why": "0.881·1 + 0.5·0.762 = 0.881 + 0.381 = 1.262.",
+  "source": "11.1 slide 49"
+ },
+ {
+  "id": "af11-029",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "LSTM",
+  "kind": "calc",
+  "q": "c_t = 0.6248, o = 0.5. What is h_t? (tanh(0.6248) = 0.5545)",
+  "choices": [
+   "0.277",
+   "0.312",
+   "0.555",
+   "0.625"
+  ],
+  "why": "h_t = o·tanh(c_t) = 0.5·0.5545 = 0.277.",
+  "source": "11.1 slide 49"
+ },
+ {
+  "id": "af11-030",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "GRU",
+  "kind": "compare",
+  "q": "How does the GRU differ structurally from the LSTM?",
+  "choices": [
+   "No separate cell state and no output gate: two gates",
+   "No hidden state, only a cell state with three gates",
+   "An extra peephole gate per state, so four gates in total",
+   "The same gates, but it uses ReLU instead of tanh"
+  ],
+  "why": "Update and reset gates; h_t does both jobs. Fewer parameters, similar accuracy.",
+  "source": "11.1 slides 59-61"
+ },
+ {
+  "id": "af11-031",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "GRU",
+  "kind": "concept",
+  "q": "GRU update (deck's convention): h_t = ?",
+  "choices": [
+   "(1 − z) ⊙ h_{t−1} + z ⊙ ĥ_t",
+   "z ⊙ h_{t−1} + r ⊙ ĥ_t",
+   "(1 − r) ⊙ h_{t−1} + r ⊙ ĥ_t",
+   "z ⊙ tanh(h_{t−1}) + ĥ_t"
+  ],
+  "why": "z = 0 keeps the old state, z = 1 takes the candidate. PyTorch swaps the roles of z.",
+  "source": "11.1 slide 61"
+ },
+ {
+  "id": "af11-032",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "GRU",
+  "kind": "concept",
+  "q": "What does the GRU's reset gate r control?",
+  "choices": [
+   "How much of the past state is used to build the candidate",
+   "How much of the candidate replaces the old hidden state",
+   "How much of the hidden state is shown as the output",
+   "Whether the cell state is cleared before the next time step"
+  ],
+  "why": "ĥ_t = tanh(W_h x_t + U_h(r ⊙ h_{t−1}) + b_h). r ≈ 0 = start fresh.",
+  "source": "11.1 slide 61"
+ },
+ {
+  "id": "af11-033",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "GRU",
+  "kind": "calc",
+  "q": "GRU: h_{t−1} = 0.6, ĥ_t = 0.2, z = 0.9. What is h_t?",
+  "choices": [
+   "0.24",
+   "0.56",
+   "0.40",
+   "0.18"
+  ],
+  "why": "0.1·0.6 + 0.9·0.2 = 0.06 + 0.18 = 0.24.",
+  "source": "11.1 slide 61"
+ },
+ {
+  "id": "af11-034",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "GRU",
+  "kind": "concept",
+  "q": "The GRU's update gate does the job of which LSTM gates?",
+  "choices": [
+   "Forget and input together",
+   "Output and forget together",
+   "Input and output together",
+   "Only the output gate"
+  ],
+  "why": "One number decides both keep (1 − z) and write (z), and they add to 1.",
+  "source": "11.1 slide 61"
+ },
+ {
+  "id": "af11-035",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Parameter count",
+  "kind": "calc",
+  "q": "Input d = 10, hidden h = 20, one bias per block. LSTM parameters?",
+  "choices": [
+   "2,480",
+   "620",
+   "1,860",
+   "2,400"
+  ],
+  "why": "One block h(h + d) + h = 620. LSTM has 4 blocks; GRU 3 (1,860); RNN 1.",
+  "source": "11.1 slide 49"
+ },
+ {
+  "id": "af11-036",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Parameter count",
+  "kind": "compare",
+  "q": "Rank the layers by parameter count for the same d and h.",
+  "choices": [
+   "RNN < GRU < LSTM",
+   "GRU < RNN < LSTM",
+   "RNN < LSTM < GRU",
+   "LSTM < GRU < RNN"
+  ],
+  "why": "1, 3 and 4 weight blocks.",
+  "source": "11.1 slides 49, 61"
+ },
+ {
+  "id": "af11-037",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Keras code",
+  "kind": "concept",
+  "q": "In the Keras code, what does return_sequences=False return?",
+  "choices": [
+   "Only the last hidden state",
+   "The hidden state of every step",
+   "The cell state of every step",
+   "The input embeddings unchanged"
+  ],
+  "why": "That makes the model many-to-one. True is needed to stack recurrent layers or for many-to-many.",
+  "source": "11.1 slide 63"
+ },
+ {
+  "id": "af11-038",
+  "chapter": "Week 11 · RNN, LSTM, GRU",
+  "topic": "Keras code",
+  "kind": "concept",
+  "q": "What does the Embedding(max_features, 128) layer do in the Keras code?",
+  "choices": [
+   "Turns each word index into a learned 128-number vector",
+   "Turns each sentence into a 128-number bag of words",
+   "Splits each word into 128 character-level tokens",
+   "Pads each review to a length of exactly 128 word indices"
+  ],
+  "why": "Then SimpleRNN/LSTM/GRU(64) and Dense(1, sigmoid) with binary cross-entropy.",
+  "source": "11.1 slide 63"
+ },
+ {
+  "id": "af11-039",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Approaches",
+  "kind": "compare",
+  "q": "Which NLP approach uses hand-written if-then rules with no learning?",
+  "choices": [
+   "Rules-based",
+   "Statistical",
+   "Deep learning",
+   "Transformer-based"
+  ],
+  "why": "The earliest NLP. Statistical assigns probabilities; deep learning uses neural networks.",
+  "source": "12 slides 5-8"
+ },
+ {
+  "id": "af11-040",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Approaches",
+  "kind": "concept",
+  "q": "What is the key idea of statistical NLP in the deck?",
+  "choices": [
+   "Turn words into vectors and assign probabilities to labels",
+   "Write if-then rules by hand for every possible input",
+   "Train large neural networks on raw text and speech",
+   "Look each word up in a dictionary to find its meaning first"
+  ],
+  "why": "Regression, Markov models; learns from data, e.g. POS tagging.",
+  "source": "12 slide 7"
+ },
+ {
+  "id": "af11-041",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Pipeline",
+  "kind": "concept",
+  "q": "Which step of the NLP pipeline turns text into numbers?",
+  "choices": [
+   "Feature engineering",
+   "Text extraction",
+   "Model building",
+   "Data acquisition"
+  ],
+  "why": "Acquisition → extraction & cleanup → preprocessing → feature engineering → model → evaluation → deployment → monitoring.",
+  "source": "12 slide 9"
+ },
+ {
+  "id": "af11-042",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Pipeline",
+  "kind": "concept",
+  "q": "What does the dashed arrow from evaluation go back to in the pipeline?",
+  "choices": [
+   "Text preprocessing",
+   "Data acquisition",
+   "Monitoring and update",
+   "Model building"
+  ],
+  "why": "A bad model sends you back to clean or represent the text differently. Monitoring loops back to data acquisition.",
+  "source": "12 slide 9"
+ },
+ {
+  "id": "af11-043",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Tokenization",
+  "kind": "concept",
+  "q": "Which is NOT one of the five tokenization kinds on page 11?",
+  "choices": [
+   "Paragraph",
+   "Subword",
+   "Whitespace",
+   "Sentence"
+  ],
+  "why": "The five: word, subword, sentence, character, whitespace.",
+  "source": "12 slide 11"
+ },
+ {
+  "id": "af11-044",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Tokenization",
+  "kind": "concept",
+  "q": "Whitespace tokenization of \"I can't wait!\" gives which tokens?",
+  "choices": [
+   "I | can't | wait!",
+   "I | ca | n't | wait | !",
+   "I | can | 't | wait | !",
+   "I | can't | wait | !"
+  ],
+  "why": "Splitting on spaces only leaves punctuation glued on.",
+  "source": "12 slide 11"
+ },
+ {
+  "id": "af11-045",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Tokenization",
+  "kind": "concept",
+  "q": "Why does subword tokenization avoid unknown words?",
+  "choices": [
+   "A rare word becomes known pieces, e.g. token + ##ization",
+   "Every word in the language is stored as one token",
+   "Unknown words are deleted before the model ever sees them",
+   "Every character is mapped to the same [UNK] token"
+  ],
+  "why": "Covered in depth in 12.2.",
+  "source": "12 slide 11"
+ },
+ {
+  "id": "af11-046",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Stop words",
+  "kind": "concept",
+  "q": "Why can stop-word removal hurt sentiment analysis?",
+  "choices": [
+   "NLTK's list includes 'no', 'not', 'nor', so negations vanish",
+   "Stop words carry most of the sentiment in a typical sentence",
+   "Removing them makes every vector the same length as the vocabulary",
+   "It turns every remaining word into its dictionary lemma"
+  ],
+  "why": "'not happy' becomes 'happy'.",
+  "source": "12 slide 12"
+ },
+ {
+  "id": "af11-047",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Stemming",
+  "kind": "compare",
+  "q": "What does stemming do?",
+  "choices": [
+   "Chops suffixes by fixed rules, with no dictionary",
+   "Looks up the dictionary form using part of speech",
+   "Removes very common words like 'the' and 'is'",
+   "Splits words into frequent subword pieces"
+  ],
+  "why": "Fast but crude (Porter stemmer). Lemmatization uses a dictionary and POS.",
+  "source": "12 slide 13"
+ },
+ {
+  "id": "af11-048",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Stemming",
+  "kind": "compare",
+  "q": "Porter stemmer vs WordNet lemmatizer on 'easily'?",
+  "choices": [
+   "easili vs easily",
+   "easier vs easily",
+   "easily vs easy",
+   "easili vs easy"
+  ],
+  "why": "Stemming may produce non-words; lemmatization always gives a real word.",
+  "source": "12 slide 15"
+ },
+ {
+  "id": "af11-049",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Lemmatization",
+  "kind": "compare",
+  "q": "Lemmatization of 'better', 'feet', 'running'?",
+  "choices": [
+   "good, foot, run",
+   "better, feet, run",
+   "bet, foot, runn",
+   "good, feet, running"
+  ],
+  "why": "Uses the part of speech: better (adj) → good, feet → foot, running (verb) → run.",
+  "source": "12 slide 14"
+ },
+ {
+  "id": "af11-050",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Lemmatization",
+  "kind": "compare",
+  "q": "Which is TRUE of lemmatization compared with stemming?",
+  "choices": [
+   "Slower, but always returns a real word",
+   "Faster, but may return a non-word",
+   "Faster, and handles irregular forms",
+   "Slower, and ignores the part of speech"
+  ],
+  "why": "Dictionary + POS lookup costs time but handles 'ran' → 'run'.",
+  "source": "12 slide 15"
+ },
+ {
+  "id": "af11-051",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Lemmatization",
+  "kind": "concept",
+  "q": "NLTK's WordNetLemmatizer().lemmatize('running') returns 'running'. Why?",
+  "choices": [
+   "It treats every word as a noun unless given pos='v'",
+   "It only strips prefixes from words, never their suffixes",
+   "It needs the Porter stemmer to run on the word first",
+   "'running' is a stop word in NLTK's list"
+  ],
+  "why": "lemmatize('running', pos='v') gives 'run'.",
+  "source": "12 notebook"
+ },
+ {
+  "id": "af11-052",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "One-hot",
+  "kind": "concept",
+  "q": "Vocabulary [cat, dog, fish, bird]. One-hot vector for 'fish'?",
+  "choices": [
+   "[0, 0, 1, 0]",
+   "[0, 1, 0, 0]",
+   "[0, 0, 0, 1]",
+   "[1, 1, 1, 0]"
+  ],
+  "why": "A single 1 at the word's index (fish = index 2).",
+  "source": "12 slide 17"
+ },
+ {
+  "id": "af11-053",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "One-hot",
+  "kind": "concept",
+  "q": "Which is a weakness of one-hot vectors?",
+  "choices": [
+   "Sparse, huge, and every pair of words is equally far apart",
+   "Dense, so they need too much memory per word",
+   "They depend on the sentence, so the same word is unstable",
+   "They can only represent words seen exactly once"
+  ],
+  "why": "A 20,000-word vocabulary means 20,000 numbers, and 'cat' is no closer to 'dog' than to 'bird'.",
+  "source": "12 slide 17"
+ },
+ {
+  "id": "af11-054",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "BoW",
+  "kind": "calc",
+  "q": "Vocabulary [Hi, I, love, NLP, am, learning, now]. BoW of 'I am learning NLP now'?",
+  "choices": [
+   "[0, 1, 0, 1, 1, 1, 1]",
+   "[1, 1, 1, 1, 0, 0, 0]",
+   "[0, 1, 0, 1, 1, 1, 0]",
+   "[0, 1, 1, 1, 1, 1, 1]"
+  ],
+  "why": "Counts of each vocabulary word; order is ignored.",
+  "source": "12 slide 20"
+ },
+ {
+  "id": "af11-055",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "BoW",
+  "kind": "concept",
+  "q": "Why do 'dog bites man' and 'man bites dog' get the same BoW vector?",
+  "choices": [
+   "BoW keeps only word counts and throws away order",
+   "BoW removes the verb 'bites' as a stop word first",
+   "BoW lemmatizes both sentences into one canonical form",
+   "BoW averages the word embeddings"
+  ],
+  "why": "The sentence is treated as a 'bag' of words.",
+  "source": "12 slide 20"
+ },
+ {
+  "id": "af11-056",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "TF-IDF",
+  "kind": "concept",
+  "q": "Formula for IDF in the deck?",
+  "choices": [
+   "ln(total docs / docs containing t)",
+   "ln(docs containing t / total docs)",
+   "count of t / total terms in doc",
+   "total docs / ln(docs containing t)"
+  ],
+  "why": "TF = count/terms in doc; TF-IDF = TF × IDF.",
+  "source": "12 slides 21-27"
+ },
+ {
+  "id": "af11-057",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "TF-IDF",
+  "kind": "calc",
+  "q": "D1 = 'Hi, I love NLP' (4 terms), D2 = 'I am learning NLP now'. TF-IDF of 'Hi' in D1?",
+  "choices": [
+   "0.1725",
+   "0.2500",
+   "0.1380",
+   "0.6931"
+  ],
+  "why": "TF = 1/4, IDF = ln(2/1) = 0.69, product 0.1725 (0.1733 with ln 2 = 0.693).",
+  "source": "12 slide 25"
+ },
+ {
+  "id": "af11-058",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "TF-IDF",
+  "kind": "calc",
+  "q": "Same two documents. TF-IDF of 'NLP' in D2?",
+  "choices": [
+   "0",
+   "0.138",
+   "0.2",
+   "0.1725"
+  ],
+  "why": "NLP is in both documents: IDF = ln(2/2) = 0.",
+  "source": "12 slide 26"
+ },
+ {
+  "id": "af11-059",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "TF-IDF",
+  "kind": "calc",
+  "q": "D1 'deep learning is fun', D2 'deep learning is hard', D3 'learning is fun fun'. TF-IDF of 'hard' in D2?",
+  "choices": [
+   "0.275",
+   "0.101",
+   "0.405",
+   "1.099"
+  ],
+  "why": "TF 1/4, IDF ln(3/1) = 1.0986, product 0.2747.",
+  "source": "12 slides 21-27"
+ },
+ {
+  "id": "af11-060",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "TF-IDF",
+  "kind": "calc",
+  "q": "Same three documents. TF-IDF of 'fun' in D3?",
+  "choices": [
+   "0.203",
+   "0.101",
+   "0.500",
+   "0.275"
+  ],
+  "why": "TF 2/4 = 0.5, IDF ln(3/2) = 0.4055, product 0.2027.",
+  "source": "12 slides 21-27"
+ },
+ {
+  "id": "af11-061",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "TF-IDF",
+  "kind": "concept",
+  "q": "Why don't scikit-learn's TfidfVectorizer numbers match the hand calculation?",
+  "choices": [
+   "It smooths IDF and scales each row to length 1",
+   "It uses log base 10 and ignores the term-frequency part",
+   "It counts documents instead of terms for TF",
+   "It removes all words that appear only once"
+  ],
+  "why": "IDF = ln((1 + N)/(1 + df)) + 1, then L2 normalisation.",
+  "source": "12 notebook"
+ },
+ {
+  "id": "af11-062",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Embeddings",
+  "kind": "concept",
+  "q": "Which list is all static word embeddings?",
+  "choices": [
+   "Word2Vec, GloVe, FastText",
+   "BERT, GPT-2, RoBERTa, T5",
+   "Word2Vec, BERT, FastText",
+   "TF-IDF, GloVe, one-hot"
+  ],
+  "why": "Dense, pretrained, one vector per word. BERT/GPT are contextual.",
+  "source": "12 slide 28"
+ },
+ {
+  "id": "af11-063",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Embeddings",
+  "kind": "concept",
+  "q": "What is the main limitation of static embeddings?",
+  "choices": [
+   "One vector per word, so 'bank' (river/money) gets one vector",
+   "They are sparse, with a single 1 and zeros everywhere else",
+   "They need the whole sentence to compute a single word",
+   "They cannot be downloaded in a pretrained form"
+  ],
+  "why": "They can't handle polysemy. Contextual embeddings can.",
+  "source": "12 slide 31"
+ },
+ {
+  "id": "af11-064",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Embeddings",
+  "kind": "calc",
+  "q": "Toy 2-D vectors [royalty, maleness]: king [1, 1], man [0, 1], woman [0, −1]. king − man + woman = ?",
+  "choices": [
+   "[1, −1]",
+   "[1, 1]",
+   "[0, −1]",
+   "[1, 0]"
+  ],
+  "why": "[1, 1] − [0, 1] + [0, −1] = [1, −1] = queen. Real vectors are only close, found by cosine similarity.",
+  "source": "12 slide 31"
+ },
+ {
+  "id": "af11-065",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Embeddings",
+  "kind": "concept",
+  "q": "How long is each Google News Word2Vec vector loaded with gensim on pages 29–30?",
+  "choices": [
+   "300 numbers",
+   "768 numbers",
+   "50 numbers",
+   "128 numbers"
+  ],
+  "why": "BERT-base gives 768; the notebook's GloVe uses 50.",
+  "source": "12 slides 29-30"
+ },
+ {
+  "id": "af11-066",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Contextual",
+  "kind": "concept",
+  "q": "Which special tokens does bert-base-uncased add around a sentence?",
+  "choices": [
+   "[CLS] at the start and [SEP] at the end",
+   "[BOS] at the start and [EOS] at the end",
+   "[UNK] at the start and [PAD] at the end",
+   "<s> at the start and </s> at the end"
+  ],
+  "why": "Output: one 768-number vector per token, including [CLS] and [SEP].",
+  "source": "12 slides 33-34"
+ },
+ {
+  "id": "af11-067",
+  "chapter": "Week 11 · NLP intro",
+  "topic": "Contextual",
+  "kind": "concept",
+  "q": "What makes BERT's embeddings 'contextual'?",
+  "choices": [
+   "Attention gives each token a vector that depends on the sentence",
+   "Each word's vector is looked up once from a fixed pretrained table",
+   "Each word's vector counts how often it appears in the document",
+   "Each word's vector is averaged over all of its dictionary meanings"
+  ],
+  "why": "'bank' gets different vectors in 'river bank' and 'bank account'.",
+  "source": "12 slide 32"
+ }
+]

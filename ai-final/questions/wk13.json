@@ -1,0 +1,1007 @@
+[
+ {
+  "id": "af13-001",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Why Transformers",
+  "kind": "compare",
+  "q": "Why are RNNs/LSTMs slow to train compared with Transformers?",
+  "choices": [
+   "Step t must wait for step t − 1, so no parallelism over tokens",
+   "They need far more parameters per token than any Transformer",
+   "They can only use sigmoid activations, which are very expensive",
+   "They must recompute the vocabulary embedding at every step"
+  ],
+  "why": "Attention processes all tokens at the same time.",
+  "source": "13 slide 3"
+ },
+ {
+  "id": "af13-002",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Why Transformers",
+  "kind": "compare",
+  "q": "What is the CNN's limitation for language on slide 3?",
+  "choices": [
+   "A filter sees only a small local window",
+   "It cannot be trained with backpropagation",
+   "It needs every sentence to be the same word",
+   "It has no weights shared across positions"
+  ],
+  "why": "Linking distant words needs many stacked layers. Attention links any two tokens directly.",
+  "source": "13 slide 3"
+ },
+ {
+  "id": "af13-003",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Why Transformers",
+  "kind": "concept",
+  "q": "What is the main cost of full self-attention over n tokens?",
+  "choices": [
+   "n × n scores, so cost grows with n²",
+   "One RNN step per token, so it is sequential",
+   "A separate weight matrix for every position",
+   "A new vocabulary for each input sentence"
+  ],
+  "why": "That is why context length is limited (1,024 tokens for GPT-2).",
+  "source": "13 slide 3"
+ },
+ {
+  "id": "af13-004",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Attention formula",
+  "kind": "concept",
+  "q": "The attention formula?",
+  "choices": [
+   "softmax(QKᵀ/√d_k) V",
+   "softmax(QV/√d_k) K",
+   "softmax(KᵀV/√d_q) Q",
+   "softmax(QKᵀ) V/√d_k"
+  ],
+  "why": "Scores QKᵀ, scaled by √d_k, softmax per row, then a weighted sum of V.",
+  "source": "13 slide 4"
+ },
+ {
+  "id": "af13-005",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Attention formula",
+  "kind": "concept",
+  "q": "In attention, what is the role of the keys K?",
+  "choices": [
+   "What each token contains, for queries to match against",
+   "What each token is looking for in the other tokens",
+   "What each token passes on when it is attended to",
+   "Where each token sits in the input sequence, as a position"
+  ],
+  "why": "Query = what am I looking for, key = what do I contain, value = what do I pass on.",
+  "source": "13 slide 4"
+ },
+ {
+  "id": "af13-006",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Attention formula",
+  "kind": "concept",
+  "q": "For N tokens, what is the shape of QKᵀ?",
+  "choices": [
+   "N × N",
+   "N × d_k",
+   "d_k × d_k",
+   "N × d_v"
+  ],
+  "why": "Every query against every key. The output softmax(…)V is N × d_v.",
+  "source": "13 slide 4"
+ },
+ {
+  "id": "af13-007",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Attention formula",
+  "kind": "concept",
+  "q": "Along which dimension is the softmax in attention applied?",
+  "choices": [
+   "Each row: one query's scores over all keys",
+   "Each column: one key's scores over all queries",
+   "The whole matrix at once, so all scores sum to 1",
+   "Each element separately, like a sigmoid"
+  ],
+  "why": "Each token's weights add to 1 (rows = queries in 13.2 and most books; page 6 uses the transpose).",
+  "source": "13 slide 4"
+ },
+ {
+  "id": "af13-008",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Attention formula",
+  "kind": "concept",
+  "q": "How are Q, K and V computed from the input X?",
+  "choices": [
+   "Q = XW_q, K = XW_k, V = XW_v with three learned matrices",
+   "Q = X, K = Xᵀ, V = X with no learned weights at all",
+   "Q, K and V are three separate inputs fed to the attention layer",
+   "Q = XW, K = QW, V = KW with a single shared learned matrix"
+  ],
+  "why": "If X is N × D, W_q and W_k are D × d_k, W_v is D × d_v.",
+  "source": "13 slide 6"
+ },
+ {
+  "id": "af13-009",
+  "chapter": "Week 13 · Transformers",
+  "topic": "√d_k",
+  "kind": "concept",
+  "q": "Why divide the scores by √d_k?",
+  "choices": [
+   "Large scores make softmax nearly one-hot, so its gradients vanish",
+   "It converts the dot products into proper cosine similarities",
+   "It makes every output vector have a length of exactly one",
+   "It removes the need for a softmax in the decoder blocks"
+  ],
+  "why": "Dot products grow with d_k; scaling keeps the softmax soft.",
+  "source": "13.2 slide 19"
+ },
+ {
+  "id": "af13-010",
+  "chapter": "Week 13 · Transformers",
+  "topic": "√d_k",
+  "kind": "calc",
+  "q": "softmax of scores (2, 1, 0)?",
+  "choices": [
+   "(0.665, 0.245, 0.090)",
+   "(0.667, 0.333, 0.000)",
+   "(0.500, 0.333, 0.167)",
+   "(0.9997, 0.0003, 0.000)"
+  ],
+  "why": "e² = 7.389, e = 2.718, 1; sum 11.107. (16, 8, 0) unscaled gives (0.9997, 0.0003, 0).",
+  "source": "13.2 slide 19"
+ },
+ {
+  "id": "af13-011",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Attention by hand",
+  "kind": "calc",
+  "q": "q = [1,0,1,0], keys k₁ = [1,0,1,0], k₂ = [0,1,0,1], k₃ = [1,1,0,0], d_k = 4. Scaled scores?",
+  "choices": [
+   "(1, 0, 0.5)",
+   "(2, 0, 1)",
+   "(0.5, 0, 0.25)",
+   "(1, 0.5, 0)"
+  ],
+  "why": "Dot products (2, 0, 1), divided by √4 = 2.",
+  "source": "13 slide 4"
+ },
+ {
+  "id": "af13-012",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Attention by hand",
+  "kind": "calc",
+  "q": "Weights (0.5065, 0.1863, 0.3072), values v₁ = [1,0], v₂ = [0,1], v₃ = [2,2]. Output?",
+  "choices": [
+   "[1.121, 0.801]",
+   "[0.507, 0.186]",
+   "[1.000, 1.000]",
+   "[0.814, 0.494]"
+  ],
+  "why": "0.5065·[1,0] + 0.1863·[0,1] + 0.3072·[2,2] = [1.1209, 0.8007].",
+  "source": "13 slide 4"
+ },
+ {
+  "id": "af13-013",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Attention by hand",
+  "kind": "calc",
+  "q": "Notebook: scores of 'journey' against 'Your' and itself are 0.9544 and 1.4950. With a causal mask, its weights?",
+  "choices": [
+   "0.368 and 0.632",
+   "0.139 and 0.238",
+   "0.390 and 0.610",
+   "0.500 and 0.500"
+  ],
+  "why": "e^0.9544 = 2.597, e^1.4950 = 4.459, sum 7.056; later tokens get 0.",
+  "source": "13 slide 10"
+ },
+ {
+  "id": "af13-014",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Self-attention",
+  "kind": "concept",
+  "q": "What makes attention 'self'-attention?",
+  "choices": [
+   "Q, K and V all come from the same sequence",
+   "Each token attends only to itself and no other",
+   "The Q, K, V weights are not learned at all",
+   "It is used only inside the decoder stack"
+  ],
+  "why": "Encoder–decoder (cross) attention takes Q from the decoder and K, V from the encoder.",
+  "source": "13 slide 5"
+ },
+ {
+  "id": "af13-015",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Multi-head",
+  "kind": "concept",
+  "q": "Why use several attention heads?",
+  "choices": [
+   "Each head can learn a different relation between tokens",
+   "Each head processes a different part of the sentence",
+   "More heads make the attention cost grow more slowly with n",
+   "One head per layer is needed for the residual path"
+  ],
+  "why": "E.g. subject–verb, coreference, nearby words; like several filters in a CNN.",
+  "source": "13 slide 7"
+ },
+ {
+  "id": "af13-016",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Multi-head",
+  "kind": "concept",
+  "q": "How are the outputs of the H heads combined?",
+  "choices": [
+   "Concatenated, then a linear layer W_O mixes them",
+   "Averaged, then passed through a final softmax",
+   "Added together, then normalised to unit length 1",
+   "Multiplied element by element, then pooled"
+  ],
+  "why": "With D/H per head the concatenation is D wide again.",
+  "source": "13 slide 8"
+ },
+ {
+  "id": "af13-017",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Multi-head",
+  "kind": "calc",
+  "q": "Model width D = 512 with 8 heads. Dimension per head?",
+  "choices": [
+   "64",
+   "8",
+   "512",
+   "4,096"
+  ],
+  "why": "D/H = 512/8 = 64. GPT-2: 768/12 = 64.",
+  "source": "13 slide 8"
+ },
+ {
+  "id": "af13-018",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Masking",
+  "kind": "concept",
+  "q": "What does masked (causal) attention do?",
+  "choices": [
+   "A token cannot attend to tokens after it",
+   "A token cannot attend to itself at all",
+   "Padding is replaced with random tokens",
+   "15% of input tokens are hidden first"
+  ],
+  "why": "Needed for autoregressive generation (GPT). Hiding 15% of tokens is BERT's training task, not the attention mask.",
+  "source": "13 slide 10"
+ },
+ {
+  "id": "af13-019",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Masking",
+  "kind": "concept",
+  "q": "How is the causal mask applied?",
+  "choices": [
+   "Scores above the diagonal set to −∞ before softmax",
+   "Weights above the diagonal set to 1 after softmax",
+   "Scores below the diagonal set to 0 before softmax",
+   "The value vectors of all future tokens are doubled"
+  ],
+  "why": "e^−∞ = 0, so future tokens get weight 0 and each row still sums to 1.",
+  "source": "13 slide 10"
+ },
+ {
+  "id": "af13-020",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Masking",
+  "kind": "concept",
+  "q": "Why does GPT need the mask during training, when the whole sentence is fed at once?",
+  "choices": [
+   "Otherwise position t could see token t + 1 and copy the answer",
+   "Otherwise the attention matrix would not fit into GPU memory",
+   "Otherwise the positional encodings would be ignored entirely",
+   "Otherwise the softmax rows would not add up to exactly one each"
+  ],
+  "why": "Training must match generation, where the future doesn't exist yet.",
+  "source": "13 slide 10"
+ },
+ {
+  "id": "af13-021",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Architecture",
+  "kind": "concept",
+  "q": "Which sublayer does a decoder block of the original Transformer have that an encoder block lacks?",
+  "choices": [
+   "Encoder–decoder attention",
+   "Multi-head self-attention",
+   "A feed-forward network",
+   "Add & Norm after sublayers"
+  ],
+  "why": "Plus masked self-attention. Queries from the decoder, keys and values from the encoder output.",
+  "source": "13 slide 9"
+ },
+ {
+  "id": "af13-022",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Architecture",
+  "kind": "concept",
+  "q": "What does 'outputs (shifted right)' mean for the original decoder?",
+  "choices": [
+   "The decoder sees only the tokens before the one it predicts",
+   "The decoder's outputs are reversed before the final softmax",
+   "The decoder output is one token longer than its own input",
+   "The encoder output is shifted by one position to the right"
+  ],
+  "why": "Combined with the mask, position t is trained to predict token t + 1.",
+  "source": "13 slide 9"
+ },
+ {
+  "id": "af13-023",
+  "chapter": "Week 13 · Transformers",
+  "topic": "LLM families",
+  "kind": "compare",
+  "q": "Which pairing is correct?",
+  "choices": [
+   "Encoder-only BERT: classification, NER, embeddings",
+   "Decoder-only BERT: chatbots and story writing tasks",
+   "Encoder–decoder GPT-3: translation, summarization",
+   "Encoder-only T5: text generation, dialog systems"
+  ],
+  "why": "Decoder-only: GPT-3/4, LLaMA, Falcon. Encoder–decoder: T5, BART.",
+  "source": "13 slides 11-12"
+ },
+ {
+  "id": "af13-024",
+  "chapter": "Week 13 · Transformers",
+  "topic": "LLM families",
+  "kind": "compare",
+  "q": "Translation and summarization are typical tasks for which family?",
+  "choices": [
+   "Encoder–decoder (T5, BART)",
+   "Encoder-only (BERT, RoBERTa)",
+   "Decoder-only (GPT, LLaMA)",
+   "CNN-based (ResNet, VGG)"
+  ],
+  "why": "The encoder reads the input; the decoder generates while attending to it.",
+  "source": "13 slide 12"
+ },
+ {
+  "id": "af13-025",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Positional encoding",
+  "kind": "concept",
+  "q": "Why does a Transformer need positional encoding?",
+  "choices": [
+   "Attention treats the input as a set and ignores order",
+   "Attention cannot otherwise compute the dot products",
+   "Positions are needed to choose the number of heads",
+   "Without it the softmax rows would not sum to exactly one"
+  ],
+  "why": "'dog bites man' and 'man bites dog' would look identical.",
+  "source": "13 slide 18"
+ },
+ {
+  "id": "af13-026",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Positional encoding",
+  "kind": "calc",
+  "q": "Embedding [0.5, 0.3, −0.8] + positional vector [0.1, −0.2, 0.05] = ?",
+  "choices": [
+   "[0.6, 0.1, −0.75]",
+   "[0.6, 0.5, −0.85]",
+   "[0.05, −0.06, −0.04]",
+   "[0.4, 0.5, −0.85]"
+  ],
+  "why": "Element-wise addition (slide 18).",
+  "source": "13 slide 18"
+ },
+ {
+  "id": "af13-027",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Positional encoding",
+  "kind": "calc",
+  "q": "Sinusoidal PE, d = 4, position 1: [sin 1, cos 1, sin 0.01, cos 0.01] = ?",
+  "choices": [
+   "[0.841, 0.540, 0.010, 1.000]",
+   "[0.540, 0.841, 1.000, 0.010]",
+   "[0.841, 0.540, 0.841, 0.540]",
+   "[1.000, 0.000, 0.010, 1.000]"
+  ],
+  "why": "Pair i = 1 uses 10000^(2/4) = 100, so pos/100 = 0.01.",
+  "source": "13 slides 18-19"
+ },
+ {
+  "id": "af13-028",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Positional encoding",
+  "kind": "compare",
+  "q": "Which kind of positional encoding does GPT-2 use?",
+  "choices": [
+   "A learned table, 1,024 × 768",
+   "Fixed sinusoids, no parameters",
+   "Relative distances in attention",
+   "None: GPT-2 has no positions"
+  ],
+  "why": "The original Transformer used sinusoids; GPT-2 and transformers.ipynb learn a table.",
+  "source": "13.2 slide 15"
+ },
+ {
+  "id": "af13-029",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Add & Norm",
+  "kind": "concept",
+  "q": "What does Add & Norm compute in the original Transformer?",
+  "choices": [
+   "LayerNorm(x + Sublayer(x))",
+   "x + LayerNorm(Sublayer(x))",
+   "Sublayer(LayerNorm(x)) · x",
+   "LayerNorm(x) + LayerNorm(x)"
+  ],
+  "why": "Post-LN. GPT-2 uses pre-LN: x + Sublayer(LayerNorm(x)).",
+  "source": "13 slide 20"
+ },
+ {
+  "id": "af13-030",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Feed-forward",
+  "kind": "compare",
+  "q": "Attention vs the feed-forward sublayer: what does each do?",
+  "choices": [
+   "Attention mixes tokens; feed-forward processes each token alone",
+   "Attention processes each token alone; feed-forward mixes tokens",
+   "Both mix information between all tokens in the sequence",
+   "Both process each token alone with no mixing at all"
+  ],
+  "why": "The FFN uses the same weights at every position.",
+  "source": "13 slide 21"
+ },
+ {
+  "id": "af13-031",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Scaling laws",
+  "kind": "concept",
+  "q": "What do scaling laws say on slide 13?",
+  "choices": [
+   "More parameters, data and compute steadily improve LLMs",
+   "Doubling the depth always halves the loss of any model",
+   "Small models trained longer always beat big models",
+   "Beyond 1B parameters the performance stops improving"
+  ],
+  "why": "Loss falls smoothly and predictably as each grows; size and data should grow together.",
+  "source": "13 slide 13"
+ },
+ {
+  "id": "af13-032",
+  "chapter": "Week 13 · Transformers",
+  "topic": "Tokenization recap",
+  "kind": "concept",
+  "q": "Slide 14 lists 'tiktoken' as a tokenization method. What is it really?",
+  "choices": [
+   "OpenAI's library that runs byte-level BPE",
+   "A new algorithm that replaces BPE merges",
+   "Google's version of the WordPiece method",
+   "A character-level tokenizer for code only"
+  ],
+  "why": "Like SentencePiece, it is a tool, not a separate algorithm.",
+  "source": "13 slide 14"
+ },
+ {
+  "id": "af13-033",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Self-supervised",
+  "kind": "concept",
+  "q": "Why is next-token prediction called self-supervised?",
+  "choices": [
+   "The label for each position is the next token of the text itself",
+   "A small model labels the data before the large model is trained",
+   "Humans label only a small part of the data, the rest is guessed",
+   "The model is trained without any loss function or target at all"
+  ],
+  "why": "No human labels needed; the CSV's Label column is ignored.",
+  "source": "13.2 slide 2"
+ },
+ {
+  "id": "af13-034",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Data prep",
+  "kind": "concept",
+  "q": "Why are all articles joined into one long string?",
+  "choices": [
+   "One stream cuts into equal-length windows with no padding",
+   "Joining removes duplicate articles from the training set",
+   "The tokenizer can only process a single string per call",
+   "It makes the vocabulary smaller than encoding each article"
+  ],
+  "why": "GPT learns from a continuous stream; no sample is wasted on padding.",
+  "source": "13.2 slide 4"
+ },
+ {
+  "id": "af13-035",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Data prep",
+  "kind": "concept",
+  "q": "Why does the GPT-2 pipeline keep punctuation, capitals and stop words?",
+  "choices": [
+   "The model must learn to generate real text",
+   "The tokenizer crashes without any punctuation",
+   "Stop words carry the label of the article",
+   "Removing them would break GPT-2's regex"
+  ],
+  "why": "Classic NLP cleaning (12) is for classification; generation needs the real text.",
+  "source": "13.2 slide 5"
+ },
+ {
+  "id": "af13-036",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Tokenizer",
+  "kind": "concept",
+  "q": "What is the ID of <|endoftext|> in GPT-2's tokenizer?",
+  "choices": [
+   "50256",
+   "50257",
+   "0",
+   "1024"
+  ],
+  "why": "The last entry of the 50,257-token vocabulary (IDs 0…50,256).",
+  "source": "13.2 slide 7"
+ },
+ {
+  "id": "af13-037",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Tokenizer",
+  "kind": "calc",
+  "q": "The Uzbek line: 14 words → 33 tokens. Tokens per word?",
+  "choices": [
+   "About 2.4",
+   "About 1.3",
+   "About 4.5",
+   "About 0.4"
+  ],
+  "why": "33/14 = 2.36. English news averages about 4.5 characters per token.",
+  "source": "13.2 slide 7"
+ },
+ {
+  "id": "af13-038",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Sliding window",
+  "kind": "concept",
+  "q": "How is the target window formed from the input window?",
+  "choices": [
+   "The input shifted left by one token",
+   "The input reversed in its order",
+   "The input with one random token masked",
+   "The next window of the same length"
+  ],
+  "why": "target = ids[i+1 : i+L+1]. Target position t is the token after input position t.",
+  "source": "13.2 slide 9"
+ },
+ {
+  "id": "af13-039",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Sliding window",
+  "kind": "calc",
+  "q": "One window of max_length 1,024. How many next-token predictions does it give?",
+  "choices": [
+   "1,024",
+   "1,023",
+   "1",
+   "512"
+  ],
+  "why": "Every input position has a target. (A single sentence of n tokens gives n − 1.)",
+  "source": "13.2 slide 9"
+ },
+ {
+  "id": "af13-040",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Sliding window",
+  "kind": "calc",
+  "q": "IDs 10…19 (10 tokens), max_length 4, stride 2, loop range(0, len − 4, 2). How many windows?",
+  "choices": [
+   "3",
+   "4",
+   "2",
+   "5"
+  ],
+  "why": "i = 0, 2, 4. i = 6 is excluded by range(0, 6, 2).",
+  "source": "13.2 slide 10"
+ },
+ {
+  "id": "af13-041",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Sliding window",
+  "kind": "concept",
+  "q": "What happens when stride < max_length?",
+  "choices": [
+   "Windows overlap, giving more samples per epoch",
+   "Some tokens are never used in training at all",
+   "Every batch gets a different window length",
+   "The target is shifted by stride tokens instead of 1"
+  ],
+  "why": "Stride 512 with length 1,024 roughly doubles the samples.",
+  "source": "13.2 slide 9"
+ },
+ {
+  "id": "af13-042",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Split",
+  "kind": "concept",
+  "q": "Why split the text 90/10 before cutting windows?",
+  "choices": [
+   "No window mixes training and validation tokens",
+   "The tokenizer must be trained on the 90% only",
+   "Windows must be shuffled before any splitting",
+   "It keeps the vocabulary identical for both parts"
+  ],
+  "why": "The validation loss then measures generalisation honestly.",
+  "source": "13.2 slide 11"
+ },
+ {
+  "id": "af13-043",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Split",
+  "kind": "calc",
+  "q": "Batch shape [2, 1024]. How many next-token predictions per batch?",
+  "choices": [
+   "2,048",
+   "1,024",
+   "2,046",
+   "4,096"
+  ],
+  "why": "2 × 1,024 = 2,048.",
+  "source": "13.2 slide 11"
+ },
+ {
+  "id": "af13-044",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Config",
+  "kind": "concept",
+  "q": "GPT-2 small configuration?",
+  "choices": [
+   "50,257 vocab, 1,024 context, 768 dims, 12 heads, 12 layers",
+   "50,257 vocab, 2,048 context, 1,024 dims, 16 heads, 24 layers",
+   "32,000 vocab, 1,024 context, 768 dims, 8 heads, 12 layers",
+   "50,257 vocab, 512 context, 768 dims, 12 heads, 6 layers"
+  ],
+  "why": "Plus dropout 0.1 and qkv_bias False.",
+  "source": "13.2 slide 13"
+ },
+ {
+  "id": "af13-045",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Config",
+  "kind": "calc",
+  "q": "GPT-2 small: emb_dim 768, 12 heads. Head size?",
+  "choices": [
+   "64",
+   "96",
+   "12",
+   "128"
+  ],
+  "why": "768/12 = 64, so √d_k = 8.",
+  "source": "13.2 slide 13"
+ },
+ {
+  "id": "af13-046",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Shapes",
+  "kind": "concept",
+  "q": "Shape of the logits for a batch of token IDs [B, T]?",
+  "choices": [
+   "[B, T, 50257]",
+   "[B, 50257, T]",
+   "[B, T, 768]",
+   "[B·T, 1024]"
+  ],
+  "why": "One score per vocabulary token for every position.",
+  "source": "13.2 slide 14"
+ },
+ {
+  "id": "af13-047",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Shapes",
+  "kind": "concept",
+  "q": "Shape of the attention scores inside one GPT-2 layer?",
+  "choices": [
+   "[B, 12, T, T]",
+   "[B, T, 768]",
+   "[B, 12, T, 64]",
+   "[B, T, T, 12]"
+  ],
+  "why": "Q, K split into 12 heads [B, 12, T, 64]; Q·Kᵀ gives [B, 12, T, T].",
+  "source": "13.2 slide 19"
+ },
+ {
+  "id": "af13-048",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Shapes",
+  "kind": "concept",
+  "q": "Why can GPT-2 read at most 1,024 tokens at once?",
+  "choices": [
+   "Its learned positional table has 1,024 rows",
+   "Its vocabulary has only 1,024 entries",
+   "Its attention has 1,024 heads in total over layers",
+   "Its batch size is fixed at 1,024 tokens per step"
+  ],
+  "why": "pos_emb is 1,024 × 768. Sinusoids could extend; a learned table cannot.",
+  "source": "13.2 slide 15"
+ },
+ {
+  "id": "af13-049",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Block",
+  "kind": "concept",
+  "q": "GPT-2's block is 'pre-LN'. What does that mean?",
+  "choices": [
+   "LayerNorm comes before each sublayer, inside the residual",
+   "LayerNorm comes after each residual addition, as in the paper",
+   "LayerNorm is applied once before all twelve blocks only",
+   "LayerNorm replaces the residual connections completely"
+  ],
+  "why": "x + Attn(LN(x)), then x + FF(LN(x)). The original Transformer is post-LN.",
+  "source": "13.2 slide 16"
+ },
+ {
+  "id": "af13-050",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Block",
+  "kind": "concept",
+  "q": "What do the shortcut (residual) connections do in GPT-2?",
+  "choices": [
+   "Let gradients flow straight through all 12 blocks",
+   "Skip the attention for any tokens that are padding",
+   "Copy the input token IDs directly to the output",
+   "Halve the number of parameters in each block"
+  ],
+  "why": "Same idea as the LSTM cell state and ResNet; prevents vanishing gradients.",
+  "source": "13.2 slide 16"
+ },
+ {
+  "id": "af13-051",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "LayerNorm",
+  "kind": "concept",
+  "q": "LayerNorm in GPT-2 normalises over what?",
+  "choices": [
+   "The 768 features of one token",
+   "One feature across the whole batch",
+   "All tokens of the sequence at once",
+   "The 12 heads of one attention layer"
+  ],
+  "why": "dim = −1, divide by 768 (unbiased = False). BatchNorm normalises over the batch.",
+  "source": "13.2 slide 17"
+ },
+ {
+  "id": "af13-052",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "LayerNorm",
+  "kind": "calc",
+  "q": "LayerNorm of x = (2, 4, 4, 6), γ = 1, β = 0, ε = 0?",
+  "choices": [
+   "(−1.414, 0, 0, 1.414)",
+   "(−1, 0, 0, 1)",
+   "(−2, 0, 0, 2)",
+   "(−0.707, 0, 0, 0.707)"
+  ],
+  "why": "μ = 4, σ² = (4 + 0 + 0 + 4)/4 = 2, divide by √2.",
+  "source": "13.2 slide 17"
+ },
+ {
+  "id": "af13-053",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "GELU",
+  "kind": "compare",
+  "q": "How does GELU differ from ReLU?",
+  "choices": [
+   "Smooth, slightly negative for small negative x",
+   "Exactly zero, with zero gradient, for all x below zero",
+   "Bounded between −1 and 1 like tanh for every input",
+   "Linear everywhere with a slope of 0.01 below zero"
+  ],
+  "why": "GELU(−1) ≈ −0.159, so neurons are never completely dead.",
+  "source": "13.2 slide 18"
+ },
+ {
+  "id": "af13-054",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Parameters",
+  "kind": "calc",
+  "q": "Feed-forward 768 → 3,072 → 768 with biases. Parameters?",
+  "choices": [
+   "4,722,432",
+   "4,718,592",
+   "2,362,368",
+   "7,085,568"
+  ],
+  "why": "768·3072 + 3072 + 3072·768 + 768. 7,085,568 is a whole block.",
+  "source": "13.2 slide 18"
+ },
+ {
+  "id": "af13-055",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Parameters",
+  "kind": "calc",
+  "q": "GPT-2 token embedding 50,257 × 768. Parameters?",
+  "choices": [
+   "38,597,376",
+   "38,633,472",
+   "786,432",
+   "50,257,768"
+  ],
+  "why": "The output head has the same count; positional is 1,024 × 768 = 786,432.",
+  "source": "13.2 slide 21"
+ },
+ {
+  "id": "af13-056",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Parameters",
+  "kind": "calc",
+  "q": "GPT-2 with a separate output head has 163,009,536 parameters. With weight tying?",
+  "choices": [
+   "124,412,160",
+   "124,439,808",
+   "85,026,816",
+   "163,009,536"
+  ],
+  "why": "Subtract the 38,597,376 output head. 124,439,808 would include Q/K/V biases.",
+  "source": "13.2 slide 21"
+ },
+ {
+  "id": "af13-057",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Parameters",
+  "kind": "concept",
+  "q": "What is weight tying?",
+  "choices": [
+   "Reusing the token-embedding matrix as the output head",
+   "Sharing one attention matrix across all of the 12 layers",
+   "Using the same weights for Q, K and V projections",
+   "Freezing the embeddings while training the blocks"
+  ],
+  "why": "The head (768 → 50,257) is the embedding transposed; saves 38.6M.",
+  "source": "13.2 slide 21"
+ },
+ {
+  "id": "af13-058",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Loss",
+  "kind": "concept",
+  "q": "How does calc_loss_batch reshape the logits for cross-entropy?",
+  "choices": [
+   "[B, T, V] → [B·T, V], with targets [B·T]",
+   "[B, T, V] → [B, V], keeping the last position",
+   "[B, T, V] → [T, V], averaging over the batch",
+   "[B, T, V] → [B·T·V], with one-hot targets"
+  ],
+  "why": "Every position of every sequence becomes one classification over 50,257 classes.",
+  "source": "13.2 slide 23"
+ },
+ {
+  "id": "af13-059",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Loss",
+  "kind": "calc",
+  "q": "Expected loss of an untrained GPT-2 guessing uniformly over 50,257 tokens?",
+  "choices": [
+   "ln 50,257 ≈ 10.82",
+   "log₂ 50,257 ≈ 15.6",
+   "1/50,257 ≈ 0.00002",
+   "ln 768 ≈ 6.64"
+  ],
+  "why": "−ln(1/V) = ln V. The notebook's untrained model gives 10.99.",
+  "source": "13.2 slide 23"
+ },
+ {
+  "id": "af13-060",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Perplexity",
+  "kind": "calc",
+  "q": "Training loss 3.0. Perplexity?",
+  "choices": [
+   "About 20",
+   "About 3",
+   "About 9",
+   "About 1,000"
+  ],
+  "why": "e³ = 20.1: the model is choosing among about 20 tokens.",
+  "source": "13.2 slide 23"
+ },
+ {
+  "id": "af13-061",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Perplexity",
+  "kind": "calc",
+  "q": "True-token probabilities 0.5, 0.2, 0.8, 0.1 at four positions. Loss and perplexity?",
+  "choices": [
+   "1.207 and 3.34",
+   "0.400 and 1.49",
+   "1.207 and 0.30",
+   "4.828 and 125"
+  ],
+  "why": "Mean of −ln p = (0.693 + 1.609 + 0.223 + 2.303)/4 = 1.207; e^1.207 = 3.34.",
+  "source": "13.2 slide 23"
+ },
+ {
+  "id": "af13-062",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Training loop",
+  "kind": "concept",
+  "q": "Correct order of one training step?",
+  "choices": [
+   "zero_grad, forward, loss, backward, step",
+   "forward, loss, step, backward, zero_grad",
+   "zero_grad, backward, forward, loss, step",
+   "forward, backward, loss, zero_grad, step"
+  ],
+  "why": "zero_grad first because PyTorch adds gradients up otherwise.",
+  "source": "13.2 slide 24"
+ },
+ {
+  "id": "af13-063",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Training loop",
+  "kind": "concept",
+  "q": "What do model.train() and model.eval() switch?",
+  "choices": [
+   "Dropout on for training, off for evaluation",
+   "The optimizer from AdamW to plain SGD with momentum",
+   "The causal mask off during evaluation",
+   "The learning rate from 4e-4 down to 0"
+  ],
+  "why": "Evaluation also runs under torch.no_grad().",
+  "source": "13.2 slide 24"
+ },
+ {
+  "id": "af13-064",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Optimizer",
+  "kind": "concept",
+  "q": "Why AdamW for Transformers?",
+  "choices": [
+   "Per-parameter step sizes, and weight decay kept apart from the gradient",
+   "A single global step size, with no weight decay applied at all",
+   "It needs no learning rate, because it computes its own step size",
+   "It updates only the attention weights, keeping the rest frozen"
+  ],
+  "why": "lr 4e-4, weight decay 0.1 in the deck.",
+  "source": "13.2 slide 25"
+ },
+ {
+  "id": "af13-065",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Generation",
+  "kind": "concept",
+  "q": "In greedy generation, which logits are used to pick the next token?",
+  "choices": [
+   "Those of the last position, logits[:, −1, :]",
+   "Those of the first position, logits[:, 0, :]",
+   "The average of the logits over all positions",
+   "Those of the position with the highest loss"
+  ],
+  "why": "Crop to 1,024, forward, take the last position's argmax, append, repeat.",
+  "source": "13.2 slide 27"
+ },
+ {
+  "id": "af13-066",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Generation",
+  "kind": "concept",
+  "q": "Why is the course model's generated text gibberish?",
+  "choices": [
+   "Only 16 updates on about 33K tokens",
+   "The causal mask was switched off",
+   "The tokenizer was trained on Uzbek",
+   "Greedy decoding always outputs noise"
+  ],
+  "why": "Real GPT-2 saw billions of tokens. Fix: more training or load pretrained weights.",
+  "source": "13.2 slide 27"
+ },
+ {
+  "id": "af13-067",
+  "chapter": "Week 13 · GPT-2 training",
+  "topic": "Generation",
+  "kind": "concept",
+  "q": "Temperature T < 1 applied to the logits before softmax does what?",
+  "choices": [
+   "Makes the distribution sharper",
+   "Makes the distribution flatter",
+   "Removes all but the top-k tokens",
+   "Has no effect on the sampling"
+  ],
+  "why": "Divide logits by T: T < 1 sharper, T > 1 flatter. Top-k keeps the k largest logits.",
+  "source": "13.2 slide 28"
+ }
+]

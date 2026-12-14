@@ -1,0 +1,737 @@
+[
+ {
+  "id": "af10-001",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Task types",
+  "kind": "concept",
+  "q": "What does object detection add over classification with localisation?",
+  "choices": [
+   "Several objects of several classes, each with a box",
+   "A probability for each class instead of a hard label",
+   "A bounding box around the single main object",
+   "Pixel-level masks for every object in the image"
+  ],
+  "why": "Localisation = one object + one box. Detection = classify and localise multiple objects.",
+  "source": "10.1 slides 3-10"
+ },
+ {
+  "id": "af10-002",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Target vector",
+  "kind": "concept",
+  "q": "In the slide's box encoding, what are (b_x, b_y)?",
+  "choices": [
+   "The box centre, in image units from (0,0) to (1,1)",
+   "The box top-left corner, in pixels from the origin",
+   "The box bottom-right corner, in image units",
+   "The box width and height, as fractions of the image"
+  ],
+  "why": "(0,0) is top-left, (1,1) bottom-right; b_x, b_y is the centre; b_h, b_w are height and width.",
+  "source": "10.1 slide 12"
+ },
+ {
+  "id": "af10-003",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Target vector",
+  "kind": "concept",
+  "q": "y = [P_c, b_x, b_y, b_h, b_w, c₁, c₂, c₃]. What is y for an image with no object?",
+  "choices": [
+   "[0, ?, ?, ?, ?, ?, ?, ?]",
+   "[0, 0, 0, 0, 0, 0, 0, 0]",
+   "[1, 0, 0, 0, 0, 0, 0, 0]",
+   "[0, 0.5, 0.5, 1, 1, 0, 0, 0]"
+  ],
+  "why": "P_c = 0 and the other seven are 'don't care'.",
+  "source": "10.1 slide 13"
+ },
+ {
+  "id": "af10-004",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Target vector",
+  "kind": "concept",
+  "q": "With squared-error loss, what is the loss when the true P_c = 0?",
+  "choices": [
+   "(ŷ₁ − y₁)², only the P_c term",
+   "The sum over all 8 entries",
+   "The sum of the 4 box terms",
+   "Zero, nothing is penalised"
+  ],
+  "why": "With no object only P_c matters; with P_c = 1 all eight terms count.",
+  "source": "10.1 slide 13"
+ },
+ {
+  "id": "af10-005",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Target vector",
+  "kind": "concept",
+  "q": "In practice, which losses does the slide suggest for the parts of y?",
+  "choices": [
+   "Log loss for P_c, MSE for the box, softmax CE for classes",
+   "MSE for P_c, log loss for the box, hinge loss for classes",
+   "Softmax CE for P_c, MSE for classes, log loss for the box",
+   "Hinge loss for P_c, MSE for the box, log loss for classes"
+  ],
+  "why": "Each part gets the loss that suits it.",
+  "source": "10.1 slide 13"
+ },
+ {
+  "id": "af10-006",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Target vector",
+  "kind": "concept",
+  "q": "Page 11's softmax has 4 outputs including 'background'. How does page 13's y encode background?",
+  "choices": [
+   "By P_c = 0",
+   "By a 4th class c₄",
+   "By b_w = b_h = 0",
+   "By c₁ = c₂ = c₃ = 1"
+  ],
+  "why": "y has only c₁…c₃; no object is P_c = 0.",
+  "source": "10.1 slides 11, 13"
+ },
+ {
+  "id": "af10-007",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Landmarks",
+  "kind": "concept",
+  "q": "What does landmark detection output?",
+  "choices": [
+   "Coordinates of key points, e.g. 68 face points",
+   "A bounding box around each face in the image",
+   "A class label for every pixel of the face",
+   "A probability that the image contains a face"
+  ],
+  "why": "l₁…l₆₈ for face landmarks, 25 points for body pose.",
+  "source": "10.1 slide 14"
+ },
+ {
+  "id": "af10-008",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Sliding windows",
+  "kind": "concept",
+  "q": "What is the biggest disadvantage of sliding windows?",
+  "choices": [
+   "Computational cost: a ConvNet run per crop",
+   "It cannot detect more than one class",
+   "It needs anchor boxes to be predefined",
+   "It only works on grayscale images"
+  ],
+  "why": "Every crop at every size needs its own forward pass.",
+  "source": "10.1 slide 16"
+ },
+ {
+  "id": "af10-009",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Sliding windows",
+  "kind": "concept",
+  "q": "What does the convolutional implementation of sliding windows fix, and what not?",
+  "choices": [
+   "One forward pass for all windows; boxes still inaccurate",
+   "Box accuracy is fixed; it still needs one pass per crop",
+   "Both speed and box accuracy are fixed at once",
+   "Neither: it only changes the window sizes used"
+  ],
+  "why": "The whole image gives a grid of outputs in one pass, but box positions are coarse.",
+  "source": "10.1 slides 17-18"
+ },
+ {
+  "id": "af10-010",
+  "chapter": "Week 10 · Object detection",
+  "topic": "IoU",
+  "kind": "concept",
+  "q": "What is IoU?",
+  "choices": [
+   "Area of intersection divided by area of union",
+   "Area of intersection divided by the smaller box",
+   "Area of union divided by area of intersection",
+   "Sum of both areas minus their intersection"
+  ],
+  "why": "1 = identical boxes, 0 = no overlap.",
+  "source": "10.1 slide 19"
+ },
+ {
+  "id": "af10-011",
+  "chapter": "Week 10 · Object detection",
+  "topic": "IoU",
+  "kind": "concept",
+  "q": "Which IoU threshold does the deck use for a 'correct' detection?",
+  "choices": [
+   "IoU ≥ 0.5",
+   "IoU ≥ 0.9",
+   "IoU ≥ 0.3",
+   "IoU = 1.0"
+  ],
+  "why": "0.5 is the usual convention; stricter evaluation uses higher values.",
+  "source": "10.1 slide 21"
+ },
+ {
+  "id": "af10-012",
+  "chapter": "Week 10 · Object detection",
+  "topic": "IoU",
+  "kind": "calc",
+  "q": "A = (1,1)–(4,4), B = (2,2)–(5,5) (corners). IoU?",
+  "choices": [
+   "0.29",
+   "0.44",
+   "0.50",
+   "0.25"
+  ],
+  "why": "Intersection 2·2 = 4, union 9 + 9 − 4 = 14, IoU = 4/14 = 0.29.",
+  "source": "10.1 slide 20"
+ },
+ {
+  "id": "af10-013",
+  "chapter": "Week 10 · Object detection",
+  "topic": "IoU",
+  "kind": "calc",
+  "q": "A = (1,1,5,4), B = (3,2,7,6) as (x₁,y₁,x₂,y₂). IoU?",
+  "choices": [
+   "0.167",
+   "0.250",
+   "0.333",
+   "0.143"
+  ],
+  "why": "Intersection (3..5)×(2..4) = 4. Areas 12 and 16, union 24. 4/24 = 0.167.",
+  "source": "10.1 slide 20"
+ },
+ {
+  "id": "af10-014",
+  "chapter": "Week 10 · Object detection",
+  "topic": "IoU",
+  "kind": "calc",
+  "q": "Box B (1,1,3,3) lies entirely inside box A (0,0,4,4). IoU?",
+  "choices": [
+   "0.25",
+   "1.00",
+   "0.50",
+   "0.75"
+  ],
+  "why": "Intersection = B = 4, union = A = 16. Containment does not mean IoU 1.",
+  "source": "10.1 slide 20"
+ },
+ {
+  "id": "af10-015",
+  "chapter": "Week 10 · Object detection",
+  "topic": "IoU",
+  "kind": "calc",
+  "q": "Centre format: box 1 (3,3, w 4, h 4), box 2 (4,4, w 4, h 4). IoU?",
+  "choices": [
+   "0.391",
+   "0.563",
+   "0.250",
+   "0.640"
+  ],
+  "why": "Corners (1,1,5,5) and (2,2,6,6). Intersection 9, union 32 − 9 = 23. 9/23 = 0.391.",
+  "source": "10.1 slide 20"
+ },
+ {
+  "id": "af10-016",
+  "chapter": "Week 10 · Object detection",
+  "topic": "NMS",
+  "kind": "concept",
+  "q": "What problem does non-max suppression solve?",
+  "choices": [
+   "Several boxes fired on the same object",
+   "Objects whose shape fits no anchor box",
+   "Boxes that are too small to classify",
+   "Images that contain no object at all"
+  ],
+  "why": "NMS keeps only the best box per object.",
+  "source": "10.1 slide 22"
+ },
+ {
+  "id": "af10-017",
+  "chapter": "Week 10 · Object detection",
+  "topic": "NMS",
+  "kind": "concept",
+  "q": "After taking the highest-P_c box, which remaining boxes does NMS discard?",
+  "choices": [
+   "Those with IoU ≥ 0.5 against it",
+   "Those with IoU ≤ 0.5 against it",
+   "Those with a lower class score only",
+   "Those whose centre is in another cell"
+  ],
+  "why": "High overlap = duplicate of the same object. Page 24 prints ≤, which is backwards.",
+  "source": "10.1 slide 24"
+ },
+ {
+  "id": "af10-018",
+  "chapter": "Week 10 · Object detection",
+  "topic": "NMS",
+  "kind": "concept",
+  "q": "What step comes before the NMS loop?",
+  "choices": [
+   "Drop boxes with low P_c, e.g. P_c ≤ 0.6",
+   "Sort the boxes by their area, largest first",
+   "Merge every pair of boxes with IoU > 0.5",
+   "Resize every box to its nearest anchor"
+  ],
+  "why": "Low-confidence boxes are removed first; the slide mentions it with anchors (page 33).",
+  "source": "10.1 slides 24, 33"
+ },
+ {
+  "id": "af10-019",
+  "chapter": "Week 10 · Object detection",
+  "topic": "NMS",
+  "kind": "calc",
+  "q": "Scores A 0.90, B 0.75, C 0.65 on one class. IoU(A,B) = 0.82, IoU(A,C) = 0.14, IoU(B,C) = 0.18. NMS keeps?",
+  "choices": [
+   "A and C",
+   "A only",
+   "A and B",
+   "A, B and C"
+  ],
+  "why": "Take A; B overlaps A (0.82 ≥ 0.5) and goes; C (0.14) stays and is taken next.",
+  "source": "10.1 slide 24"
+ },
+ {
+  "id": "af10-020",
+  "chapter": "Week 10 · Object detection",
+  "topic": "NMS",
+  "kind": "concept",
+  "q": "With several classes, how is NMS run?",
+  "choices": [
+   "Separately for each class",
+   "Once over all boxes together",
+   "Only on the most frequent class",
+   "Only on the class with highest P_c"
+  ],
+  "why": "A car box should not suppress an overlapping person box.",
+  "source": "10.1 slide 24"
+ },
+ {
+  "id": "af10-021",
+  "chapter": "Week 10 · Object detection",
+  "topic": "One vs two stage",
+  "kind": "compare",
+  "q": "What defines a two-stage detector?",
+  "choices": [
+   "Region proposals first, then classify and refine each",
+   "A backbone first, then a separate NMS stage at the end",
+   "Train the classifier first, then the box regressor",
+   "Predict boxes first, then segment the pixels inside"
+  ],
+  "why": "R-CNN family. One-stage detectors predict class + box directly in one pass.",
+  "source": "10.1 slide 25"
+ },
+ {
+  "id": "af10-022",
+  "chapter": "Week 10 · Object detection",
+  "topic": "One vs two stage",
+  "kind": "compare",
+  "q": "Which list is all one-stage detectors?",
+  "choices": [
+   "YOLO, SSD, RetinaNet",
+   "R-CNN, SSD, YOLO",
+   "Faster R-CNN, Mask R-CNN",
+   "Fast R-CNN, RetinaNet"
+  ],
+  "why": "Two-stage: R-CNN, Fast R-CNN, Faster R-CNN, Mask R-CNN.",
+  "source": "10.1 slide 25"
+ },
+ {
+  "id": "af10-023",
+  "chapter": "Week 10 · Object detection",
+  "topic": "One vs two stage",
+  "kind": "compare",
+  "q": "Main advantage of two-stage detectors according to the deck?",
+  "choices": [
+   "Higher accuracy, good for small objects",
+   "Real-time speed on a single CPU core",
+   "No need for any labelled bounding boxes",
+   "Fewer parameters than one-stage models"
+  ],
+  "why": "Pros: accuracy, small objects. Cons: slower, not ideal for real time.",
+  "source": "10.1 slide 25"
+ },
+ {
+  "id": "af10-024",
+  "chapter": "Week 10 · Object detection",
+  "topic": "One vs two stage",
+  "kind": "compare",
+  "q": "Which two-stage model adds segmentation masks?",
+  "choices": [
+   "Mask R-CNN",
+   "Fast R-CNN",
+   "RetinaNet",
+   "SSD"
+  ],
+  "why": "Mask R-CNN extends Faster R-CNN with a mask branch.",
+  "source": "10.1 slide 25"
+ },
+ {
+  "id": "af10-025",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Anchors",
+  "kind": "concept",
+  "q": "What is an anchor box?",
+  "choices": [
+   "A predefined box of set size and aspect ratio per grid cell",
+   "The ground-truth box drawn around an object by a human",
+   "The box with the highest confidence after NMS is run",
+   "A box predicted from scratch with no reference shape"
+  ],
+  "why": "Anchors are fixed before training; the network learns adjustments to them.",
+  "source": "10.1 slides 26-28"
+ },
+ {
+  "id": "af10-026",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Anchors",
+  "kind": "concept",
+  "q": "During training, which anchor is responsible for an object?",
+  "choices": [
+   "The anchor with highest IoU, in the cell holding the midpoint",
+   "The anchor with the highest predicted P_c in any grid cell",
+   "Every anchor in every cell that overlaps the object at all",
+   "The largest anchor in the cell holding the box's top-left corner"
+  ],
+  "why": "Midpoint → cell, highest IoU with the ground truth → anchor.",
+  "source": "10.1 slide 47"
+ },
+ {
+  "id": "af10-027",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Anchors",
+  "kind": "calc",
+  "q": "Object 2×1 (wide). Anchors 1×1, 2×1, 1×2, all centred on it. IoUs?",
+  "choices": [
+   "0.5, 1.0, 0.33",
+   "0.5, 1.0, 0.5",
+   "0.33, 1.0, 0.33",
+   "0.5, 0.67, 0.33"
+  ],
+  "why": "1×1: 1/(2+1−1) = 0.5. 2×1: identical = 1. 1×2: 1/(2+2−1) = 0.33. The wide anchor wins.",
+  "source": "10.1 slides 47-51"
+ },
+ {
+  "id": "af10-028",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Anchors",
+  "kind": "concept",
+  "q": "Which is NOT one of the four functions of anchor boxes on slides 43–44?",
+  "choices": [
+   "Removing duplicate boxes after prediction",
+   "Detecting objects at multiple scales",
+   "Handling different aspect ratios",
+   "Predicting adjustments instead of boxes from scratch"
+  ],
+  "why": "The four: multi-scale, aspect ratios, prediction efficiency, flexibility in localisation. Removing duplicates is NMS.",
+  "source": "10.1 slides 43-44"
+ },
+ {
+  "id": "af10-029",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Anchors",
+  "kind": "concept",
+  "q": "In which detector are anchors called 'default boxes'?",
+  "choices": [
+   "SSD",
+   "Faster R-CNN",
+   "YOLOv2",
+   "R-CNN"
+  ],
+  "why": "Faster R-CNN uses anchors in its RPN; YOLOv2 and later use them too.",
+  "source": "10.1 slide 45"
+ },
+ {
+  "id": "af10-030",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Anchors",
+  "kind": "concept",
+  "q": "Which YOLO version first introduced anchor boxes?",
+  "choices": [
+   "YOLOv2",
+   "YOLOv1",
+   "YOLOv5",
+   "YOLOv8"
+  ],
+  "why": "YOLOv1 had no anchors; YOLOv8 (the notebook's) is anchor-free again.",
+  "source": "10.1 slide 45"
+ },
+ {
+  "id": "af10-031",
+  "chapter": "Week 10 · Object detection",
+  "topic": "YOLO output",
+  "kind": "concept",
+  "q": "Output volume of YOLO with an S×S grid, A anchors and C classes?",
+  "choices": [
+   "S × S × A × (5 + C)",
+   "S × S × (A + 5 + C)",
+   "S × S × A × (4 + C)",
+   "S × S × 5 × A × C"
+  ],
+  "why": "Each anchor predicts P_c, 4 box numbers and C class scores.",
+  "source": "10.1 slide 42"
+ },
+ {
+  "id": "af10-032",
+  "chapter": "Week 10 · Object detection",
+  "topic": "YOLO output",
+  "kind": "calc",
+  "q": "Grid 3×3, 2 anchors, 3 classes. Output volume?",
+  "choices": [
+   "3×3×2×8",
+   "3×3×2×7",
+   "3×3×8",
+   "3×3×2×5"
+  ],
+  "why": "5 + 3 = 8 per anchor: 3×3×2×8 = 144 numbers.",
+  "source": "10.1 slide 42"
+ },
+ {
+  "id": "af10-033",
+  "chapter": "Week 10 · Object detection",
+  "topic": "YOLO output",
+  "kind": "calc",
+  "q": "Grid 13×13, 5 anchors, 20 classes. Numbers per grid cell?",
+  "choices": [
+   "125",
+   "100",
+   "25",
+   "130"
+  ],
+  "why": "5 × (5 + 20) = 125, so the output is 13×13×125.",
+  "source": "10.1 slide 42"
+ },
+ {
+  "id": "af10-034",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Box decoding",
+  "kind": "concept",
+  "q": "In YOLOv2 decoding b_x = σ(t_x) + c_x, why the sigmoid?",
+  "choices": [
+   "It keeps the centre inside its own grid cell",
+   "It turns the offset into a class probability",
+   "It makes the width always positive",
+   "It normalises the box to the image size"
+  ],
+  "why": "σ ∈ (0, 1), so b_x stays between c_x and c_x + 1.",
+  "source": "10.1 slides 38-39"
+ },
+ {
+  "id": "af10-035",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Box decoding",
+  "kind": "calc",
+  "q": "Anchor p_w = 1.5, predicted t_w = ln 2. What is b_w?",
+  "choices": [
+   "3",
+   "1.5",
+   "2",
+   "3.5"
+  ],
+  "why": "b_w = p_w · e^(t_w) = 1.5 · 2 = 3.",
+  "source": "10.1 slide 39"
+ },
+ {
+  "id": "af10-036",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Box decoding",
+  "kind": "calc",
+  "q": "Encoding: ground-truth b_h = 1, anchor p_h = 2. What is t_h?",
+  "choices": [
+   "ln 0.5 = −0.693",
+   "ln 2 = +0.693",
+   "0.5 = 1/2",
+   "e^0.5 = 1.649"
+  ],
+  "why": "t_h = ln(b_h/p_h) = ln 0.5.",
+  "source": "10.1 slide 40"
+ },
+ {
+  "id": "af10-037",
+  "chapter": "Week 10 · Object detection",
+  "topic": "R-CNN",
+  "kind": "concept",
+  "q": "How does R-CNN get its ~2,000 region proposals?",
+  "choices": [
+   "Selective Search",
+   "A Region Proposal Network",
+   "Anchor boxes on a grid",
+   "Sliding windows at 3 sizes"
+  ],
+  "why": "Faster R-CNN later replaced Selective Search with an RPN.",
+  "source": "10.1 slides 52-56"
+ },
+ {
+  "id": "af10-038",
+  "chapter": "Week 10 · Object detection",
+  "topic": "R-CNN",
+  "kind": "concept",
+  "q": "In R-CNN, what classifies each warped region's features?",
+  "choices": [
+   "SVMs",
+   "A softmax layer",
+   "K-Means",
+   "Naive Bayes"
+  ],
+  "why": "ConvNet features → SVMs for the class, plus a box regressor for (d_x, d_y, d_h, d_w).",
+  "source": "10.1 slide 57"
+ },
+ {
+  "id": "af10-039",
+  "chapter": "Week 10 · Object detection",
+  "topic": "R-CNN",
+  "kind": "concept",
+  "q": "Why is R-CNN slow?",
+  "choices": [
+   "~2,000 independent ConvNet forward passes per image",
+   "Selective Search must be retrained for every image",
+   "Its SVMs need a full pass over the training set each time",
+   "Its box regressor runs once for every pixel"
+  ],
+  "why": "The fix (Fast R-CNN): run the ConvNet once and crop features per region.",
+  "source": "10.1 slide 61"
+ },
+ {
+  "id": "af10-040",
+  "chapter": "Week 10 · Object detection",
+  "topic": "R-CNN",
+  "kind": "compare",
+  "q": "What does Fast R-CNN change compared with R-CNN?",
+  "choices": [
+   "One backbone pass; crop each RoI from the feature map",
+   "Proposals come from anchors instead of Selective Search",
+   "It drops box regression and only classifies regions",
+   "It processes each region at a higher input resolution"
+  ],
+  "why": "Test time drops from 49 s to 2.3 s, of which 0.32 s is the network.",
+  "source": "10.1 slides 62-63"
+ },
+ {
+  "id": "af10-041",
+  "chapter": "Week 10 · Object detection",
+  "topic": "R-CNN",
+  "kind": "compare",
+  "q": "What does Faster R-CNN add over Fast R-CNN?",
+  "choices": [
+   "A Region Proposal Network using anchor boxes",
+   "Selective Search running on the GPU instead",
+   "An SVM classifier on each region's features",
+   "A per-pixel mask branch for segmentation"
+  ],
+  "why": "Proposals now come from the network itself. (Page 62 is titled Faster but shows Fast R-CNN.)",
+  "source": "10.1 slides 45, 62"
+ },
+ {
+  "id": "af10-042",
+  "chapter": "Week 10 · Object detection",
+  "topic": "R-CNN",
+  "kind": "calc",
+  "q": "Test time per image with proposals (slide 63): R-CNN vs Fast R-CNN?",
+  "choices": [
+   "49 s vs 2.3 s",
+   "47 s vs 0.32 s",
+   "84 s vs 8.75 s",
+   "4.3 s vs 2.3 s"
+  ],
+  "why": "84 h vs 8.75 h is training time; 0.32 s is Fast R-CNN without proposal time; 4.3 s is SPP-Net.",
+  "source": "10.1 slide 63"
+ },
+ {
+  "id": "af10-043",
+  "chapter": "Week 10 · Object detection",
+  "topic": "R-CNN",
+  "kind": "calc",
+  "q": "R-CNN regression: proposal centre x_p = 50, w_p = 20, d_x = 0.1. What is b_x?",
+  "choices": [
+   "52",
+   "50.1",
+   "70",
+   "55"
+  ],
+  "why": "b_x = x_p + d_x·w_p = 50 + 2.",
+  "source": "10.1 slide 58"
+ },
+ {
+  "id": "af10-044",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Segmentation",
+  "kind": "compare",
+  "q": "Which segmentation type labels every pixel but does NOT separate car A from car B?",
+  "choices": [
+   "Semantic",
+   "Instance",
+   "Panoptic",
+   "Landmark"
+  ],
+  "why": "Instance separates objects; panoptic does both (stuff + instances).",
+  "source": "10.1 slide 65"
+ },
+ {
+  "id": "af10-045",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Segmentation",
+  "kind": "compare",
+  "q": "What does panoptic segmentation combine?",
+  "choices": [
+   "Semantic labels for all pixels (incl. sky, road) plus instance IDs",
+   "Bounding boxes for all objects plus class labels for each box",
+   "Edge maps of the image plus a threshold on intensity",
+   "Instance masks plus landmark points for every object"
+  ],
+  "why": "Background 'stuff' gets class labels, countable objects also get IDs.",
+  "source": "10.1 slide 65"
+ },
+ {
+  "id": "af10-046",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Segmentation",
+  "kind": "concept",
+  "q": "Which architecture does the deck name as an encoder–decoder for dense pixel classification?",
+  "choices": [
+   "U-Net",
+   "AlexNet",
+   "YOLO",
+   "LeNet-5"
+  ],
+  "why": "CNN, FCN and U-Net are the deep-learning segmentation methods listed.",
+  "source": "10.1 slide 67"
+ },
+ {
+  "id": "af10-047",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Segmentation",
+  "kind": "concept",
+  "q": "Which classic segmentation technique grows regions outward from seed points?",
+  "choices": [
+   "Region-based methods",
+   "Intensity thresholding",
+   "Edge-based methods",
+   "Panoptic labelling"
+  ],
+  "why": "Thresholding cuts on intensity; edge-based finds brightness discontinuities.",
+  "source": "10.1 slide 67"
+ },
+ {
+  "id": "af10-048",
+  "chapter": "Week 10 · Object detection",
+  "topic": "Frameworks",
+  "kind": "concept",
+  "q": "Which open-source PyTorch detection framework does slide 69 name?",
+  "choices": [
+   "Detectron2",
+   "Darknet",
+   "OpenCV DNN",
+   "MMSegmentation"
+  ],
+  "why": "Detectron2 (Facebook Research) has Mask R-CNN, RetinaNet, Faster R-CNN, RPN, R-FCN; TF has the Object Detection API.",
+  "source": "10.1 slide 69"
+ },
+ {
+  "id": "af10-049",
+  "chapter": "Week 10 · Object detection",
+  "topic": "mAP",
+  "kind": "concept",
+  "q": "In the notebook, what does mAP50 mean?",
+  "choices": [
+   "Mean over classes of AP, counting a hit at IoU ≥ 0.5",
+   "Mean IoU over all predicted boxes, as a percentage",
+   "Fraction of objects detected with confidence ≥ 0.5",
+   "Average precision at 50% recall across all classes"
+  ],
+  "why": "mAP50-95 averages over IoU thresholds 0.50…0.95.",
+  "source": "10.1 notebook"
+ }
+]

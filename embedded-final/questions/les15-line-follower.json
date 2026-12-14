@@ -1,0 +1,597 @@
+[
+ {
+  "id": "ef15-001",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "In the line follower, where do the robot, its motors, tyres, sensors and the track live?",
+  "choices": [
+   "In a world task inside the same firmware",
+   "On the PC, connected over the serial link",
+   "In a real robot plugged into the board",
+   "In the OLED display's own controller chip"
+  ],
+  "why": "Software-In-The-Loop: the physics is a world task on the same chip; the controller is a separate task.",
+  "source": "15_Robot_Line_Follower slide 2 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-002",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "What is the controller told about where the robot is?",
+  "choices": [
+   "Nothing: it only sees sensor readings",
+   "Its exact x, y and heading every step",
+   "Its distance along the track, in mm",
+   "Its distance from the line, in mm"
+  ],
+  "why": "The controller is never told where the robot is, so it cannot cheat. It gets 7 line readings, 2 encoder counts, the knob and the time.",
+  "source": "15_Robot_Line_Follower slide 2, 3 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-003",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "world.c is replaced by real sensor and motor drivers. What changes in control.c?",
+  "choices": [
+   "Nothing",
+   "The sensor scaling",
+   "The PID gains",
+   "The task priorities"
+  ],
+  "why": "That is the whole point of the contract: control.c does not change. It also runs unchanged on a PC (host/sitl.c).",
+  "source": "15_Robot_Line_Follower slide 2 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-004",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "What does control_step() return in the line follower?",
+  "choices": [
+   "Left and right wheel speeds, in mm/s",
+   "A steering angle for the front wheel",
+   "The robot's position along the track",
+   "A PWM duty cycle for a single motor"
+  ],
+  "why": "actuators_t holds two wheel speeds. There is no steering wheel: it steers by the difference.",
+  "source": "15_Robot_Line_Follower slide 3 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-005",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Sensors",
+  "kind": "concept",
+  "q": "A line sensor reads 0..1000. Which value means black tape, and about what does the white floor read?",
+  "choices": [
+   "1000 = black tape; white floor about 100",
+   "0 = black tape; white floor about 1000",
+   "500 = black tape; white floor about 0",
+   "1000 = white floor; black tape about 100"
+  ],
+  "why": "The reading is 100 + 800 × coverage + ambient + noise: high on tape, about 100 on white.",
+  "source": "15_Robot_Line_Follower slide 9 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-006",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Tasks",
+  "kind": "concept",
+  "q": "Which task has the highest priority in the line follower, and how often does it run?",
+  "choices": [
+   "world: priority 5, every 5 ms",
+   "control: priority 5, every 10 ms",
+   "display: priority 5, every 100 ms",
+   "world: priority 1, every 100 ms"
+  ],
+  "why": "world (physics) 200 Hz is highest; control 100 Hz is next; display at 100 ms is lowest.",
+  "source": "15_Robot_Line_Follower slide 4 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-007",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Tasks",
+  "kind": "concept",
+  "q": "The tasks use rate-monotonic priorities. What does that mean?",
+  "choices": [
+   "The shorter the period, the higher the priority",
+   "The longer the period, the higher the priority",
+   "Every task gets the same priority and a time slice",
+   "The task with the most code gets the top priority"
+  ],
+  "why": "Shorter period = higher priority. The world must never be late; the display gets whatever time is left.",
+  "source": "15_Robot_Line_Follower slide 4 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-008",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Tasks",
+  "kind": "trap",
+  "q": "Why must the world task never be late?",
+  "choices": [
+   "A late physics step makes the robot jump",
+   "The display would show the wrong lap time",
+   "The controller would get two sensor samples",
+   "The serial link would drop the $LAP frames"
+  ],
+  "why": "If physics steps are delayed and then bunched up, the simulated robot jumps instead of moving smoothly.",
+  "source": "15_Robot_Line_Follower slide 4 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-009",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Differential drive",
+  "kind": "calc",
+  "q": "Left wheel 400 mm/s, right wheel 600 mm/s. What is the robot's forward speed?",
+  "choices": [
+   "500 mm/s",
+   "1000 mm/s",
+   "200 mm/s",
+   "600 mm/s"
+  ],
+  "why": "v = (wl + wr) / 2 = (400 + 600) / 2 = 500 mm/s.",
+  "source": "15_Robot_Line_Follower slide 5 / overview.md §4"
+ },
+ {
+  "id": "ef15-010",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Differential drive",
+  "kind": "concept",
+  "q": "The right wheel runs faster than the left. Which way does the robot turn?",
+  "choices": [
+   "Left",
+   "Right",
+   "It goes straight",
+   "It spins on the spot"
+  ],
+  "why": "omega = (wr − wl) / track width. Right faster = turn left.",
+  "source": "15_Robot_Line_Follower slide 5 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-011",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Differential drive",
+  "kind": "concept",
+  "q": "How does a line-follower robot steer?",
+  "choices": [
+   "Speeds one side up, slows the other",
+   "Turns its front wheel with a servo",
+   "Brakes one wheel completely to pivot",
+   "Tilts its body toward the corner"
+  ],
+  "why": "Everything the controller decides comes down to the difference wr − wl.",
+  "source": "15_Robot_Line_Follower slide 5 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-012",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Differential drive",
+  "kind": "concept",
+  "q": "The PID gives 'turn' and the base speed is v. How are the two wheel speeds set?",
+  "choices": [
+   "left = v − turn, right = v + turn",
+   "left = v + turn, right = v − turn",
+   "left = turn, right = v",
+   "left = v × turn, right = v / turn"
+  ],
+  "why": "A positive turn makes the right wheel faster, which turns the robot left toward the line.",
+  "source": "15_Robot_Line_Follower slide 15 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-013",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Differential drive",
+  "kind": "calc",
+  "q": "Left wheel 300 mm/s and right wheel 300 mm/s; then left 300 mm/s and right −300 mm/s. What does the robot do in each case?",
+  "choices": [
+   "Straight at 300 mm/s; then spins on the spot",
+   "Straight at 600 mm/s; then turns gently right",
+   "Spins on the spot; then goes straight at 300 mm/s",
+   "Straight at 300 mm/s; then reverses at 300 mm/s"
+  ],
+  "why": "Equal: (300 + 300) / 2 = 300 mm/s straight. Opposite: (300 − 300) / 2 = 0 forward, so it spins (practice problem P12).",
+  "source": "15_Robot_Line_Follower slide 5 / overview.md §6 P12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef15-014",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Motor lag",
+  "kind": "concept",
+  "q": "The motors are a first-order lag with τ = 40 ms. What does that mean?",
+  "choices": [
+   "After 40 ms you have 63 % of the speed you asked for",
+   "After 40 ms you have exactly 100 % of the speed asked",
+   "Nothing happens at all for the first 40 ms",
+   "The speed overshoots by 40 % before settling"
+  ],
+  "why": "A first-order lag reaches 63 % of a step after one time constant. Motors have mass.",
+  "source": "15_Robot_Line_Follower slide 6 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-015",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Motor lag",
+  "kind": "trap",
+  "q": "Why is lap 1 always a little slower than lap 2?",
+  "choices": [
+   "Lap 1 starts from rest and the motors lag",
+   "The controller learns the track during lap 1",
+   "The battery is still warming up on lap 1",
+   "The judge adds a penalty to the first lap"
+  ],
+  "why": "From standstill the motors take time to spin up (τ = 40 ms plus a slew limit); later laps start already at speed.",
+  "source": "15_Robot_Line_Follower slide 6 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-016",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Friction circle",
+  "kind": "concept",
+  "q": "What does the friction circle say about the tyres?",
+  "choices": [
+   "0.7 g in total, shared by braking, speeding up and cornering",
+   "0.7 g for cornering, plus another 0.7 g for braking on top",
+   "No limit at all, as long as the motors are strong enough",
+   "1 g sideways, but only 0.7 g when the robot is braking"
+  ],
+  "why": "One shared grip budget. Ask for more and the robot slides out of the turn.",
+  "source": "15_Robot_Line_Follower slide 7 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-017",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Corner speed",
+  "kind": "concept",
+  "q": "The fastest speed through a corner is v = √(0.7 g × R). What does a tighter corner do?",
+  "choices": [
+   "Smaller R, lower top speed",
+   "Smaller R, higher top speed",
+   "R does not matter, only grip",
+   "It depends on the PID gains"
+  ],
+  "why": "Corner speed grows with the square root of the radius. HAIRPINS (R = 120 mm) limit about 908 mm/s.",
+  "source": "15_Robot_Line_Follower slide 12 / overview.md §4"
+ },
+ {
+  "id": "ef15-018",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Corner speed",
+  "kind": "trap",
+  "q": "Could a better controller take the 120 mm hairpin at 1.5 m/s?",
+  "choices": [
+   "No: that limit is physics, not code",
+   "Yes: with a large enough D gain",
+   "Yes: if the integral is turned on",
+   "Yes: if the sensors run faster"
+  ],
+  "why": "No controller beats tyre grip. A smart one slows down before the corner.",
+  "source": "15_Robot_Line_Follower slide 12 / overview.md §3 L15",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef15-019",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Encoders",
+  "kind": "trap",
+  "q": "When the robot slides sideways in a corner, why are its encoders wrong?",
+  "choices": [
+   "The wheels keep spinning as the robot slides",
+   "The encoders cannot count while the robot turns",
+   "The encoder tick counters overflow in a corner",
+   "The encoders are only read once a lap"
+  ],
+  "why": "Encoders count wheel turns, not ground. They report distance the robot never travelled (practice problem P6), so this controller ignores them.",
+  "source": "15_Robot_Line_Follower slide 8 / overview.md §6 P6",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef15-020",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Line position",
+  "kind": "concept",
+  "q": "How does the controller find where the line is under the sensor bar?",
+  "choices": [
+   "Weighted average: Σ(w × y) / Σw, with w = reading − thr",
+   "The position of the single darkest sensor, nothing more",
+   "The average position of all seven sensors, unweighted",
+   "The number of dark sensors, times 13 mm per sensor"
+  ],
+  "why": "Each sensor's position y (13 mm apart) is weighted by how much darker than the threshold it reads.",
+  "source": "15_Robot_Line_Follower slide 14 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-021",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Line position",
+  "kind": "trap",
+  "q": "Why subtract the threshold 'thr' from each reading before averaging?",
+  "choices": [
+   "To keep the white floor from voting",
+   "To turn the readings into millimetres",
+   "To make the D term less noisy",
+   "To save a division on the M0+"
+  ],
+  "why": "Sensors below the threshold are skipped; without it every white-floor reading would pull the average toward the centre.",
+  "source": "15_Robot_Line_Follower slide 14 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-022",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Line position",
+  "kind": "concept",
+  "q": "Sensors are 13 mm apart. How finely can the line position be found?",
+  "choices": [
+   "A few mm, by interpolating between sensors",
+   "Only in 13 mm steps, one step per sensor",
+   "Only to within the whole width of the bar",
+   "Exactly to 0.1 mm, because readings are integers"
+  ],
+  "why": "Readings ramp smoothly at the tape edge, so the weighted average lands between sensors.",
+  "source": "15_Robot_Line_Follower slide 9, 14 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-023",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "PID",
+  "kind": "concept",
+  "q": "Why does P alone start to weave at high speed?",
+  "choices": [
+   "The sensors' free lead (70 mm ÷ v) shrinks below the motor lag",
+   "The integral winds up on the straights and overshoots in corners",
+   "The sensors are too far apart to see the line at high speed",
+   "The motors cannot reach high speeds when the turn is large"
+  ],
+  "why": "Sensors 70 mm ahead of the axle give a free derivative. At higher speed that lead shrinks below the motor lag, so P alone oscillates. D puts the lead back.",
+  "source": "15_Robot_Line_Follower slide 15 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-024",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "PID",
+  "kind": "concept",
+  "q": "Measured at 1400 mm/s on S-BENDS, what happened with P only versus PD?",
+  "choices": [
+   "P only weaved, slid and was about 3.3× slower; PD was clean",
+   "P only was fastest; PD was slower because D adds a delay",
+   "Both were the same; speed has no effect on the gains needed",
+   "PD weaved and slid; P only was clean but slightly slower"
+  ],
+  "why": "'The D term is what speed costs.' At 1000 mm/s P alone was fine.",
+  "source": "15_Robot_Line_Follower slide 18 / overview.md §3 L15",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef15-025",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "PID",
+  "kind": "trap",
+  "q": "What is the cost of the D term?",
+  "choices": [
+   "It amplifies noise: the motors chatter",
+   "It removes steady offsets too slowly",
+   "It makes the robot slower on straights",
+   "It needs the encoders, which are wrong"
+  ],
+  "why": "D amplifies sensor noise: at high noise the motors were commanded 2.4× as violently.",
+  "source": "15_Robot_Line_Follower slide 20 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-026",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "PID",
+  "kind": "trap",
+  "q": "A low-pass filter on D halves the chatter. Why not filter it very hard?",
+  "choices": [
+   "A filter is a delay, and D was there to cancel delay",
+   "A hard filter uses too much CPU on a chip with no FPU",
+   "A hard filter makes the robot lose the line at gaps",
+   "A hard filter turns the D term into a second I term"
+  ],
+  "why": "Filter too hard and the error grows: the filter's lag eats the lead D was providing.",
+  "source": "15_Robot_Line_Follower slide 20 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-027",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Smart behaviour",
+  "kind": "concept",
+  "q": "Why does the robot slow down when the line error is large?",
+  "choices": [
+   "A big error usually means a corner",
+   "A big error means a sensor is broken",
+   "A big error means the battery is low",
+   "A big error means the lap is finished"
+  ],
+  "why": "Corner slow-down (up to half the speed) let the robot survive a faster setting on HAIRPINS than the corner limit.",
+  "source": "15_Robot_Line_Follower slide 16 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-028",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Smart behaviour",
+  "kind": "concept",
+  "q": "The line vanishes while it was near the middle of the bar. What does the robot assume and do?",
+  "choices": [
+   "A gap in the tape: drive straight for a while",
+   "An overshot corner: spin toward the last side",
+   "A crossing: hold the last error and carry on",
+   "The end of the race: stop and wait for A"
+  ],
+  "why": "Lost near the middle = probably a gap. Lost at an edge = overshot a corner, spin toward that side.",
+  "source": "15_Robot_Line_Follower slide 16 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-029",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Smart behaviour",
+  "kind": "concept",
+  "q": "The line vanishes while it was at the edge of the bar. What does the robot do?",
+  "choices": [
+   "Spins to that side: it overshot a corner",
+   "Drives straight: it is probably a gap",
+   "Holds the last error: it is a crossing",
+   "Reverses until a sensor sees the tape"
+  ],
+  "why": "At an edge the line was escaping sideways, so the robot ran wide of a corner.",
+  "source": "15_Robot_Line_Follower slide 16 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-030",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Smart behaviour",
+  "kind": "concept",
+  "q": "Five or more sensors read dark at once. What does the robot conclude?",
+  "choices": [
+   "A crossing: keep the last error",
+   "A gap: drive straight ahead",
+   "A corner: slow to half speed",
+   "A fault: stop both motors"
+  ],
+  "why": "On the FIGURE-8 crossing every sensor goes dark; holding the last error (and keeping D and I out) carries it straight across.",
+  "source": "15_Robot_Line_Follower slide 16 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-031",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Judge",
+  "kind": "trap",
+  "q": "Why does the judge (which counts laps) live in world.c, not in control.c?",
+  "choices": [
+   "It needs the truth, which control never sees",
+   "It runs faster in the world task than in control",
+   "control.c has no space left for any more code",
+   "The judge must be able to change the PID gains"
+  ],
+  "why": "The judge needs where the robot really is (practice problem P5).",
+  "source": "15_Robot_Line_Follower slide 13 / overview.md §6 P5",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef15-032",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Judge",
+  "kind": "concept",
+  "q": "When does the judge declare a DNF?",
+  "choices": [
+   "No tape seen for 1 s, or the robot is over 150 mm off the line",
+   "A lap takes longer than 10 s, or the robot stops for more than 1 s",
+   "The robot slides once, or a wheel speed goes over 2000 mm/s",
+   "The controller misses one 10 ms deadline, or the knob is moved"
+  ],
+  "why": "DNF lost (1 s on white) or DNF off (more than 150 mm from the line). A lap counts only after passing half distance.",
+  "source": "15_Robot_Line_Follower slide 13 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-033",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Faults",
+  "kind": "trap",
+  "q": "The centre sensor is dead. What goes wrong?",
+  "choices": [
+   "Control thinks the line is lost while it is right underneath",
+   "Nothing: the other six sensors cover the centre equally well",
+   "The robot always turns left, toward the next working sensor",
+   "The judge counts every lap twice when the robot crosses"
+  ],
+  "why": "A centred line lights its neighbours only faintly, below the threshold, so the controller sees no line and coasts.",
+  "source": "15_Robot_Line_Follower slide 21 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-034",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Faults",
+  "kind": "concept",
+  "q": "In a bright room (ambient +400) the white floor reads 500 and every sensor votes. What is the fix?",
+  "choices": [
+   "Raise thr (to 650): calibration, not cleverness",
+   "Raise kd so the noise is damped by the D term",
+   "Lower the speed until the robot stops weaving",
+   "Ignore the outer sensors and use only the centre"
+  ],
+  "why": "One shell command raises the threshold above the bright floor and the robot laps normally again.",
+  "source": "15_Robot_Line_Follower slide 21 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-035",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Sharing data",
+  "kind": "concept",
+  "q": "How is a shared struct such as sensors_t kept consistent between tasks?",
+  "choices": [
+   "One writer; readers copy it whole in a short critical section",
+   "Any task may write it, as long as it holds a mutex the whole time",
+   "Each task keeps its own copy and the copies are never compared",
+   "The world task writes it in an interrupt that cannot be stopped"
+  ],
+  "why": "One writer per struct and whole copies inside a short critical section: no tearing. A half-copied sensors_t is a sensor bar that never existed.",
+  "source": "15_Robot_Line_Follower slide 23 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-036",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Sharing data",
+  "kind": "concept",
+  "q": "The world task (prio 5) waits on track_lock, held by the display (prio 1). What does the RTOS do?",
+  "choices": [
+   "Priority inheritance: it lends the display priority 5",
+   "It aborts the display and gives the lock to the world",
+   "It lets the world task skip the lock and read anyway",
+   "Nothing: the world waits until the display finishes"
+  ],
+  "why": "Priority inheritance stops a medium task from delaying the low task that holds the lock the high task needs.",
+  "source": "15_Robot_Line_Follower slide 23 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-037",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Leaderboard",
+  "kind": "concept",
+  "q": "Why do $LAP frames carry a checksum, and whose laps does the leaderboard rank?",
+  "choices": [
+   "So the leaderboard can trust them; it ranks controllers, not manual drivers",
+   "So they can be encrypted; it ranks both controllers and manual drivers",
+   "So the robot can resend them; it ranks only manual drivers with the joystick",
+   "So the PC can find the lap time; it ranks whoever finished the most laps"
+  ],
+  "why": "leaderboard.py drops lines with a bad checksum. Manual laps are printed but never framed.",
+  "source": "15_Robot_Line_Follower slide 25 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-038",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Timing",
+  "kind": "concept",
+  "q": "At 48 MHz, how many cycles does the 5 ms world step have?",
+  "choices": [
+   "240 000",
+   "48 000",
+   "2 400 000",
+   "24 000"
+  ],
+  "why": "48 000 000 × 0.005 = 240 000 cycles. Measured on a model: about 84 % used.",
+  "source": "15_Robot_Line_Follower slide 24 / overview.md §3 L15"
+ },
+ {
+  "id": "ef15-039",
+  "chapter": "Lesson 15 · Line Follower",
+  "topic": "Timing",
+  "kind": "concept",
+  "q": "In a slow simulator the world step overruns its 5 ms. What does the overrun guard give?",
+  "choices": [
+   "Slow motion instead of a frozen board",
+   "Skipped steps, so the lap time stays real",
+   "A reset of the board by the watchdog",
+   "A crash report on the serial terminal"
+  ],
+  "why": "A late cycle sleeps as long as it took, so lower tasks still run and the race just goes slower.",
+  "source": "15_Robot_Line_Follower slide 24 / overview.md §3 L15"
+ }
+]

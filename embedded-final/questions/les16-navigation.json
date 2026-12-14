@@ -1,0 +1,507 @@
+[
+ {
+  "id": "ef16-001",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Three questions",
+  "kind": "concept",
+  "q": "Which three questions does every mobile robot answer all the time?",
+  "choices": [
+   "Where am I? What is around me? How do I get there?",
+   "How fast am I? How far is it? When do I arrive?",
+   "Is my battery full? Am I armed? Who is my pilot?",
+   "What did I see? What did I plan? What went wrong?"
+  ],
+  "why": "Estimate (where am I), map (what is around me), plan (how do I get there). Each answer depends on the other two.",
+  "source": "16_Robot_Navigation slide 1 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-002",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "nav.c never includes world.h. Why does that matter?",
+  "choices": [
+   "Swap world.c for real sensors; nav.c does not change",
+   "It makes nav.c compile faster on the M0+ toolchain",
+   "It stops the world task from preempting the robot",
+   "It lets nav.c read the true map when it is lost"
+  ],
+  "why": "The two halves share only sensors_t and actuators_t through control_step(). That is the whole point.",
+  "source": "16_Robot_Navigation slide 2 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-003",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Imperfect world",
+  "kind": "concept",
+  "q": "Why is the simulated world made a little wrong on purpose (lag, wheel sizes, gyro bias, lost echoes)?",
+  "choices": [
+   "A world that is exactly what the code expects teaches nothing",
+   "To make the simulation run faster on the small M0+ chip core",
+   "To keep the robot from finishing the five levels too quickly",
+   "Because the world.c author ran out of time to fix it"
+  ],
+  "why": "Real sensors and motors are imperfect; a perfect simulator would hide every bug that matters.",
+  "source": "16_Robot_Navigation slide 4 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-004",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Imperfect world",
+  "kind": "trap",
+  "q": "The robot hits a wall. Why does that also hurt its position estimate?",
+  "choices": [
+   "A wall stops the body, not the wheels: odometry goes wrong",
+   "The gyro bias doubles after a collision, so the heading drifts",
+   "The beams are blocked for a whole second after a collision",
+   "The planner deletes the map whenever the robot hits a wall"
+  ],
+  "why": "The wheels keep turning against the wall, so the encoders count distance never travelled. Worst error was 8.4 m with the brake off.",
+  "source": "16_Robot_Navigation slide 4, 18 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-005",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Layers",
+  "kind": "concept",
+  "q": "Which layer of the navigation stack may override everything above it?",
+  "choices": [
+   "5 Protect: the reactive brake",
+   "3 Plan: A* on the grid map",
+   "4 Follow: the pure pursuit",
+   "1 Estimate: dead reckoning"
+  ],
+  "why": "The reactive layer is fast and dumb, trusts only this instant's beams, and may override the deliberative layers.",
+  "source": "16_Robot_Navigation slide 5 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-006",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Layers",
+  "kind": "concept",
+  "q": "Deliberative versus reactive layers: what does each give the robot?",
+  "choices": [
+   "Deliberative makes it smart; reactive keeps it alive",
+   "Deliberative keeps it alive; reactive makes it smart",
+   "Both make it smart, at different speeds of thinking",
+   "Deliberative maps; reactive plans the shortest path"
+  ],
+  "why": "Planning and following are slow and clever but only as good as the map. The brake is fast and simple, like a car's automatic emergency brake under the driver.",
+  "source": "16_Robot_Navigation slide 5 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-007",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Layers",
+  "kind": "concept",
+  "q": "The deliberative layers (plan, follow) are described as:",
+  "choices": [
+   "Slow, clever, only as good as the map",
+   "Fast, dumb, trust only this instant",
+   "Fast, clever, and never wrong at all",
+   "Slow, dumb, and always safe by design"
+  ],
+  "why": "Deliberative: slow (ms), clever, only as good as the map. Reactive: fast, dumb, trusts only this instant's beams.",
+  "source": "16_Robot_Navigation slide 5 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-008",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Dead reckoning",
+  "kind": "concept",
+  "q": "Dead reckoning in this lesson: where does the robot get distance and heading?",
+  "choices": [
+   "Distance from the wheels, heading from the gyro",
+   "Distance from the gyro, heading from the wheels",
+   "Both distance and heading from the two wheels",
+   "Both from the beams, matched against the map"
+  ],
+  "why": "Heading from the wheels is bad: a 1.5 % wheel difference is 0.25 rad of heading error per metre.",
+  "source": "16_Robot_Navigation slide 6 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-009",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Dead reckoning",
+  "kind": "trap",
+  "q": "Why not take heading from the wheel encoders?",
+  "choices": [
+   "A small wheel mismatch becomes a big heading error",
+   "The encoders are too slow to read more than once a second",
+   "The encoders only count forward, never turning on the spot",
+   "Heading from the wheels needs floating point, which is slow"
+  ],
+  "why": "Measured: heading from the wheels arrived 0 of 25 runs; the map smeared until the robot 'proved' every goal was walled in.",
+  "source": "16_Robot_Navigation slide 6 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-010",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Gyro calibration",
+  "kind": "concept",
+  "q": "Why does the robot stand still for 2 s at start-up?",
+  "choices": [
+   "Standing still, the gyro reading is its bias: average it",
+   "The motors need two seconds to warm up before they can drive",
+   "The map has to be cleared cell by cell before planning starts",
+   "The planner needs two seconds to find the first full path"
+  ],
+  "why": "Raw, the 4 mrad/s bias walks the heading 14° a minute. Average 50 still samples and subtract it. Every real IMU driver does this.",
+  "source": "16_Robot_Navigation slide 7 / overview.md §3 L16",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef16-011",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Gyro calibration",
+  "kind": "concept",
+  "q": "Averaging N gyro samples to find the bias: how does the leftover noise shrink?",
+  "choices": [
+   "As √N: 4× the samples halves the noise",
+   "As N: twice the samples halves the noise",
+   "It does not shrink: the noise is constant",
+   "As N²: twice the samples quarters it"
+  ],
+  "why": "Noise averages down as √N; 50 samples take 2 mrad/s noise to about 0.3 mrad/s.",
+  "source": "16_Robot_Navigation slide 7 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-012",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Occupancy grid",
+  "kind": "concept",
+  "q": "In the occupancy grid, what does a beam do to the cells it passes through and to the cell where its echo lands?",
+  "choices": [
+   "Passed cells −1 (floor); the echo cell +3 (wall)",
+   "Passed cells +1 (wall); the echo cell −3 (floor)",
+   "Passed cells set to 0; the echo cell set to 255",
+   "Only the echo cell changes; passed cells stay as is"
+  ],
+  "why": "Each cell is a signed count of evidence. v ≥ +2 is wall, v ≤ −1 is floor, otherwise unknown.",
+  "source": "16_Robot_Navigation slide 8 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-013",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Occupancy grid",
+  "kind": "calc",
+  "q": "The arena is 32 × 14 cells and each cell is one int8_t. How big is the map?",
+  "choices": [
+   "448 bytes",
+   "46 bytes",
+   "896 bytes",
+   "4 480 bytes"
+  ],
+  "why": "32 × 14 = 448 cells × 1 byte = 448 bytes.",
+  "source": "16_Robot_Navigation slide 3, 8 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-014",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Occupancy grid",
+  "kind": "trap",
+  "q": "Why are the grid cells 10 cm and not 5 cm?",
+  "choices": [
+   "At 5 cm the per-cell arrays need more RAM than the chip has",
+   "The beams cannot measure anything shorter than 10 cm",
+   "A* only works on grids that have fewer than 500 cells in them",
+   "The OLED can only draw 10 cm cells at its 128 × 64 resolution"
+  ],
+  "why": "Every per-cell array costs RAM per cell. At 5 cm the navigation state would be 13 KB, more than the whole chip.",
+  "source": "16_Robot_Navigation slide 3 / overview.md §3 L16",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef16-015",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Occupancy grid",
+  "kind": "calc",
+  "q": "Halving the cell size (10 cm → 5 cm) multiplies the number of cells in the arena by about:",
+  "choices": [
+   "4",
+   "2",
+   "8",
+   "√2"
+  ],
+  "why": "Half the size in both x and y: 2 × 2 = 4× the cells (448 → 1792), so 4× the RAM for every per-cell array.",
+  "source": "16_Robot_Navigation slide 3"
+ },
+ {
+  "id": "ef16-016",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Optimism",
+  "kind": "trap",
+  "q": "At the start every cell is unknown. How does the planner treat unknown cells?",
+  "choices": [
+   "As free floor (small extra cost); replan as walls appear",
+   "As walls, so the robot never drives into anything unexpected",
+   "As forbidden, until a beam has looked at every one of them",
+   "As free, and it never needs to replan once it has a path"
+  ],
+  "why": "If unknown were wall there would be no path at all. Optimism lets it move; the price is paid in replans.",
+  "source": "16_Robot_Navigation slide 9 / overview.md §3 L16",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef16-017",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "A*",
+  "kind": "concept",
+  "q": "A* takes the open cell with the lowest f = g + h. What are g and h?",
+  "choices": [
+   "g: cost so far; h: a guess at the cost to go",
+   "g: a guess at the cost to go; h: cost so far",
+   "g: number of walls passed; h: height of the cell",
+   "g: the goal's position; h: the robot's heading"
+  ],
+  "why": "g is the cost from the start (10 straight, 14 diagonal, plus costmap extras); h estimates the rest.",
+  "source": "16_Robot_Navigation slide 10 / overview.md §4"
+ },
+ {
+  "id": "ef16-018",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "A*",
+  "kind": "trap",
+  "q": "What must be true of A*'s heuristic h for it to return the cheapest path?",
+  "choices": [
+   "It must never overestimate the cost to go",
+   "It must always overestimate the cost to go",
+   "It must be exactly zero for every cell",
+   "It must be computed with floating point"
+  ],
+  "why": "An h that is never too high (here the octile distance) guarantees the cheapest path.",
+  "source": "16_Robot_Navigation slide 10 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-019",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "A*",
+  "kind": "calc",
+  "q": "In this A*, a straight step costs 10. Why does a diagonal step cost 14?",
+  "choices": [
+   "10 × √2 ≈ 14, rounded to an integer",
+   "10 + 4, a fixed penalty for turning",
+   "Diagonal moves count as two straight steps",
+   "It is 10 × 1.4 to make diagonals rarer"
+  ],
+  "why": "Integer costs keep A* free of floats: 10 × 1.414 rounded is 14.",
+  "source": "16_Robot_Navigation slide 10 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-020",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "A*",
+  "kind": "concept",
+  "q": "Why is a diagonal step refused when either cell beside it is a wall?",
+  "choices": [
+   "No corner cutting: two walls meeting at a corner block the robot",
+   "Diagonal steps are only allowed while the robot is standing still",
+   "Diagonal steps near walls cost too much CPU time on the M0+ core",
+   "Walls beside a diagonal step make the heuristic overestimate"
+  ],
+  "why": "No corner cutting: a 7 cm robot cannot squeeze through a gap of zero width at a corner.",
+  "source": "16_Robot_Navigation slide 10 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-021",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "A*",
+  "kind": "concept",
+  "q": "The A* open list has 160 slots. How was that size chosen, and what if it fills?",
+  "choices": [
+   "Measured, not guessed; if it fills, the planner says so loudly",
+   "Guessed generously; if it fills, it drops the worst cells quietly",
+   "Set to the number of cells; it can never fill in practice",
+   "Set by the RTOS; if it fills, the task is restarted"
+  ],
+  "why": "The measured peak was 94 over 2000 random arenas. Overflow is reported, never a silent wrong path.",
+  "source": "16_Robot_Navigation slide 13 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-022",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Costmap",
+  "kind": "concept",
+  "q": "What does 'inflation' in the costmap do?",
+  "choices": [
+   "Adds cost near walls so the plan keeps a gap",
+   "Makes the robot's estimated size grow over time",
+   "Doubles the map's resolution near the goal",
+   "Spreads the gyro bias over the whole map"
+  ],
+  "why": "Next to a wall +12, two cells away +4, wall 255 (lethal). Tracking error then does not put the body on a wall.",
+  "source": "16_Robot_Navigation slide 11 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-023",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Costmap",
+  "kind": "concept",
+  "q": "In the costmap, what does a wall cell cost to enter?",
+  "choices": [
+   "255: lethal, never entered",
+   "12: expensive but allowed",
+   "3: the same as unknown",
+   "0: walls are free to cross"
+  ],
+  "why": "Wall 255 = never. Next to a wall +12, two away +4, unknown +3, known floor 0.",
+  "source": "16_Robot_Navigation slide 11 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-024",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Replanning",
+  "kind": "concept",
+  "q": "Which of these makes the robot replan?",
+  "choices": [
+   "A cell on its path is now a wall in the map",
+   "The gyro bias was measured at start-up",
+   "The robot reached the next path cell right on time",
+   "The OLED finished drawing the current frame"
+  ],
+  "why": "Replan when a path cell becomes wall, a diagonal cuts a new wall's corner, or the robot is far from the path.",
+  "source": "16_Robot_Navigation slide 16 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-025",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Pure pursuit",
+  "kind": "concept",
+  "q": "How does pure pursuit follow the path?",
+  "choices": [
+   "Picks a carrot one lookahead ahead and drives the arc through it",
+   "Drives straight to each grid cell centre, then turns on the spot",
+   "Steers with a PID on the distance to the nearest wall",
+   "Follows the wall on its right until it reaches the goal"
+  ],
+  "why": "Lookahead 220 mm; curvature = 2 sin(α) / L. Most ground robots still follow paths this way.",
+  "source": "16_Robot_Navigation slide 17 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-026",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Reactive brake",
+  "kind": "concept",
+  "q": "When does the reactive brake stop the robot?",
+  "choices": [
+   "When an echo in the strip ahead is nearer than stopping distance",
+   "When the map shows a wall within one cell of the robot's position",
+   "When the planner reports that no path to the goal exists",
+   "When the gyro reads a turn rate above its calibrated bias value"
+  ],
+  "why": "Stop if gap < 25 mm + v²/(2a). Turning on the spot stays allowed: a round robot cannot hit anything by rotating.",
+  "source": "16_Robot_Navigation slide 18 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-027",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Reactive brake",
+  "kind": "trap",
+  "q": "The reactive brake never reads the map. Why is that good?",
+  "choices": [
+   "A wrong map cannot fool it",
+   "It saves RAM for the map",
+   "The map is too slow to read",
+   "It lets the brake plan paths"
+  ],
+  "why": "It looks only at the range sensors right now, so it still stops the robot when the map is wrong (practice problem P7).",
+  "source": "16_Robot_Navigation slide 18 / overview.md §6 P7",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef16-028",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Reactive brake",
+  "kind": "concept",
+  "q": "Stopping distance is 25 mm + v²/(2a). The robot doubles its speed. What happens to the braking part v²/(2a)?",
+  "choices": [
+   "It becomes 4× as long",
+   "It becomes 2× as long",
+   "It stays the same",
+   "It becomes half as long"
+  ],
+  "why": "It grows with v squared: twice the speed, four times the braking distance.",
+  "source": "16_Robot_Navigation slide 18 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-029",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Layers disagree",
+  "kind": "trap",
+  "q": "The plan says 'through that gap'; the brake says 'too close'. The robot is stuck for 1.5 s. Who wins?",
+  "choices": [
+   "The reactive layer: it vetoes the cell; the planner goes around",
+   "The planner: it is smarter, so the brake is switched off for a moment",
+   "Neither: the robot waits until the operator sends it a new goal",
+   "The planner: the cell is marked free and the robot drives through"
+  ],
+  "why": "The reactive layer wins and vetoes the cell for 20 s; the next plan treats it as lethal.",
+  "source": "16_Robot_Navigation slide 19 / overview.md §3 L16",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef16-030",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Timing",
+  "kind": "concept",
+  "q": "Why does the world task (20 ms) have a higher priority than the robot task (40 ms)?",
+  "choices": [
+   "So physics never waits for a slow plan",
+   "So the robot task gets more of the CPU",
+   "So A* can run inside the world task",
+   "So the OLED is drawn before planning"
+  ],
+  "why": "Reality does not wait for your robot to think. A* takes about 10-11 ms on the M0+.",
+  "source": "16_Robot_Navigation slide 15 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-031",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Timing",
+  "kind": "concept",
+  "q": "The M0+ has no cycle counter. How does nav_clock() measure A*'s time?",
+  "choices": [
+   "ms × 48 000 plus how far SysTick's VAL has counted down",
+   "It reads DWT->CYCCNT, which every Cortex-M core provides",
+   "It counts loop iterations and multiplies by a guess",
+   "It asks the PC to time the planner over the serial link"
+  ],
+  "why": "SysTick counts down from 47 999 each millisecond, so ms × 48 000 + (47 999 − VAL) is a cycle count.",
+  "source": "16_Robot_Navigation slide 22 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-032",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Timing",
+  "kind": "concept",
+  "q": "What would break first with a finer grid?",
+  "choices": [
+   "Time and RAM: A* work and each per-cell array grow with cells",
+   "The gyro: its bias grows larger when the cells get smaller",
+   "The brake: it cannot see walls that sit in small cells",
+   "Nothing: a finer grid is always strictly better in every way"
+  ],
+  "why": "4× the cells is roughly 4× the A* time (a 45 ms plan in a 40 ms loop) and 4× the RAM per array.",
+  "source": "16_Robot_Navigation slide 15, 3 / overview.md §3 L16"
+ },
+ {
+  "id": "ef16-033",
+  "chapter": "Lesson 16 · Navigation",
+  "topic": "Budgets",
+  "kind": "concept",
+  "q": "The course's chip is an STM32C031C6. Which description is right?",
+  "choices": [
+   "Cortex-M0+, 48 MHz, 32 KB flash, 12 KB RAM, no FPU",
+   "Cortex-M4, 168 MHz, 1 MB flash, 192 KB RAM, an FPU",
+   "Cortex-M0+, 48 MHz, 12 KB flash, 32 KB RAM, an FPU",
+   "Cortex-M3, 72 MHz, 64 KB flash, 20 KB RAM, no FPU"
+  ],
+  "why": "32 KB flash and 12 KB RAM, no FPU and no cycle counter: so map size and per-call time are budget decisions.",
+  "source": "overview.md §2, §4"
+ }
+]

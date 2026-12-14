@@ -1,5 +1,66 @@
 [
  {
+  "key": "embedded-final",
+  "title": "Embedded Software: FINAL",
+  "subtitle": "Lessons 12–18 · 33 MCQ, 60 min",
+  "exam": "Tue 15 Dec, 14:00",
+  "unit": "Lesson",
+  "share": [
+   [
+    [
+     12
+    ],
+    0.15151515151515152
+   ],
+   [
+    [
+     13
+    ],
+    0.15151515151515152
+   ],
+   [
+    [
+     14
+    ],
+    0.15151515151515152
+   ],
+   [
+    [
+     15
+    ],
+    0.15151515151515152
+   ],
+   [
+    [
+     16
+    ],
+    0.12121212121212122
+   ],
+   [
+    [
+     17
+    ],
+    0.15151515151515152
+   ],
+   [
+    [
+     18
+    ],
+    0.12121212121212122
+   ]
+  ],
+  "count": 274
+ },
+ {
+  "key": "dl-final",
+  "title": "Deep Learning for CV: FINAL",
+  "subtitle": "Robot and AI · weeks 7–11 · MDP to PPO, MPPI, imitation",
+  "exam": "Fri 18 Dec, 13:00",
+  "unit": "Week",
+  "share": null,
+  "count": 330
+ },
+ {
   "key": "distinguished",
   "title": "Distinguished Lecture",
   "subtitle": "Critical thinking · 30 MCQ, 60 min · short cram deck",

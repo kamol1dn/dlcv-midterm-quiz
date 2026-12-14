@@ -1,0 +1,926 @@
+[
+ {
+  "id": "df11-001",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Ball at u = 0",
+  "kind": "calc",
+  "q": "The camera sees the ball at u = 0. Which way should the robot turn?",
+  "choices": [
+   "No turn: arctan(0) = 0°, it is centred",
+   "Left by 45°, toward the picture's edge",
+   "Right by 45°, toward the picture's edge",
+   "Left by 90°, the full field of view"
+  ],
+  "why": "u runs from −1 (left edge) to +1 (right edge); azimuth = arctan(−u) = 0 at the middle.",
+  "source": "overview.md week 11 · practice Q21",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-002",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Is the pixel counted?",
+  "kind": "calc",
+  "q": "Pixel (0.2, 0.7, 0.1), ball colour (0.1, 0.8, 0.1), threshold 0.25. Is the pixel counted?",
+  "choices": [
+   "Yes: d ≈ 0.14 < 0.25",
+   "No: d ≈ 0.20 > 0.25",
+   "No: d ≈ 0.30 > 0.25",
+   "Yes: d = 0.25 exactly"
+  ],
+  "why": "d = √(0.1² + 0.1² + 0²) = √0.02 ≈ 0.14, below the 0.25 threshold.",
+  "source": "overview.md week 11 · practice Q22",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-003",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Turning gain 0.5",
+  "kind": "calc",
+  "q": "Turning gain g = 0.5, starting error 20°. What are the next two errors?",
+  "choices": [
+   "10°, then 5°",
+   "10°, then 0°",
+   "−10°, then 5°",
+   "30°, then 45°"
+  ],
+  "why": "error_next = (1 − g) × error = 0.5 × 20 = 10, then 0.5 × 10 = 5. Smooth, no overshoot.",
+  "source": "overview.md week 11 · practice Q23a",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-004",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Gain 3 stable?",
+  "kind": "calc",
+  "q": "Is turning gain g = 3 stable, and why?",
+  "choices": [
+   "No: 1 − 3 = −2, so the error doubles, flipping",
+   "Yes: any gain above 1 just converges faster still",
+   "Yes: 1 − 3 = −2 is negative, so it shrinks",
+   "No: but only because the waist hits its limit"
+  ],
+  "why": "Stable only for 0 < g < 2. At g = 3 each step multiplies the error by −2: 20° → −40° → 80°…",
+  "source": "overview.md week 11 · practice Q23b",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-005",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Why 'done' at threshold 0.6",
+  "kind": "concept",
+  "q": "Why did the check say 'done' when the threshold was 0.6?",
+  "choices": [
+   "The loose threshold counted wrong pixels; the check used that detector",
+   "The robot turned too slowly at 0.6, so the check ran out of time and passed",
+   "At 0.6 the camera image was dimmer, so every ball looked centred",
+   "The check reads the simulator's true error, which was rounded to zero"
+  ],
+  "why": "Same sense, same error: the final picture shows the wrong pixels, centred, so the check agrees with its own mistake.",
+  "source": "overview.md week 11 · practice Q24",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-006",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "As shipped",
+  "kind": "number",
+  "q": "As shipped, how does the look battery come out?",
+  "choices": [
+   "8 looks within 0.3°; hidden ball and 'crimson' refused",
+   "6 of 8 looks done; the hidden ball was wrongly found",
+   "All 10 instructions carried out, including 'crimson'",
+   "All 8 looks within 5°; 'crimson' was read as red"
+  ],
+  "why": "8 of 10 carried out is right: the last two must be refused.",
+  "source": "overview.md week 11 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-007",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Threshold too strict",
+  "kind": "number",
+  "q": "With the colour threshold set too strict (0.05), what happens?",
+  "choices": [
+   "It refuses everything: a safe failure",
+   "It says 'done' while about 40° off",
+   "It finds a ball behind the robot",
+   "It turns past the ball and then falls"
+  ],
+  "why": "Shading pushes almost every ball pixel out, so fewer than 4 pixels count and find_ball returns None.",
+  "source": "overview.md week 11 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-008",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Threshold too loose",
+  "kind": "number",
+  "q": "With the threshold too loose (0.6), or in dim light, what happens?",
+  "choices": [
+   "'Done' up to ~40° off; even 'sees' a hidden ball",
+   "It refuses everything, failing the safe way",
+   "It works perfectly, but turns more slowly",
+   "It falls over from turning the waist much too far"
+  ],
+  "why": "A dangerous failure: confident and wrong. The hidden ball was 'found' ~150–170° away.",
+  "source": "overview.md week 11 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-009",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Network on a blue ball",
+  "kind": "number",
+  "q": "A CNN trained on red balls was ~1° accurate on red. On a blue ball?",
+  "choices": [
+   "About 28° off, with no warning",
+   "About 1° off, the same as red",
+   "It refused: 'I do not see it'",
+   "About 4° off, after printing a warning"
+  ],
+  "why": "Worse than always guessing the average direction (26°). Visual randomisation cut it to 9.4° at some cost on red (4.4°).",
+  "source": "overview.md week 11 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-010",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Robot checked, so it is right",
+  "kind": "trap",
+  "q": "'The robot checked, so it is right.' When is this false?",
+  "choices": [
+   "When the check uses the same faulty detector",
+   "When the check is run more than once in a row",
+   "When the turning gain is set below 1",
+   "When the ball starts in the middle of the view"
+  ],
+  "why": "A check is worth something only if it can fail when the action failed: a second, independent sense.",
+  "source": "overview.md week 11 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-011",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Networks and 'I don't know'",
+  "kind": "trap",
+  "q": "Can a neural network say 'I don't know'?",
+  "choices": [
+   "Not unless trained to; it can be confidently wrong",
+   "Yes: low confidence always means there is no ball",
+   "Yes: it outputs zero when nothing is in the picture",
+   "No: but its errors are always small, a degree or two"
+  ],
+  "why": "The attention model peaked at up to 0.98 confidence on a ball that was not there.",
+  "source": "overview.md week 11 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-012",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "LLM and the check",
+  "kind": "trap",
+  "q": "A language model would know 'crimson = red'. Does it remove the need for a check?",
+  "choices": [
+   "No: it fixes the words, not the detector",
+   "Yes: if it understands the words, it is correct",
+   "Yes: the language model checks the picture too",
+   "No: because it cannot run on a student laptop"
+  ],
+  "why": "A lookup fails loudly (None); a language model fails fluently. The more general the planner, the more the check must carry.",
+  "source": "overview.md week 11 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df11-013",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Four steps",
+  "kind": "concept",
+  "q": "What are the four steps of 'look at the green ball'?",
+  "choices": [
+   "Words → colour; picture → direction; turn; check",
+   "Words → colour; plan 64 futures; turn; copy the turn",
+   "Picture → words; colour → reward; train PPO; check",
+   "Turn at random; find the ball; stop; report success"
+  ],
+  "why": "Words, pixels, a P-controlled turn, and a check with a new picture. The lesson is step 4.",
+  "source": "overview.md week 11 · big idea"
+ },
+ {
+  "id": "df11-014",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Main lesson",
+  "kind": "concept",
+  "q": "What is the main lesson of week 11?",
+  "choices": [
+   "A check using the mistaken sense agrees with the mistake",
+   "A bigger network always reads pictures more reliably",
+   "Language models make colour detectors unnecessary",
+   "A P controller cannot aim a camera without overshoot"
+  ],
+  "why": "A good check needs a second, independent sense.",
+  "source": "overview.md week 11 · big idea"
+ },
+ {
+  "id": "df11-015",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Unknown word",
+  "kind": "concept",
+  "q": "Asked to look at the 'crimson' ball, what does the lab robot do?",
+  "choices": [
+   "Refuses before moving: no colour word it knows",
+   "Looks for the red ball, the nearest known colour",
+   "Picks a ball at random and reports which one",
+   "Turns to the brightest ball in view and stops"
+  ],
+  "why": "colour_of returns None for crimson; obey refuses at once.",
+  "source": "overview.md week 11 · big idea"
+ },
+ {
+  "id": "df11-016",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "colour_of grammar",
+  "kind": "trap",
+  "q": "colour_of('not the red one, the blue one') returns what?",
+  "choices": [
+   "red: it takes the first colour word",
+   "blue: it reads the 'not' as a negation",
+   "None: two colours, so it refuses",
+   "both: it returns a list of the two"
+  ],
+  "why": "A list of words has no grammar. 'greenish' also returns None.",
+  "source": "week11 slides (pixels-and-language) · words → a colour"
+ },
+ {
+  "id": "df11-017",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Pixel to angle formula",
+  "kind": "concept",
+  "q": "With u from −1 (left) to +1 (right) and a 90° view, how is the azimuth computed?",
+  "choices": [
+   "azimuth = arctan(−u)",
+   "azimuth = arctan(u)",
+   "azimuth = 45° × u",
+   "azimuth = arcsin(−u)"
+  ],
+  "why": "u = −tan(a), so a = arctan(−u). Left is positive azimuth.",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-018",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Right edge",
+  "kind": "calc",
+  "q": "The ball is at the right edge of the picture, u = +1. What azimuth, and which way to turn?",
+  "choices": [
+   "−45°: turn right",
+   "+45°: turn left",
+   "−90°: turn right",
+   "+45°: turn right"
+  ],
+  "why": "arctan(−1) = −45°. Negative azimuth is to the right.",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-019",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Left edge",
+  "kind": "calc",
+  "q": "The ball is at u = −1 (left edge). What is the azimuth?",
+  "choices": [
+   "+45°",
+   "−45°",
+   "+90°",
+   "0°"
+  ],
+  "why": "arctan(+1) = +45°: turn left.",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-020",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Halfway right",
+  "kind": "calc",
+  "q": "The ball is at u = 0.5. Roughly what azimuth?",
+  "choices": [
+   "About −27°",
+   "About −22.5°",
+   "About −45°",
+   "About +27°"
+  ],
+  "why": "arctan(−0.5) ≈ −26.6°. Not −22.5°: pixels are not evenly spaced in angle because of the tan.",
+  "source": "week11 slides (pixels-and-language) · from a direction to a pixel"
+ },
+ {
+  "id": "df11-021",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Column depends on azimuth only",
+  "kind": "concept",
+  "q": "Why does turning need only the column u, not the row v?",
+  "choices": [
+   "cos(elevation) cancels: the column depends on azimuth alone",
+   "The row v is always zero for balls resting on the floor",
+   "The waist only turns left and right, so v is simply ignored",
+   "v is measured in pixels, while u is measured in degrees"
+  ],
+  "why": "u = −tan a, whatever the height; a camera divides by depth, so distance cancels too.",
+  "source": "week11 slides (pixels-and-language) · from a direction to a pixel"
+ },
+ {
+  "id": "df11-022",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Field of view",
+  "kind": "number",
+  "q": "The head camera has fovy = 90°. How far from the middle is the picture's edge?",
+  "choices": [
+   "45°, so u = ±1 at the edges",
+   "90°, so u = ±1 at the edges",
+   "30°, so u = ±0.5 at the edges",
+   "45°, so u = ±0.5 at the edges"
+  ],
+  "why": "tan 45° = 1, so u ∈ [−1, 1] fills the picture.",
+  "source": "week11 slides (pixels-and-language) · the camera"
+ },
+ {
+  "id": "df11-023",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Colour distance formula",
+  "kind": "concept",
+  "q": "What is the colour distance d of a pixel from the ball's colour?",
+  "choices": [
+   "√((r − r_c)² + (g − g_c)² + (b − b_c)²)",
+   "|r − r_c| + |g − g_c| + |b − b_c|, squared",
+   "(r + g + b) − (r_c + g_c + b_c)",
+   "max(r, g, b) − max(r_c, g_c, b_c)"
+  ],
+  "why": "Straight-line distance in RGB, each channel 0 to 1. Counted if d < 0.25.",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-024",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Not counted",
+  "kind": "calc",
+  "q": "Pixel (0.5, 0.5, 0.1), ball colour green (0.1, 0.8, 0.1), threshold 0.25. Counted?",
+  "choices": [
+   "No: d = 0.5",
+   "Yes: d = 0.2",
+   "No: d = 0.3",
+   "Yes: d = 0.14"
+  ],
+  "why": "d = √(0.4² + 0.3² + 0) = √0.25 = 0.5 > 0.25.",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-025",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Close pixel",
+  "kind": "calc",
+  "q": "Pixel (0.1, 0.6, 0.1), green (0.1, 0.8, 0.1), threshold 0.25. Counted?",
+  "choices": [
+   "Yes: d = 0.2",
+   "No: d = 0.4",
+   "Yes: d = 0.04",
+   "No: d = 0.6"
+  ],
+  "why": "Only the green channel differs, by 0.2: d = 0.2 < 0.25.",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-026",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Largest distance",
+  "kind": "number",
+  "q": "What is the largest possible RGB colour distance (channels 0 to 1)?",
+  "choices": [
+   "√3 ≈ 1.73, black to white",
+   "1.00, black to white",
+   "3.00, black to white",
+   "√2 ≈ 1.41, red to green"
+  ],
+  "why": "Opposite corners of the unit cube.",
+  "source": "week11 slides (pixels-and-language) · find_ball line by line"
+ },
+ {
+  "id": "df11-027",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Threshold value",
+  "kind": "number",
+  "q": "What colour-distance threshold does the lab ship with?",
+  "choices": [
+   "0.25",
+   "0.05",
+   "0.6",
+   "1.0"
+  ],
+  "why": "0.05 is too strict (refuses all), 0.6 too loose (dangerous).",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-028",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Not there",
+  "kind": "concept",
+  "q": "How does find_ball say 'I do not see it'?",
+  "choices": [
+   "Under MIN_PIXELS (4) pixels count: it returns None",
+   "It returns u = 0, the middle of the picture",
+   "It returns the brightest pixel's position",
+   "It raises an exception that stops the robot"
+  ],
+  "why": "The refusal of the hidden ball depends on it.",
+  "source": "week11 slides (pixels-and-language) · the simplest detector"
+ },
+ {
+  "id": "df11-029",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Centroid",
+  "kind": "concept",
+  "q": "Where does find_ball say the ball is?",
+  "choices": [
+   "The mean row and column of the counted pixels",
+   "The single pixel closest to the colour",
+   "The centre of the picture, if any pixel counts",
+   "The largest connected blob's edge"
+  ],
+  "why": "Centroid, converted to u = (col + 0.5)/W × 2 − 1.",
+  "source": "week11 slides (pixels-and-language) · the simplest detector"
+ },
+ {
+  "id": "df11-030",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Column to u",
+  "kind": "calc",
+  "q": "A 64-pixel-wide picture; the counted pixels' mean column is 31.5. What is u?",
+  "choices": [
+   "0",
+   "0.49",
+   "−0.5",
+   "1"
+  ],
+  "why": "u = (31.5 + 0.5)/64 × 2 − 1 = 0.5 × 2 − 1 = 0.",
+  "source": "week11 slides (pixels-and-language) · find_ball, where"
+ },
+ {
+  "id": "df11-031",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Why +0.5",
+  "kind": "concept",
+  "q": "Why does find_ball add 0.5 to the mean column?",
+  "choices": [
+   "Pixel c covers c to c + 1; its centre is c + 0.5",
+   "To round the mean up to the next whole pixel",
+   "To shift the answer toward the right edge",
+   "To make u come out positive for every ball"
+  ],
+  "why": "Without it every answer is half a pixel off and the middle would not be 0.",
+  "source": "week11 slides (pixels-and-language) · find_ball, where"
+ },
+ {
+  "id": "df11-032",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Lighting shades the ball",
+  "kind": "concept",
+  "q": "Why can't 'find green' mean 'find pixels equal to green'?",
+  "choices": [
+   "Lighting shades the sphere: pixels are only near green",
+   "The camera stores colours as 0–255, not as 0–1",
+   "MuJoCo draws the balls in random colours every frame",
+   "Green pixels are far too rare in a 64 × 64 picture"
+  ],
+  "why": "So the detector uses a distance and a threshold.",
+  "source": "week11 slides (pixels-and-language) · a picture is numbers"
+ },
+ {
+  "id": "df11-033",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Picture size",
+  "kind": "calc",
+  "q": "The lab's picture is 64 × 64 pixels with RGB. How many numbers?",
+  "choices": [
+   "12,288",
+   "4,096",
+   "16,384",
+   "8,192"
+  ],
+  "why": "64 × 64 × 3 = 12,288, each a uint8 from 0 to 255.",
+  "source": "week11 slides (pixels-and-language) · a picture is numbers"
+ },
+ {
+  "id": "df11-034",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Turning loop formula",
+  "kind": "concept",
+  "q": "In the turning loop with gain g, how does the error evolve?",
+  "choices": [
+   "error_next = (1 − g) × error",
+   "error_next = g × error",
+   "error_next = error − g",
+   "error_next = (1 + g) × error"
+  ],
+  "why": "waist ← waist + g·a, so a_next = (1 − g)a and a_k = (1 − g)ᵏa₀.",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-035",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Gain ranges",
+  "kind": "concept",
+  "q": "Which gain range turns smoothly with no overshoot?",
+  "choices": [
+   "0 < g ≤ 1",
+   "1 < g < 2",
+   "g ≥ 2",
+   "g < 0"
+  ],
+  "why": "1 < g < 2 overshoots then settles; g ≥ 2 is unstable.",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-036",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Gain 1.5",
+  "kind": "calc",
+  "q": "Gain 1.5, starting error 30°. What are the next two errors?",
+  "choices": [
+   "−15°, then +7.5°",
+   "15°, then 7.5°",
+   "−45°, then +67.5°",
+   "45°, then 67.5°"
+  ],
+  "why": "1 − 1.5 = −0.5: overshoots, flips sign, and decays.",
+  "source": "week11 slides (pixels-and-language) · what the gain does"
+ },
+ {
+  "id": "df11-037",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Gain 0.8",
+  "kind": "calc",
+  "q": "Gain 0.8 (the lab's GAIN), starting error 30°. Next two errors by the model?",
+  "choices": [
+   "6°, then 1.2°",
+   "24°, then 19.2°",
+   "−6°, then 1.2°",
+   "6°, then 0°"
+  ],
+  "why": "(1 − 0.8) = 0.2: 30 → 6 → 1.2. Fast, no overshoot in the model.",
+  "source": "week11 slides (pixels-and-language) · what the gain does"
+ },
+ {
+  "id": "df11-038",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Gain 2.5",
+  "kind": "calc",
+  "q": "Gain 2.5, starting error 30°. What does the model predict?",
+  "choices": [
+   "−45°, then +67.5°: unstable",
+   "−15°, then +7.5°: settles",
+   "45°, then 67.5°: grows, no flip",
+   "0°: reaches it in one step"
+  ],
+  "why": "(1 − 2.5) = −1.5: flips and grows. On the robot it lost 4 of 8 balls, which swung out of view.",
+  "source": "week11 slides (pixels-and-language) · what the gain does"
+ },
+ {
+  "id": "df11-039",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Gain 1",
+  "kind": "calc",
+  "q": "By the loop model, what does gain g = 1 do?",
+  "choices": [
+   "Reaches zero error in one step",
+   "Never moves the waist at all",
+   "Overshoots by the full error",
+   "Oscillates for ever, ± the error"
+  ],
+  "why": "1 − g = 0, so the next error is 0 (if the waist reaches its target in time).",
+  "source": "overview.md week 11 · key formulas"
+ },
+ {
+  "id": "df11-040",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Model vs body",
+  "kind": "trap",
+  "q": "On the robot, gain 0.8 overshot the red ball by 8°, though the model says no overshoot below 1. Why?",
+  "choices": [
+   "The body is not the model: the waist lags its targets",
+   "The model is wrong: overshoot already starts at g = 0.5",
+   "The camera image was flipped, reversing the error's sign",
+   "The threshold was too loose for the red ball at the edge"
+  ],
+  "why": "The model assumes the waist reaches each target before the next picture; a large error is where that fails.",
+  "source": "week11 slides (pixels-and-language) · four gains on the robot"
+ },
+ {
+  "id": "df11-041",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Turning rate",
+  "kind": "number",
+  "q": "How often does obey take a picture and update the waist, and for how long?",
+  "choices": [
+   "10 times a second for 2 s, then a check",
+   "50 times a second until centred, then stop",
+   "Once only, then one final check picture",
+   "100 times a second for 0.2 s, then a check"
+  ],
+  "why": "body.step(0.1) per round; the loop never stops early on success.",
+  "source": "week11 slides (pixels-and-language) · obey, the loop"
+ },
+ {
+  "id": "df11-042",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Centred tolerance",
+  "kind": "number",
+  "q": "How close to the middle must the ball be for the check to pass?",
+  "choices": [
+   "Within 5°, robot still standing",
+   "Within 0.3°, robot still standing",
+   "Within 45°, anywhere in the picture",
+   "Exactly 0°, to the nearest pixel"
+  ],
+  "why": "0.3° is what the shipped looks achieved; 5° is the pass line.",
+  "source": "week11 slides (pixels-and-language) · obey: the check"
+ },
+ {
+  "id": "df11-043",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "True error column",
+  "kind": "trap",
+  "q": "Can the robot use the 'true error' column when deciding 'done'?",
+  "choices": [
+   "No: it is the simulator's answer key",
+   "Yes: it is how the check decides 'done'",
+   "Yes: but only when the threshold is loose",
+   "No: it is too noisy to be used reliably"
+  ],
+  "why": "No if in obey reads truth. Set it to None and the robot behaves identically.",
+  "source": "week11 slides (pixels-and-language) · obey: the check"
+ },
+ {
+  "id": "df11-044",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Safe vs dangerous failure",
+  "kind": "concept",
+  "q": "Which failure is 'safe' and which 'dangerous'?",
+  "choices": [
+   "Safe: refusing. Dangerous: 'done' when wrong",
+   "Safe: 'done' when wrong. Dangerous: refusing",
+   "Both are dangerous, since the task fails either way",
+   "Both are safe, since the robot stays standing"
+  ],
+  "why": "Threshold 0.05 and gain 2.5 fail safely (and say so). Threshold 0.6 and dim light fail dangerously.",
+  "source": "overview.md week 11 · numbers"
+ },
+ {
+  "id": "df11-045",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Second sense",
+  "kind": "concept",
+  "q": "Which would be a genuinely independent second check?",
+  "choices": [
+   "Turn a bit; predict where the ball must move",
+   "Run find_ball twice on the same picture",
+   "Lower GAIN so that the turn is slower and safer",
+   "Show the truth column to the operator"
+  ],
+  "why": "Others: blob shape and size for its distance, a stricter test in the check than in the search, a different detector beside find_ball.",
+  "source": "week11 slides (pixels-and-language) · what would catch it"
+ },
+ {
+  "id": "df11-046",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Dim light",
+  "kind": "number",
+  "q": "With the lights dimmed to 30 % (--dim 0.3), what did the battery do?",
+  "choices": [
+   "'Done' 9 times, up to ~41° off, 'saw' the hidden ball",
+   "Refused all 10 of the instructions, a safe failure",
+   "All 8 looks within 0.3°, quite unaffected",
+   "Fell over on every look, losing its balance"
+  ],
+  "why": "Dim light moves every pixel; the check shares the failure.",
+  "source": "week11 slides (pixels-and-language) · the check that passes its own mistake"
+ },
+ {
+  "id": "df11-047",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Gain 2.5 on the robot",
+  "kind": "number",
+  "q": "GAIN = 2.5 on the robot: what happened?",
+  "choices": [
+   "4 of 8 refused: the ball swung out of view",
+   "All 8 done, and faster than with gain 0.8",
+   "All 8 done, but each about 40° off",
+   "The robot fell over on every single look"
+  ],
+  "why": "It loses balls that need a large turn, and says so: a safe failure.",
+  "source": "week11 slides (pixels-and-language) · the check that passes its own mistake"
+ },
+ {
+  "id": "df11-048",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Camera mount",
+  "kind": "concept",
+  "q": "Why must the G1 turn its waist to aim the camera?",
+  "choices": [
+   "The camera is on torso_link and the G1 has no neck",
+   "The camera is fixed to the pelvis, below the waist",
+   "The waist is the only joint with a servo",
+   "Turning the head would block the picture"
+  ],
+  "why": "A camera hangs on a body like a site and moves with it.",
+  "source": "week11 slides (pixels-and-language) · the camera"
+ },
+ {
+  "id": "df11-049",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Balls cannot be touched",
+  "kind": "concept",
+  "q": "Why are the balls given contype = conaffinity = 0?",
+  "choices": [
+   "Nothing can touch them: targets, not objects",
+   "So the head camera cannot see them at all",
+   "So they fall to the floor under gravity",
+   "So they reflect more light toward the camera"
+  ],
+  "why": "Mocap bodies with no collision: they stay where placed.",
+  "source": "week11 slides (pixels-and-language) · the camera"
+ },
+ {
+  "id": "df11-050",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Visual randomisation",
+  "kind": "number",
+  "q": "A CNN trained on random colours and lights: errors on red / blue / dim?",
+  "choices": [
+   "About 4.4° / 9.4° / 4.2°",
+   "About 1.0° / 27.8° / 15.2°",
+   "About 0.3° / 0.3° / 0.3°",
+   "About 26° on every case"
+  ],
+  "why": "Randomising fixes what it randomises, and costs accuracy on the easy case (red 1.0° → 4.4°).",
+  "source": "week11 slides (pixels-and-language) · the learned versions"
+ },
+ {
+  "id": "df11-051",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Attention model on 'crimson'",
+  "kind": "number",
+  "q": "The 20k-parameter words + pixels attention model on 'crimson'?",
+  "choices": [
+   "About 31°: chance, like no colour word",
+   "About 2°: as on trained phrasings",
+   "It refused, saying 'no colour'",
+   "About 0.3°: as good as find_ball"
+  ],
+  "why": "2.0° on trained phrasings, 2.1° on new ones; chance for an unknown word, with no warning.",
+  "source": "week11 slides (pixels-and-language) · the learned versions"
+ },
+ {
+  "id": "df11-052",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "POMDP",
+  "kind": "concept",
+  "q": "Why is looking from a camera a POMDP?",
+  "choices": [
+   "The picture shows part of the state: a ball behind is unseen",
+   "The reward is random, so the MDP is only partly known",
+   "The waist has only a partial range of motion to turn",
+   "The policy outputs only part of the full action"
+  ],
+  "why": "The best policy acts on a belief b(s). Week 6's complementary filter was a belief about tilt.",
+  "source": "week11 slides (pixels-and-language) · when the observation is not the state"
+ },
+ {
+  "id": "df11-053",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Memory for POMDPs",
+  "kind": "concept",
+  "q": "In practice, what replaces writing a belief b(s) for pixels?",
+  "choices": [
+   "Memory: stacked frames, a recurrent net, or an estimator",
+   "A larger discount γ, so the past counts for more",
+   "A higher picture resolution, so nothing is hidden",
+   "Turning off exploration, so the same states repeat"
+  ],
+  "why": "DQN stacked 4 frames. Week 7's previous action was the same idea.",
+  "source": "week11 slides (pixels-and-language) · when the observation is not the state"
+ },
+ {
+  "id": "df11-054",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "RL from pixels",
+  "kind": "concept",
+  "q": "What does RL from pixels add to PPO or DQN?",
+  "choices": [
+   "A CNN encoder in front, trained by the RL loss",
+   "A language model that writes the reward",
+   "A planner that imagines future pictures",
+   "A table with one row for every possible picture"
+  ],
+  "why": "The reward is the encoder's only teacher, so it learns slowly (DQN: 50 M frames per Atari game). DrQ's shifts help.",
+  "source": "week11 slides (pixels-and-language) · Algorithm 16"
+ },
+ {
+  "id": "df11-055",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Check as reward",
+  "kind": "trap",
+  "q": "Use the lab's check as an RL reward. What goes wrong with threshold 0.6?",
+  "choices": [
+   "It climbs the check's mistakes, making pictures that pass",
+   "Nothing: a check good enough to grade is good enough to train",
+   "The reward becomes negative, so learning stops",
+   "PPO cannot use a reward that is only 0 or 1"
+  ],
+  "why": "Training searches for the check's errors. Grading needs a held-out test never trained on.",
+  "source": "week11 slides (pixels-and-language) · goal-conditioned RL"
+ },
+ {
+  "id": "df11-056",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "Sparse reward",
+  "kind": "concept",
+  "q": "Why is 'reward 1 if the ball is centred, else 0' hard to learn from?",
+  "choices": [
+   "Random turns rarely centre a far ball: most episodes score 0",
+   "A 0/1 reward makes the discount γ meaningless here",
+   "The reward must be negative for PPO to learn anything",
+   "Centring is too easy, so there is never a gradient"
+  ],
+  "why": "Week 8: an episode with no difference in return gives no gradient.",
+  "source": "week11 slides (pixels-and-language) · goal-conditioned RL"
+ },
+ {
+  "id": "df11-057",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "HER",
+  "kind": "concept",
+  "q": "What does hindsight experience replay do?",
+  "choices": [
+   "Relabels a failed episode with the goal it reached",
+   "Replays the expert's demonstrations at the start",
+   "Replays only the episodes that reached their goal",
+   "Lowers γ for the episodes that failed their goal"
+  ],
+  "why": "Every episode succeeds at something. Needs an off-policy learner and a reward recomputable for any goal.",
+  "source": "week11 slides (pixels-and-language) · Algorithm 17"
+ },
+ {
+  "id": "df11-058",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "HER measured",
+  "kind": "number",
+  "q": "HER on the toy 'look' task after 1,000 episodes: plain vs hindsight?",
+  "choices": [
+   "About 0.12 vs 0.45",
+   "About 0.45 vs 0.12",
+   "About 0.88 vs 0.88",
+   "About 0.02 vs 0.02"
+  ],
+  "why": "After 6,000: 0.54–0.57 vs 0.87–0.88. Each episode becomes five that 'succeeded'.",
+  "source": "week11 slides (pixels-and-language) · HER, measured"
+ },
+ {
+  "id": "df11-059",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "HER and human feedback",
+  "kind": "trap",
+  "q": "Why can't HER relabel a human's thumbs-up reward?",
+  "choices": [
+   "It must recompute the reward for a new goal; a thumbs-up can't",
+   "A human's reward is always 1, so relabelling changes nothing",
+   "HER only works with on-policy learners like PPO",
+   "Human rewards arrive too late for the replay buffer"
+  ],
+  "why": "'Is ball w′ centred?' can be asked of any stored picture; a human judgement cannot.",
+  "source": "week11 slides (pixels-and-language) · Algorithm 17"
+ },
+ {
+  "id": "df11-060",
+  "chapter": "Week 11 · Camera, words, the check",
+  "topic": "VLA",
+  "kind": "concept",
+  "q": "What is a vision–language–action model, in this course's terms?",
+  "choices": [
+   "Behaviour cloning at scale: picture + words → actions",
+   "PPO with a large language model as the critic",
+   "MPPI whose cost is written by a language model",
+   "A colour lookup table with many more entries in it"
+  ],
+  "why": "Actions binned into 256 tokens, trained by next-token prediction on ~10⁵–10⁶ human-driven episodes. Still needs a check.",
+  "source": "week11 slides (pixels-and-language) · Algorithm 18"
+ }
+]

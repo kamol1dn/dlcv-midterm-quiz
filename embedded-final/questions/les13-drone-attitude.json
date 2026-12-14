@@ -1,0 +1,702 @@
+[
+ {
+  "id": "ef13-001",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "concept",
+  "q": "What is the only thing a quadcopter can change to fly?",
+  "choices": [
+   "The speed of each of its four motors",
+   "The angle of its propeller blades",
+   "The position of its battery pack",
+   "The angle of a tail rotor or rudder"
+  ],
+  "why": "No rudder, flaps or blade pitch: every manoeuvre is four motor speeds going up and down.",
+  "source": "13_Drone_Attitude slide 0a, 0c / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-002",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "concept",
+  "q": "What is needed for the drone to hover?",
+  "choices": [
+   "The four thrusts together equal the drone's weight",
+   "Each motor runs at exactly half of its full thrust",
+   "The two diagonal pairs spin at different speeds",
+   "The drone tilts slightly into the oncoming air"
+  ],
+  "why": "Hover = total thrust equals weight. Here each motor needs about 31 % of full thrust.",
+  "source": "13_Drone_Attitude slide 0d / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-003",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "concept",
+  "q": "Each motor hovers at about 31 % of full thrust. Why does the spare thrust above and below that matter?",
+  "choices": [
+   "Corrections are 'this motor more, that one less'; with no spare it can't steer",
+   "It keeps the battery cooler, so the drone can fly for a longer time in total",
+   "It lets the motors spin backwards for a short time when the drone needs to brake",
+   "It is only needed for climbing; steering works the same with no spare thrust"
+  ],
+  "why": "A motor at 31 % can go down by 31 % and up by 69 %. A drone with no spare thrust can hover but cannot steer.",
+  "source": "13_Drone_Attitude slide 0d"
+ },
+ {
+  "id": "ef13-004",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "concept",
+  "q": "Why do two propellers spin clockwise and two counter-clockwise, on the diagonals?",
+  "choices": [
+   "So their twists cancel and the frame does not spin",
+   "So the drone can fly backwards as well as forwards",
+   "So each motor can be driven by the same ESC model",
+   "So the air from one prop does not hit another prop"
+  ],
+  "why": "Each spinning prop twists the frame the other way. With equal speeds the CW and CCW twists cancel; unbalance them on purpose and the drone yaws.",
+  "source": "13_Drone_Attitude slide 0e / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-005",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "concept",
+  "q": "To roll right, which motors speed up?",
+  "choices": [
+   "The left side (M0, M3)",
+   "The right side (M1, M2)",
+   "The front pair (M0, M1)",
+   "The CCW pair (M1, M3)"
+  ],
+  "why": "Pushing the left side up harder rolls the drone to the right. Total thrust stays the same.",
+  "source": "13_Drone_Attitude slide 0f / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-006",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "concept",
+  "q": "To pitch nose up, which motors speed up?",
+  "choices": [
+   "The front pair (M0, M1)",
+   "The rear pair (M2, M3)",
+   "The left side (M0, M3)",
+   "The CW pair (M0, M2)"
+  ],
+  "why": "Pushing the front up harder raises the nose.",
+  "source": "13_Drone_Attitude slide 0f / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-007",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "concept",
+  "q": "To yaw right, which motors speed up?",
+  "choices": [
+   "The CCW pair (M1, M3)",
+   "The CW pair (M0, M2)",
+   "The front pair (M0, M1)",
+   "All four motors together"
+  ],
+  "why": "Yaw comes from unbalancing the drag twists: the CCW pair faster, the CW pair slower.",
+  "source": "13_Drone_Attitude slide 0f / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-008",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "trap",
+  "q": "Why is yaw called the 'weak' axis of a quadcopter?",
+  "choices": [
+   "It uses only the small drag twist, not thrust times the arm",
+   "Its gyro is the noisiest of the three axes on the IMU chip",
+   "It is controlled by only one motor instead of all four",
+   "It has the smallest inertia, so it is hard to hold still"
+  ],
+  "why": "Roll and pitch use thrust × arm length; yaw uses only the propellers' drag twist. Yaw also has the largest inertia (Izz).",
+  "source": "13_Drone_Attitude slide 0f / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-009",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Tilt to move",
+  "kind": "concept",
+  "q": "A quad's thrust always points out of its top. How does it fly sideways?",
+  "choices": [
+   "It tilts, so thrust also pushes sideways",
+   "It speeds up one side to push itself across",
+   "It yaws to face the target and then climbs",
+   "It reverses two motors to blow air sideways"
+  ],
+  "why": "Tilt it and part of the thrust points sideways: a = g · tan θ. Attitude is how a drone steers.",
+  "source": "13_Drone_Attitude slide 0g / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-010",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Tilt to move",
+  "kind": "calc",
+  "q": "Using a = g · tan θ, what sideways acceleration does a 45° tilt give (g ≈ 9.8 m/s², tan 45° = 1)?",
+  "choices": [
+   "About 9.8 m/s²",
+   "About 4.9 m/s²",
+   "About 0 m/s²",
+   "About 19.6 m/s²"
+  ],
+  "why": "tan 45° = 1, so a = g ≈ 9.8 m/s².",
+  "source": "13_Drone_Attitude slide 0g / overview.md §4"
+ },
+ {
+  "id": "ef13-011",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Why a computer flies it",
+  "kind": "concept",
+  "q": "Why can a quadcopter not fly without a computer correcting it?",
+  "choices": [
+   "It is not stable: tilt it and it stays tilted",
+   "Its motors need a computer to start spinning",
+   "The pilot cannot reach all four motors at once",
+   "Its GPS needs a computer to decode the signal"
+  ],
+  "why": "Unlike an aeroplane, nothing brings a quad back to level. A feedback loop (sense, estimate, compare, decide, act) runs every 4 ms.",
+  "source": "13_Drone_Attitude slide 0h / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-012",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Why a computer flies it",
+  "kind": "concept",
+  "q": "In angle mode, what does the pilot's stick mean?",
+  "choices": [
+   "'Be at 20° of roll'; the computer works out how",
+   "'Rotate at 200 °/s'; the computer holds that rate",
+   "'Fly to that point'; the computer picks the path",
+   "'Set motor 0 to 40 %'; the computer just obeys"
+  ],
+  "why": "Angle mode: stick = attitude setpoint. Acro mode: stick = rotation rate. Position mode (lesson 14): stick = go there.",
+  "source": "13_Drone_Attitude slide 0h / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-013",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "How a quad flies",
+  "kind": "concept",
+  "q": "Which of these is true of a motor and its thrust in the model?",
+  "choices": [
+   "It lags its command (30 ms) and cannot push down",
+   "It reaches any new speed instantly, in both directions",
+   "It can push down as hard as it can push up",
+   "Its thrust has no upper limit if the battery is full"
+  ],
+  "why": "Speed cannot change instantly (rotor inertia, 30 ms lag), and thrust is limited from 0 to full: a motor cannot push down.",
+  "source": "13_Drone_Attitude slide 0c / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-014",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "SITL and the contract",
+  "kind": "concept",
+  "q": "What does Software-In-The-Loop (SITL) mean in this lesson?",
+  "choices": [
+   "The real flight code flies a simulated aircraft",
+   "A simulated flight code flies a real aircraft",
+   "The PC runs the flight code and sends motor speeds",
+   "The flight code is tested only by reading it"
+  ],
+  "why": "control.c is the real controller; world.c (physics + IMU) runs in its own task on the same chip, and the controller cannot tell the difference.",
+  "source": "13_Drone_Attitude slide 1 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-015",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "SITL and the contract",
+  "kind": "concept",
+  "q": "Why can the same control.c run unchanged in a PC program (host/sitl.c)?",
+  "choices": [
+   "It touches only sensors_t and actuators_t: no registers",
+   "The PC emulates every STM32 register that the controller writes to",
+   "It is compiled to a special bytecode that both machines can run",
+   "It reads all of its settings from a file that both machines share"
+  ],
+  "why": "The contract hides the hardware. Neither control.c nor world.c contains a register or RTOS call, so a PC can link them directly.",
+  "source": "13_Drone_Attitude slide 1b, 2 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-016",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "SITL and the contract",
+  "kind": "concept",
+  "q": "What is the 'seq' counter in sensors_t for?",
+  "choices": [
+   "It makes a frozen sensor visible: it should go +1 per sample",
+   "It numbers the motors so the mixer knows which one is which",
+   "It counts failsafe trips so the pilot can see how many fired",
+   "It tells the controller what time it is, in milliseconds"
+  ],
+  "why": "A dead driver that keeps returning the last reading looks healthy, unless every sample carries a count. If seq freezes, the drone disarms.",
+  "source": "13_Drone_Attitude slide 2 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-017",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "SITL and the contract",
+  "kind": "concept",
+  "q": "How does the contract treat the pilot's stick?",
+  "choices": [
+   "As just another input in sensors_t",
+   "As a direct command to the four motors",
+   "As an interrupt that pauses the controller",
+   "As a separate task with the highest priority"
+  ],
+  "why": "A radio receiver is just another sensor. The stick never touches a motor directly.",
+  "source": "13_Drone_Attitude slide 2 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-018",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "SITL and the contract",
+  "kind": "concept",
+  "q": "control_step() has no clock in its interface. Why is that useful?",
+  "choices": [
+   "A PC can call it as fast as it likes: minutes of flight in about a second",
+   "It saves the RAM that a timestamp field would need in every sensor sample",
+   "It lets the controller choose its own rate depending on how it is flying",
+   "It means the controller never needs to know the time step dt at all"
+  ],
+  "why": "It is called at exactly 250 Hz and counts on that. So the host test flies about four minutes of simulated flight in one second and gets the chip's answers.",
+  "source": "13_Drone_Attitude slide 2"
+ },
+ {
+  "id": "ef13-019",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Sensors",
+  "kind": "concept",
+  "q": "Tilt measured from the accelerometer (gravity): what is good and bad about it?",
+  "choices": [
+   "Never drifts, but noisy from motor vibration",
+   "Smooth and fast, but a constant bias makes it drift forever",
+   "Never drifts and never noisy, but only updates once a second",
+   "Very accurate, but only while the drone is upside down"
+  ],
+  "why": "Gravity does not move, so no drift. But it sees every other acceleration too, including the motors' shake.",
+  "source": "13_Drone_Attitude slide 7 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-020",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Sensors",
+  "kind": "trap",
+  "q": "Tilt from integrating the gyro: what goes wrong over time?",
+  "choices": [
+   "A constant bias integrates into a ramp, without limit",
+   "Motor vibration shakes every sample by several degrees",
+   "It can only measure tilt when the drone is not moving",
+   "It reads the wrong sign whenever the drone is level"
+  ],
+  "why": "Integrating the rate is smooth, but every error is integrated too: a constant bias becomes a steadily growing error.",
+  "source": "13_Drone_Attitude slide 8 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-021",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Sensors",
+  "kind": "trap",
+  "q": "Flying on the gyro alone, the drone flew 'level' while truly leaning 26°, and the tilt failsafe did not fire. Why?",
+  "choices": [
+   "The failsafe checks the estimate, and the estimate said level",
+   "The failsafe only fires above 90°, and 26° is far below that",
+   "The failsafe is disabled whenever the gyro mode is selected",
+   "The failsafe checks the truth, which the gyro had corrected"
+  ],
+  "why": "A failsafe is only as good as the number it checks. It sees the estimate, not the truth.",
+  "source": "13_Drone_Attitude slide 8 / overview.md §3 L13",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef13-022",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Complementary filter",
+  "kind": "concept",
+  "q": "The complementary filter combines the two sensors how?",
+  "choices": [
+   "Fast part from the gyro, slow part from the accelerometer",
+   "Fast part from the accelerometer, slow part from the gyro",
+   "The average of the two, weighted equally at all times",
+   "Whichever of the two is closer to zero at that moment"
+  ],
+  "why": "roll = α·(roll + gyro·dt) + (1 − α)·roll_acc. Gyro for fast changes, gravity for the long run.",
+  "source": "13_Drone_Attitude slide 9 / overview.md §3 L13",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef13-023",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Complementary filter",
+  "kind": "concept",
+  "q": "In roll = α·(roll + gyro·dt) + (1 − α)·roll_acc, what are α = 0 and α = 1?",
+  "choices": [
+   "α = 0 is accelerometer only; α = 1 is gyro only",
+   "α = 0 is gyro only; α = 1 is accelerometer only",
+   "α = 0 turns the filter off; α = 1 is the default",
+   "α = 0 and α = 1 both give the same equal mix"
+  ],
+  "why": "With α = 0 only the roll_acc term is left; with α = 1 only the integrated gyro is left. The default is 0.98.",
+  "source": "13_Drone_Attitude slide 9, 11 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-024",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Complementary filter",
+  "kind": "calc",
+  "q": "Time constant τ = α·dt / (1 − α). With α = 0.98 and dt = 4 ms, τ is about:",
+  "choices": [
+   "0.2 s",
+   "0.02 s",
+   "2 s",
+   "0.004 s"
+  ],
+  "why": "0.98 × 4 ms / 0.02 = 196 ms ≈ 0.2 s. Faster than τ trust the gyro; slower, trust gravity.",
+  "source": "13_Drone_Attitude slide 9 / overview.md §4"
+ },
+ {
+  "id": "ef13-025",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Complementary filter",
+  "kind": "trap",
+  "q": "After the complementary filter, what does a constant gyro bias leave in the estimate?",
+  "choices": [
+   "A constant error of bias × τ, not a growing ramp",
+   "A ramp that grows by the bias every single second",
+   "No error at all, the filter removes it completely",
+   "An error that grows with the square of the time"
+  ],
+  "why": "In steady state the gyro's push and the accelerometer's pull balance: the leftover error is bias × τ. The accelerometer bounds the drift.",
+  "source": "13_Drone_Attitude slide 10 / overview.md §3 L13",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef13-026",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Complementary filter",
+  "kind": "calc",
+  "q": "A gyro bias of 1 °/s passes through a complementary filter with τ = 0.2 s. What steady error remains?",
+  "choices": [
+   "About 0.2°",
+   "About 5°",
+   "About 1° per second, growing",
+   "About 0.02°"
+  ],
+  "why": "Leftover error = bias × τ = 1 °/s × 0.2 s = 0.2°, constant.",
+  "source": "13_Drone_Attitude slide 10 / overview.md §4"
+ },
+ {
+  "id": "ef13-027",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Complementary filter",
+  "kind": "concept",
+  "q": "What happens as α moves closer to 1 (larger τ)?",
+  "choices": [
+   "Smoother, less vibration, but more bias error stays",
+   "Less bias error, but more vibration noise gets in",
+   "Both the bias error and the noise get smaller",
+   "Nothing changes, α only sets the update rate"
+  ],
+  "why": "Bigger τ: less vibration gets through, more bias error. Smaller τ: less bias error, more vibration noise. Pick α by measuring.",
+  "source": "13_Drone_Attitude slide 10, 11 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-028",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Two loops",
+  "kind": "concept",
+  "q": "In the attitude controller, what do the outer and inner loops do?",
+  "choices": [
+   "Outer: angle error → rate request; inner: rate error → thrust",
+   "Outer: rate error → angle request; inner: angle error → thrust",
+   "Outer: position → angle; inner: angle → motor speed directly",
+   "Outer: thrust → angle; inner: angle → gyro rate measurement"
+  ],
+  "why": "The outer loop turns an angle error into a rate request (max 200 °/s). The inner loop turns a rate error into differential thrust.",
+  "source": "13_Drone_Attitude slide 12 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-029",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Two loops",
+  "kind": "concept",
+  "q": "In a cascade, which loop must be faster, and by how much?",
+  "choices": [
+   "The inner loop, several times faster than the outer",
+   "The outer loop, several times faster than the inner",
+   "Both must run at exactly the same rate to stay in step",
+   "It does not matter as long as both use the same gains"
+  ],
+  "why": "The inner loop must settle well inside one outer step; otherwise the outer loop asks before the inner can deliver.",
+  "source": "13_Drone_Attitude slide 12 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-030",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Two loops",
+  "kind": "concept",
+  "q": "Why use an inner rate loop at all, instead of one angle loop?",
+  "choices": [
+   "It uses the gyro directly: fast and clean",
+   "It needs no gains, so there is nothing at all to tune",
+   "It removes the need for the accelerometer completely",
+   "It lets the drone fly without any failsafe checks"
+  ],
+  "why": "The inner loop tames the body's inertia using the gyro's clean rate; the outer loop then only steers a well-behaved rate servo.",
+  "source": "13_Drone_Attitude slide 12"
+ },
+ {
+  "id": "ef13-031",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "PID",
+  "kind": "concept",
+  "q": "In the rate PID, what is the I term's job?",
+  "choices": [
+   "Trim out a steady offset, such as a weaker motor",
+   "Damp fast swings so the drone does not overshoot",
+   "Give the main push in proportion to the error",
+   "Limit each axis to a quarter of the motor range"
+  ],
+  "why": "P is the main push, I removes a steady offset (a motor slightly weaker than the rest), D damps.",
+  "source": "13_Drone_Attitude slide 13 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-032",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "PID",
+  "kind": "trap",
+  "q": "Why is the D term taken on the measurement instead of the error?",
+  "choices": [
+   "So a sudden stick jump does not kick the motors",
+   "So the D term can also remove the gyro's bias",
+   "So the D term works even when the drone is disarmed",
+   "So the D term needs no low-pass filter at all"
+  ],
+  "why": "When the stick jumps, the error jumps and d(error)/dt spikes. The measurement never jumps: it is a body with inertia.",
+  "source": "13_Drone_Attitude slide 13 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-033",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Anti-windup",
+  "kind": "concept",
+  "q": "What is anti-windup?",
+  "choices": [
+   "Stop integrating while the output is at its limit",
+   "Reset the integral each time the stick is moved",
+   "Clamp the D term so noise cannot reach the motors",
+   "Run the integral only when the drone is disarmed"
+  ],
+  "why": "While the output is saturated, more integral cannot help; it can only be unwound later. One 'if' stops it growing.",
+  "source": "13_Drone_Attitude slide 14 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-034",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Anti-windup",
+  "kind": "trap",
+  "q": "The drone is held still by hand while the stick asks for 30° of roll, then let go. Without anti-windup, what happens?",
+  "choices": [
+   "The stored integral comes out at once and the drone flips over",
+   "It drifts slowly to 30° and stops there a little later than usual",
+   "Nothing: the integral is reset when the drone starts to move",
+   "It stays level, because the error was never seen by the loop"
+  ],
+  "why": "The error never shrank, so the integrator grew without limit. Measured: peak roll 179.5°, flipped, tilt failsafe.",
+  "source": "13_Drone_Attitude slide 14 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-035",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Mixer",
+  "kind": "concept",
+  "q": "What does the mixer do?",
+  "choices": [
+   "Turns roll, pitch, yaw, throttle into 4 motor commands",
+   "Mixes gyro and accelerometer readings into one tilt estimate",
+   "Mixes the pilot's stick with the autopilot's commands",
+   "Turns four motor speeds into roll, pitch and yaw rates"
+  ],
+  "why": "The mixer is the inverse of the geometry: three torque commands and a throttle in, four motors out.",
+  "source": "13_Drone_Attitude slide 15 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-036",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Mixer",
+  "kind": "trap",
+  "q": "One sign in the mixer is flipped. Does the drone drift slowly, or something worse?",
+  "choices": [
+   "Worse: every correction pushes the wrong way and it crashes fast",
+   "It drifts slowly in one direction, so the pilot can correct it",
+   "Nothing visible: the I term learns the flipped sign and fixes it",
+   "It hovers normally but cannot yaw, since yaw uses all four signs"
+  ],
+  "why": "Positive feedback 'does not drift, it runs away'. Measured: tilt failsafe after 0.36 s, then a crash (practice problem P3).",
+  "source": "13_Drone_Attitude slide 15 / overview.md §6 P3",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef13-037",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Saturation",
+  "kind": "concept",
+  "q": "Why is each axis output clamped to ±0.25 of the motor range?",
+  "choices": [
+   "So roll cannot starve pitch of motor range",
+   "So the motors never draw too much current",
+   "So the drone cannot tilt past 25 degrees",
+   "So the integral never needs anti-windup"
+  ],
+  "why": "Three clamps: rate request ±200 °/s, each axis ±0.25, each motor 0..1. The axis clamp shares motor range between axes.",
+  "source": "13_Drone_Attitude slide 16 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-038",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Failsafes",
+  "kind": "concept",
+  "q": "Which is NOT one of the drone's arming rules?",
+  "choices": [
+   "Arm only after the GPS has a fix",
+   "Arm only with the throttle low",
+   "Arm only after 0.5 s of good samples",
+   "Arm only when the drone is level"
+  ],
+  "why": "This lesson has no GPS. Arming needs throttle low, 0.5 s of good samples, and the drone level (< 25°).",
+  "source": "13_Drone_Attitude slide 17 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-039",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Failsafes",
+  "kind": "concept",
+  "q": "Which of these makes the attitude controller disarm?",
+  "choices": [
+   "The seq counter stops changing for 20 ms",
+   "The throttle is lowered to zero in flight",
+   "The pilot moves the stick to full roll",
+   "The knob is turned to a higher Kp scale"
+  ],
+  "why": "Disarm past 60° tilt, on a NaN or absurd reading, or if seq freezes (a dead driver returns the last value forever).",
+  "source": "13_Drone_Attitude slide 17 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-040",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Failsafes",
+  "kind": "concept",
+  "q": "After a failsafe has disarmed the drone, how does it arm again?",
+  "choices": [
+   "Only after the arm switch is cycled off and on",
+   "By itself, as soon as the readings look normal",
+   "After a fixed 5 s wait, with the switch still on",
+   "Only after the board is reset by the watchdog"
+  ],
+  "why": "A failsafe must not re-arm itself. Measured: with the switch still on it stays disarmed; off then on, it arms.",
+  "source": "13_Drone_Attitude slide 17, 18 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-041",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Failsafes",
+  "kind": "trap",
+  "q": "The failsafe is written !(x < 35) instead of x > 35. Why?",
+  "choices": [
+   "Any comparison with NaN is false; only !(x < 35) catches it",
+   "It runs faster on the M0+, which has no compare instruction",
+   "x > 35 would also trigger at exactly 35, which is allowed",
+   "The two are identical; it is only a matter of coding style"
+  ],
+  "why": "For NaN, x > 35 is false, so a broken sensor passes. x < 35 is also false, so !(x < 35) is true and the NaN is caught (practice problem P2).",
+  "source": "13_Drone_Attitude slide 18 / overview.md §6 P2",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef13-042",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Tuning",
+  "kind": "trap",
+  "q": "The knob sets the rate loop's Kp too LOW. What does the drone do?",
+  "choices": [
+   "It oscillates: the inner loop cannot keep up with the outer",
+   "It flies perfectly, only a little slower to reach the angle",
+   "It buzzes at high frequency, like a hot-motor whine",
+   "It disarms at once, because Kp is checked at arming"
+  ],
+  "why": "Too low is not just 'slow': the outer loop asks, the inner cannot deliver in time, the outer asks harder. It swung to 59°, near the failsafe.",
+  "source": "13_Drone_Attitude slide 19 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-043",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Tuning",
+  "kind": "concept",
+  "q": "The rate loop's Kp is set far too HIGH. Why does the drone buzz?",
+  "choices": [
+   "Its lags add up to half a cycle of the wobble",
+   "The integral winds up faster than the motors can follow",
+   "The inner loop becomes slower than the outer loop",
+   "The accelerometer saturates at large tilt angles"
+  ],
+  "why": "At high gain the loop is so fast that its lags make a correction arrive just in time to push the wrong way. The ±0.25 clamp keeps the buzz small.",
+  "source": "13_Drone_Attitude slide 19 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-044",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Firmware",
+  "kind": "concept",
+  "q": "Of the five RTOS tasks, which has the highest priority?",
+  "choices": [
+   "world, the physics at 500 Hz",
+   "ctrl, the controller at 250 Hz",
+   "pilot, the joystick at 50 Hz",
+   "disp, the OLED screen at 15 Hz"
+  ],
+  "why": "The physics is the most urgent: world 500 Hz (priority 5), ctrl 250 Hz, pilot, shell, display (lowest).",
+  "source": "13_Drone_Attitude slide 20 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-045",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Firmware",
+  "kind": "concept",
+  "q": "Why are the shared sensor and actuator structs copied with interrupts off?",
+  "choices": [
+   "So a copy is never torn between two samples",
+   "So the copy runs faster with no cache misses",
+   "So the RTOS can switch tasks during the copy",
+   "So the gyro bias is removed during the copy"
+  ],
+  "why": "A torn copy would pair this step's gyro with last step's accelerometer. A short critical section makes the copy atomic.",
+  "source": "13_Drone_Attitude slide 20 / overview.md §3 L13"
+ },
+ {
+  "id": "ef13-046",
+  "chapter": "Lesson 13 · Drone Attitude",
+  "topic": "Firmware",
+  "kind": "trap",
+  "q": "Measured with SysTick: which cost more CPU, the flight controller or the simulated IMU?",
+  "choices": [
+   "The simulated IMU: measure before you optimise",
+   "The flight controller, by a factor of about two",
+   "They cost exactly the same number of cycles",
+   "The OLED display, more than both put together"
+  ],
+  "why": "Gaussian noise and sin/cos with no FPU made world_sense() the most expensive part. Nobody would have guessed which line; a cycle count found it.",
+  "source": "13_Drone_Attitude slide 22 / overview.md §3 L13"
+ }
+]

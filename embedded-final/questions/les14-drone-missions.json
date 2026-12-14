@@ -1,0 +1,738 @@
+[
+ {
+  "id": "ef14-001",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Two tiers",
+  "kind": "concept",
+  "q": "Which jobs does the aircraft (C on the RTOS) own, rather than the Python ground station?",
+  "choices": [
+   "Estimation, control, flight modes and failsafes",
+   "The mission plan, the flight log and the score",
+   "Only the motor speeds; the ground does the rest",
+   "Drawing the map and choosing the next waypoint"
+  ],
+  "why": "The aircraft owns everything that must happen in time; the ground owns the mission, the log and the score.",
+  "source": "14_Drone_Missions slide 1 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-002",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Two tiers",
+  "kind": "concept",
+  "q": "The radio link to the ground station dies in mid-mission. What does the drone do?",
+  "choices": [
+   "Keeps flying and decides for itself",
+   "Stops in mid-air until the link returns",
+   "Switches off its motors to be safe",
+   "Waits for the ground to resend the stick"
+  ],
+  "why": "If the link dies the aircraft keeps flying and decides; the ground can only watch.",
+  "source": "14_Drone_Missions slide 1 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-003",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Two tiers",
+  "kind": "trap",
+  "q": "What does the ground station send to the drone?",
+  "choices": [
+   "Intentions, e.g. 'fly these points', 'come home'",
+   "Stick movements, 50 times a second over the link",
+   "The four motor speeds for every control step",
+   "Raw GPS fixes for the drone to fly toward"
+  ],
+  "why": "Rule: anything that must happen in time, or when nobody is listening, lives on the aircraft. So the ground sends intentions, never stick movements.",
+  "source": "14_Drone_Missions slide 1 / overview.md §3 L14",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef14-004",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Two tiers",
+  "kind": "concept",
+  "q": "Which rule decides whether a job belongs on the aircraft or on the ground?",
+  "choices": [
+   "If it must happen in time, or when nobody listens: aircraft",
+   "If it uses floating point maths: ground, since the M0+ is slow",
+   "If it needs more than 1 KB of RAM: ground, always",
+   "If a human wrote it in Python: aircraft, to be safe"
+  ],
+  "why": "Deadlines and independence from the link put estimation, control and failsafes on the aircraft.",
+  "source": "14_Drone_Missions slide 1 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-005",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Contract",
+  "kind": "trap",
+  "q": "In lesson 14, what does the flight computer command through actuators_t?",
+  "choices": [
+   "Tilt, thrust and yaw rate",
+   "The four motor speeds directly",
+   "A target GPS position in metres",
+   "The wheel speeds, left and right"
+  ],
+  "why": "Lesson 14 sits one level above lesson 13: it asks for tilt and thrust, and lesson 13's attitude loop (modelled as a lag) turns them into motor speeds.",
+  "source": "14_Drone_Missions slide 2 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-006",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Contract",
+  "kind": "concept",
+  "q": "Which of these is in lesson 14's sensors_t, as a real flight controller would get it?",
+  "choices": [
+   "A GPS fix that is already 200 ms old",
+   "The drone's true position from the simulator",
+   "The exact wind speed and direction right now",
+   "The true battery voltage with no noise on it"
+  ],
+  "why": "sensors_t carries acceleration, compass, barometer and a late GPS fix. The truth stays in the world.",
+  "source": "14_Drone_Missions slide 2 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-007",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Time-scale separation",
+  "kind": "concept",
+  "q": "Lesson 14 replaces lesson 13's whole attitude controller with a simple 80 ms lag. Why is that fair?",
+  "choices": [
+   "The inner loop is far faster than the outer: it is 'already there'",
+   "The attitude loop is not needed when the drone has a working GPS fix",
+   "An 80 ms lag is exactly what lesson 13's controller measured to be",
+   "The drone in lesson 14 is on a gimbal, so it cannot tilt at all"
+  ],
+  "why": "Time-scale separation: seen from a loop that reacts in seconds, a loop that settles in 80 ms is effectively instant.",
+  "source": "14_Drone_Missions slide 3 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-008",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Time-scale separation",
+  "kind": "concept",
+  "q": "Rule of thumb for loop speeds in a cascade:",
+  "choices": [
+   "Each loop 5-10× slower than the loop inside it",
+   "Each loop 5-10× faster than the loop inside it",
+   "All loops at the same rate, so they stay in step",
+   "The outer loop exactly 2× slower than the inner"
+  ],
+  "why": "Measured: above about 5× the inner lag hardly matters; near 1× position hold falls apart.",
+  "source": "14_Drone_Missions slide 3 / overview.md §4"
+ },
+ {
+  "id": "ef14-009",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Time-scale separation",
+  "kind": "trap",
+  "q": "What happens to position hold if the inner (attitude) loop is made almost as slow as the outer (velocity) loop?",
+  "choices": [
+   "The hold falls apart: the error grows several times",
+   "Nothing: only the outer loop's speed matters for hold",
+   "The hold gets better, because the loops stay in step",
+   "The drone holds well but uses more of its battery"
+  ],
+  "why": "Measured: at 0.6× the RMS error went from about 1 m to about 3.4 m. The abstraction breaks when the loops are not separated.",
+  "source": "14_Drone_Missions slide 3 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-010",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Physics",
+  "kind": "concept",
+  "q": "Why must a multirotor tilt to move sideways?",
+  "choices": [
+   "It can only push along its own axis",
+   "Its propellers are mounted at an angle",
+   "Tilting reduces the drag on its frame",
+   "The GPS only works when it is tilted"
+  ],
+  "why": "Thrust points out of the top; tilt it and part of it points sideways.",
+  "source": "14_Drone_Missions slide 4 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-011",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Physics",
+  "kind": "concept",
+  "q": "What does tilting 25° cost the drone?",
+  "choices": [
+   "Lift: the vertical thrust falls by 1 − cos 25° ≈ 9 %",
+   "Nothing, because the thrust vector stays the same",
+   "Speed: the drone flies 25 % slower than when level",
+   "Yaw control: it cannot turn while it is tilted"
+  ],
+  "why": "Part of the thrust now points sideways, so the altitude loop must make up the lost vertical share.",
+  "source": "14_Drone_Missions slide 4 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-012",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Physics",
+  "kind": "calc",
+  "q": "Drag is a = −0.35·(v − wind). To hover still in an 8 m/s wind, how much sideways push is needed?",
+  "choices": [
+   "2.8 m/s²",
+   "0.35 m/s²",
+   "8 m/s²",
+   "22.9 m/s²"
+  ],
+  "why": "Drag acts on speed relative to the air: 0.35 × 8 = 2.8 m/s² of permanent push into the wind.",
+  "source": "14_Drone_Missions slide 4 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-013",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Determinism",
+  "kind": "concept",
+  "q": "The wind has random gusts. Why is the same mission with the same seed a bit-identical flight?",
+  "choices": [
+   "The gusts come from xorshift32: same seed, same storm",
+   "The gusts are switched off whenever a mission runs",
+   "The GPS removes the gusts before the controller sees them",
+   "The gusts are read from a table recorded in a real flight"
+  ],
+  "why": "Deterministic on purpose: so if a number changes, your change did it, not luck.",
+  "source": "14_Drone_Missions slide 5 / overview.md §3 L14",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef14-014",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Battery",
+  "kind": "concept",
+  "q": "Battery drain in the model grows with thrust^1.5. What follows?",
+  "choices": [
+   "Climbing or leaning into wind costs more than hovering",
+   "Hovering costs the most, since the motors never get a rest",
+   "Battery use is the same however the drone is flown",
+   "Only the distance flown matters, not the thrust used"
+  ],
+  "why": "Rotor power grows faster than thrust, so a fast or windy mission drains more. The same mission used 23 % in 8 m/s wind vs 21 % in still air.",
+  "source": "14_Drone_Missions slide 6 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-015",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Battery",
+  "kind": "concept",
+  "q": "What do the two battery thresholds do?",
+  "choices": [
+   "BAT_LOW 25 % → return home; BAT_CRIT 10 % → land in place",
+   "BAT_LOW 25 % → land in place; BAT_CRIT 10 % → return home",
+   "BAT_LOW 25 % → warn only; BAT_CRIT 10 % → cut the motors",
+   "Both make the drone return home, at different speeds"
+  ],
+  "why": "Low battery means there is still time to fly home (RTL). Critical battery means land wherever you are.",
+  "source": "14_Drone_Missions slide 6, 18 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-016",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Sensors",
+  "kind": "concept",
+  "q": "What is wrong with the GPS in this lesson?",
+  "choices": [
+   "10 Hz, 200 ms late, and it wanders slowly",
+   "It drifts without limit, like an integrated gyro",
+   "It is fast but very biased toward the north",
+   "It only works while the drone is standing still"
+  ],
+  "why": "GPS does not drift without limit, but it is slow, late and wanders (0.65 m RMS).",
+  "source": "14_Drone_Missions slide 7 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-017",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Sensors",
+  "kind": "trap",
+  "q": "Why can no filter on board remove the GPS's slow wander?",
+  "choices": [
+   "Every GPS fix shares the error, so nothing shows it up",
+   "The filter runs too slowly on a chip with no FPU",
+   "The wander is too fast: it changes between two fixes",
+   "It can, if alpha and beta are tuned high enough"
+  ],
+  "why": "No filter can remove an error that every measurement shares. This is the 'blind' error (slide 14); survey drones carry RTK GPS for it.",
+  "source": "14_Drone_Missions slide 7, 14 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-018",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Sensors",
+  "kind": "concept",
+  "q": "Why does position from integrating the accelerometer drift?",
+  "choices": [
+   "It has a small bias, and integrating a bias grows",
+   "It is too slow, at only one sample per second",
+   "It measures position directly, but with an offset",
+   "It cannot sense motion while the drone is tilted"
+  ],
+  "why": "A 0.03 m/s² bias is already 1.5 m off after 10 s. Fast but drifting: so combine it with GPS.",
+  "source": "14_Drone_Missions slide 7, 8 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-019",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Estimation",
+  "kind": "concept",
+  "q": "How does the alpha-beta filter use the two position sensors?",
+  "choices": [
+   "Predict with the accelerometer every 20 ms; correct with GPS every 100 ms",
+   "Predict with the GPS every 20 ms; correct with the accelerometer at 10 Hz",
+   "Average the accelerometer and the GPS with equal weight at every step",
+   "Use the GPS alone, and the accelerometer only when the GPS is lost"
+  ],
+  "why": "Predict-then-correct with fixed gains: the fixed-gain cousin of the Kalman filter.",
+  "source": "14_Drone_Missions slide 8 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-020",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Estimation",
+  "kind": "concept",
+  "q": "In the alpha-beta filter, what do alpha and beta decide?",
+  "choices": [
+   "How much of each GPS surprise goes to position (α) and speed (β)",
+   "How much to trust the compass (α) and the barometer (β) in turn",
+   "The gyro's weight (α) and the accelerometer's weight (β) in tilt",
+   "The cruise speed (α) and the waypoint acceptance radius (β)"
+  ],
+  "why": "Turn them up and the estimate follows the GPS's jitter; turn them down and it follows the accelerometer's drift.",
+  "source": "14_Drone_Missions slide 8 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-021",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Estimation",
+  "kind": "trap",
+  "q": "A GPS fix arrives 200 ms late. What should the estimator compare it with?",
+  "choices": [
+   "The estimate from 200 ms ago, kept in a buffer",
+   "The estimate right now, since that is the newest",
+   "The previous GPS fix, to see how far it moved",
+   "The waypoint the drone is currently flying to"
+  ],
+  "why": "Delayed-state fusion. Comparing with now blames the GPS for the distance flown while the fix was 'in the post'.",
+  "source": "14_Drone_Missions slide 9 / overview.md §3 L14",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef14-022",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Estimation",
+  "kind": "calc",
+  "q": "The drone flies at 4 m/s and the GPS fix is 200 ms late. If the fix is compared with the estimate of NOW, how much wrong 'error' is blamed on the GPS?",
+  "choices": [
+   "About 0.8 m",
+   "About 0.2 m",
+   "About 4 m",
+   "About 20 m"
+  ],
+  "why": "Distance flown meanwhile = 4 m/s × 0.2 s = 0.8 m.",
+  "source": "14_Drone_Missions slide 9"
+ },
+ {
+  "id": "ef14-023",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Estimation",
+  "kind": "concept",
+  "q": "How is altitude estimated in lesson 14?",
+  "choices": [
+   "Complementary: accelerometer for fast, barometer for average",
+   "Barometer alone, because it has no delay and no noise in this model",
+   "GPS alone, because altitude changes too slowly to need a filter",
+   "Integrating the accelerometer twice, reset at every waypoint"
+  ],
+  "why": "Same idea as lesson 13: trust the fast sensor short-term and the slow one long-term.",
+  "source": "14_Drone_Missions slide 10 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-024",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Cascaded control",
+  "kind": "concept",
+  "q": "What is the order of the cascade in lesson 14?",
+  "choices": [
+   "Position → velocity setpoint → acceleration → tilt and thrust",
+   "Tilt → acceleration → velocity setpoint → position command",
+   "Velocity → position setpoint → tilt → motor speeds directly",
+   "Position → tilt → velocity setpoint → acceleration and thrust"
+  ],
+  "why": "Position error (KP_POS) gives a velocity setpoint; the velocity PI gives an acceleration; that becomes tilt + thrust for lesson 13's loops.",
+  "source": "14_Drone_Missions slide 11 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-025",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Cascaded control",
+  "kind": "trap",
+  "q": "The drone is very far from its target. Can the position error command a 60° lean?",
+  "choices": [
+   "No: every stage has a limit; tilt stops at 25°",
+   "Yes: a larger error always gives a larger lean",
+   "Yes, but only when the battery is above 25 %",
+   "No: the lean is fixed at 25° for every move"
+  ],
+  "why": "Each block has one job and one limit. No position error, however large, can command more than a 25° lean. Limits make the cascade safe.",
+  "source": "14_Drone_Missions slide 11 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-026",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Integral = wind gauge",
+  "kind": "trap",
+  "q": "With only a P velocity controller, where does the drone settle when holding position in a steady wind?",
+  "choices": [
+   "Downwind: it needs an error in order to lean",
+   "Exactly on the target, leaning into the wind",
+   "Upwind of the target, because it overshoots",
+   "It cannot hold at all and drifts away for good"
+  ],
+  "why": "A proportional controller can only lean if there is an error, so it sits downwind. Measured 1.26 m with KI_VEL = 0.",
+  "source": "14_Drone_Missions slide 13 / overview.md §3 L14",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef14-027",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Integral = wind gauge",
+  "kind": "concept",
+  "q": "Why is the velocity integral term called a 'wind gauge'?",
+  "choices": [
+   "Its value is the push that cancels the wind, so it reads the wind",
+   "It switches on only when the anemometer on the drone detects wind",
+   "It measures the battery drain, which grows with the wind speed",
+   "It counts how many gusts have hit the drone during the flight"
+  ],
+  "why": "With the integral the drone leans into the wind with no offset, and KI_VEL × integral = the drag to cancel; dividing by the drag coefficient reads the wind.",
+  "source": "14_Drone_Missions slide 13 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-028",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Seen, blind, true",
+  "kind": "trap",
+  "q": "The drone reports one error and is judged on another. Which is which?",
+  "choices": [
+   "Reports seen (estimate − setpoint); judged on true (truth − setpoint)",
+   "Reports true (truth − setpoint); judged on seen (estimate − setpoint)",
+   "Reports blind (truth − estimate); judged on seen (estimate − setpoint)",
+   "Reports and is judged on the same error, the seen error"
+  ],
+  "why": "It only knows its estimate, so it reports the seen error. A person on the ground sees the true error (practice problem P4).",
+  "source": "14_Drone_Missions slide 14 / overview.md §6 P4",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef14-029",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Seen, blind, true",
+  "kind": "concept",
+  "q": "The 'blind' error is truth − estimate. Who can fix it?",
+  "choices": [
+   "Better sensors, not tuning",
+   "Tuning the controller gains",
+   "A higher cruise speed",
+   "A smaller acceptance radius"
+  ],
+  "why": "Seen error: fixed by tuning. Blind error: what the estimator gets wrong; only better sensors help. True error: both.",
+  "source": "14_Drone_Missions slide 14 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-030",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Flight modes",
+  "kind": "concept",
+  "q": "Every flight mode change goes through enter(). What does it guarantee?",
+  "choices": [
+   "The change is logged and the new mode gets a defined setpoint",
+   "The motors are stopped for a moment before the new mode starts",
+   "The ground station must approve the change before it happens",
+   "The mission is cleared so the new mode starts from nothing"
+  ],
+  "why": "One state machine; enter() logs the reason ($EVT) and gives a defined 'stay here' setpoint, never whatever the last mode left behind.",
+  "source": "14_Drone_Missions slide 15 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-031",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Flight modes",
+  "kind": "concept",
+  "q": "What does RTL (return to launch) do?",
+  "choices": [
+   "Climbs to at least 10 m, flies home, lands on home",
+   "Lands where it is, then drives home along the ground",
+   "Flies home at its current height, then hovers there",
+   "Descends first to save battery, then flies home low"
+  ],
+  "why": "RTL never descends to go home: climb to at least 10 m, fly home, land on home rather than wherever it stopped.",
+  "source": "14_Drone_Missions slide 15 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-032",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Line following",
+  "kind": "concept",
+  "q": "Why does the drone follow the line between waypoints instead of just aiming at the next waypoint?",
+  "choices": [
+   "Splitting the error gives the cross-track correction its own budget",
+   "Aiming at the waypoint would make the drone fly too slowly to finish",
+   "The GPS can only measure the distance across the line, not along it",
+   "Following a line uses less battery, as the drone never needs to lean"
+  ],
+  "why": "Aiming at B limits the whole velocity to the cruise speed, starving the correction toward the line. Measured: smaller cross-track error.",
+  "source": "14_Drone_Missions slide 16 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-033",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Waypoints",
+  "kind": "trap",
+  "q": "When does a waypoint count as 'reached'?",
+  "choices": [
+   "When the estimate is within ACCEPT (1 m) of it",
+   "When the true position is within 1 m of it",
+   "When the GPS fix lands exactly on the point",
+   "When the ground station confirms the arrival"
+  ],
+  "why": "The drone only knows its estimate. So a waypoint can be 'reached' while truly missed by acceptance radius + blind error (1.7 m measured).",
+  "source": "14_Drone_Missions slide 17 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-034",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Failsafes",
+  "kind": "concept",
+  "q": "When are the failsafes checked?",
+  "choices": [
+   "Every 20 ms, before the mode logic",
+   "Only when the ground asks for a check",
+   "Once, before take-off, in the pre-arm",
+   "After the mode logic, if time is left"
+  ],
+  "why": "Failsafes outrank every command: checked every cycle before anything a human asked for, so no mode can skip them.",
+  "source": "14_Drone_Missions slide 18 / overview.md §3 L14",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef14-035",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Failsafes",
+  "kind": "trap",
+  "q": "Mid-mission the battery drops to 9 % while the drone is inside the fence. What happens?",
+  "choices": [
+   "LAND in place: critical battery is checked first",
+   "RTL: fly home first, then land there safely",
+   "Continue the mission, since the fence is fine",
+   "Hover in place until the ground station decides"
+  ],
+  "why": "At 9 % a trip home is the wrong answer. Critical battery is checked first and returns before the RTL rules.",
+  "source": "14_Drone_Missions slide 18 / overview.md §3 L14",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef14-036",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Failsafes",
+  "kind": "concept",
+  "q": "Which events send the drone into RTL (return to launch)?",
+  "choices": [
+   "Low battery (25 %) or breaking the fence",
+   "Critical battery (10 %) or a lost GPS fix",
+   "Any new mission uploaded from the ground",
+   "Reaching the last waypoint of a mission"
+  ],
+  "why": "Low battery or a fence break → RTL. Critical battery → LAND in place.",
+  "source": "14_Drone_Missions slide 18 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-037",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Pre-flight checks",
+  "kind": "concept",
+  "q": "A mission has a waypoint 60 m out and the fence is 50 m. What happens at $MISSION,START?",
+  "choices": [
+   "It is refused on the ground with ERR,FENCE",
+   "The drone flies it and RTLs at the fence",
+   "The drone skips that waypoint and goes on",
+   "The fence is moved out to 60 m to fit it"
+  ],
+  "why": "fc_mission_start() checks every waypoint first. A mission that would break the fence is refused before take-off.",
+  "source": "14_Drone_Missions slide 19 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-038",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Pre-flight checks",
+  "kind": "concept",
+  "q": "What do the pre-arm checks require before the drone will arm?",
+  "choices": [
+   "1 s of GPS fixes and enough battery",
+   "A level drone and the throttle at zero",
+   "A mission of at least five waypoints",
+   "A link to the ground station for 10 s"
+  ],
+  "why": "Arming needs one second of GPS (10 fixes) and a battery above BAT_LOW + 5. Press A too soon after reset: PREARM.",
+  "source": "14_Drone_Missions slide 19 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-039",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "MAVLink-lite",
+  "kind": "concept",
+  "q": "How are positions sent on the MAVLink-lite link?",
+  "choices": [
+   "As integer decimetres; no floats on the wire",
+   "As floats in metres, printed with six decimals",
+   "As raw GPS latitude and longitude in degrees",
+   "As binary doubles inside a CRC-16 packet"
+  ],
+  "why": "Printable $... frames, positions as integer decimetres from home. Real MAVLink also sends local positions as integers.",
+  "source": "14_Drone_Missions slide 20 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-040",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "MAVLink-lite",
+  "kind": "concept",
+  "q": "The upload has no handshake. How does the host make sure a waypoint arrived?",
+  "choices": [
+   "It waits for $ACK and resends up to 3 times",
+   "It sends every frame twice and hopes for the best",
+   "The drone asks for each item, as in real MAVLink",
+   "It reads the waypoint back from the drone's OLED"
+  ],
+  "why": "Simpler than MAVLink's vehicle-driven handshake, and fine on a wire that rarely drops a line.",
+  "source": "14_Drone_Missions slide 20 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-041",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Parser",
+  "kind": "trap",
+  "q": "A frame arrives with a VALID checksum. What does that tell the parser?",
+  "choices": [
+   "Only that it is undamaged, not that it's sensible",
+   "That it is both undamaged and safe to act on",
+   "That it came from the real ground station",
+   "Nothing; the checksum is skipped for short frames"
+  ],
+  "why": "The parser still checks length, field count, strict numbers and range. 'A valid checksum means only undamaged, not sensible.'",
+  "source": "14_Drone_Missions slide 21 / overview.md §3 L14",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef14-042",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Parser",
+  "kind": "concept",
+  "q": "A frame body is longer than the parser allows. What does the parser do?",
+  "choices": [
+   "Refuses it, never truncates it",
+   "Cuts it to fit and then uses it",
+   "Keeps the first fields it can read",
+   "Waits for the rest of the frame"
+  ],
+  "why": "A body over 63 bytes is refused, never truncated. A truncated command could be a different, valid-looking command.",
+  "source": "14_Drone_Missions slide 21 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-043",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Parser",
+  "kind": "concept",
+  "q": "The parser receives the number field \"12abc\". What does it do?",
+  "choices": [
+   "Refuses the frame: strict numbers only",
+   "Reads it as 12 and ignores the letters",
+   "Reads it as 0, the default for bad input",
+   "Reads it as hex, since it has letters"
+  ],
+  "why": "Every number is parsed strictly: '12abc' is not 12. The parser trusts nothing.",
+  "source": "14_Drone_Missions slide 21 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-044",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Scoring",
+  "kind": "concept",
+  "q": "Why does mission.py score a flight using the $TRU frames?",
+  "choices": [
+   "They are the simulator's truth: a flight is judged on where it went",
+   "They are sent more often than $POS, so the score is more precise",
+   "They have a stronger checksum, so they cannot be faked by a student",
+   "They are the only frames that carry the battery level of the drone"
+  ],
+  "why": "$TRU is the truth no real drone could send. The drone reports what it believes ($POS); it is judged on what happened.",
+  "source": "14_Drone_Missions slide 22 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-045",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Tasks and locks",
+  "kind": "concept",
+  "q": "Which of lesson 14's five tasks has the highest priority, and why?",
+  "choices": [
+   "world: the physics must never stall for a busy display",
+   "ctl: the controller decides everything, so it goes first",
+   "link: incoming commands must be read before anything",
+   "ui: the pilot must always see the current state"
+  ],
+  "why": "On a real drone the 'world' is reality and it does not wait either.",
+  "source": "14_Drone_Missions slide 23 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-046",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Tasks and locks",
+  "kind": "concept",
+  "q": "The link task holds two locks. How does the design avoid deadlock?",
+  "choices": [
+   "One lock order: always fc_lock, then world_lock",
+   "It holds each lock for less than one millisecond",
+   "It turns interrupts off while it holds both locks",
+   "It never needs a lock, since it runs on its own"
+  ],
+  "why": "If every task takes the locks in the same order, no cycle of waiting can form (lesson 07).",
+  "source": "14_Drone_Missions slide 23 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-047",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "Tasks and locks",
+  "kind": "concept",
+  "q": "The ui task needs the flight state to draw a 25 ms screen. What does it do?",
+  "choices": [
+   "Copies a view under the lock, then draws with it released",
+   "Holds the lock for the whole draw so nothing changes",
+   "Reads the state with no lock, because it only reads",
+   "Asks the ctl task to draw the screen on its own behalf"
+  ],
+  "why": "'Copy, then work': the copy takes microseconds; the slow I²C flush runs with no lock held, so ctl is never blocked by it.",
+  "source": "14_Drone_Missions slide 23 / overview.md §3 L14"
+ },
+ {
+  "id": "ef14-048",
+  "chapter": "Lesson 14 · Drone Missions",
+  "topic": "No FPU",
+  "kind": "concept",
+  "q": "The Cortex-M0+ has no FPU. What does that mean for a float multiply?",
+  "choices": [
+   "Each float operation is a slow library call",
+   "Floats cannot be used in the code at all",
+   "Floats are rounded to whole numbers silently",
+   "The compiler moves them to the PC host side"
+  ],
+  "why": "Every float + and * becomes a call into the soft-float library, so per-step cost must be measured.",
+  "source": "14_Drone_Missions slide 26 / overview.md §3 L14"
+ }
+]

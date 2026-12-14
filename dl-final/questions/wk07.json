@@ -1,0 +1,930 @@
+[
+ {
+  "id": "df07-001",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Five parts of an MDP",
+  "kind": "concept",
+  "q": "Which list names the parts of an MDP as the study guide gives them?",
+  "choices": [
+   "States, actions, transitions P, rewards, discount γ",
+   "States, actions, policy π, value V, discount γ",
+   "Observations, actions, critic, actor, reward",
+   "States, actions, rewards, episodes, learning rate α"
+  ],
+  "why": "An MDP is the written-down problem: S, A, P, R and γ (the deck adds the start distribution ρ0). The policy and the value are what you solve for, not parts of the problem.",
+  "source": "overview.md week 7 · practice Q1",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-002",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Constant reward for ever",
+  "kind": "calc",
+  "q": "Every step pays reward 1 for ever, and γ = 0.9. What is the return G?",
+  "choices": [
+   "10",
+   "9",
+   "0.9",
+   "1.9"
+  ],
+  "why": "G = r/(1 − γ) = 1/(1 − 0.9) = 1/0.1 = 10. The geometric series 1 + 0.9 + 0.81 + … sums to 10.",
+  "source": "overview.md week 7 · practice Q2",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-003",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Effective horizon in seconds",
+  "kind": "calc",
+  "q": "γ = 0.99 and the robot decides 50 times per second. How far ahead does it effectively look?",
+  "choices": [
+   "2 seconds",
+   "0.2 seconds",
+   "20 seconds",
+   "1 second"
+  ],
+  "why": "H = 1/(1 − γ) = 100 decisions; 100 decisions ÷ 50 per second = 2 s (about three footsteps).",
+  "source": "overview.md week 7 · practice Q3",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-004",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Target when time ran out",
+  "kind": "calc",
+  "q": "Last step: r = 1, γ = 0.9, V(s') = 10, and the episode ended because the 10 s clock ran out. What is the learning target y?",
+  "choices": [
+   "10",
+   "1",
+   "9",
+   "11"
+  ],
+  "why": "Truncated is not terminated, so keep the future: y = r + γV(s') = 1 + 0.9 × 10 = 10.",
+  "source": "overview.md week 7 · practice Q4a",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-005",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Target when the robot fell",
+  "kind": "calc",
+  "q": "Last step: r = 1, γ = 0.9, V(s') = 10, and the episode ended because the robot fell. What is the learning target y?",
+  "choices": [
+   "1",
+   "10",
+   "9",
+   "0"
+  ],
+  "why": "Terminated means no future reward: (1 − terminated) = 0, so y = r = 1. The reward of the last step itself still counts.",
+  "source": "overview.md week 7 · practice Q4b",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-006",
+  "chapter": "Week 7 · The MDP",
+  "topic": "42 observed vs 71 state numbers",
+  "kind": "concept",
+  "q": "Why does the G1 policy observe only 42 numbers when the full state has 71?",
+  "choices": [
+   "Only what real sensors measure is observed; position and height have no sensor",
+   "The other 29 numbers are the arm and waist joints, which are frozen and never move",
+   "42 numbers is the largest input a 50 Hz neural network can evaluate in time",
+   "The 29 missing numbers are redundant copies of the joint angles in qpos"
+  ],
+  "why": "Observation design follows week 6: only what a real robot can measure (tilt, gyro, leg angles and speeds, last action). Position, height and base velocity have no sensor.",
+  "source": "overview.md week 7 · practice Q5",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-007",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Residual actions",
+  "kind": "concept",
+  "q": "Why are the G1's actions small changes (residuals) added to a standing pose instead of raw joint angles?",
+  "choices": [
+   "So the zero action already stands, and learning starts from a pose that works",
+   "So the action space becomes discrete, which Q-learning tables need for argmax",
+   "So the servos can be switched off and the policy outputs torques directly",
+   "So the robot can never reach the joint limits, whatever the policy outputs"
+  ],
+  "why": "target = q_nom + κ·a. An untrained policy outputs about zero, which means it starts by standing in a sensible crouch instead of flailing.",
+  "source": "overview.md week 7 · practice Q6",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-008",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Baselines: do nothing vs random",
+  "kind": "number",
+  "q": "Over one 10 s episode in G1WalkEnv, roughly what total reward do 'stand still' and 'random actions' earn?",
+  "choices": [
+   "Standing about 774; random about 26, falling in under 1 s",
+   "Standing about 155; random about 26, falling in under 1 s",
+   "Standing about 774; random about 250, falling after 5 s",
+   "Standing about 1250; random about 774, never falling"
+  ],
+  "why": "Hold-the-crouch survives all 500 steps for 774 (500 × ~1.55). Uniform random falls in about 0.66 s for ~26. Measure both baselines before training anything.",
+  "source": "overview.md week 7 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-009",
+  "chapter": "Week 7 · The MDP",
+  "topic": "When an episode terminates",
+  "kind": "number",
+  "q": "In G1WalkEnv, which condition ends an episode as 'terminated' (fell)?",
+  "choices": [
+   "Pelvis below 0.5 m, or tilted more than 44°",
+   "Pelvis below 0.7 m, or tilted more than 15°",
+   "Pelvis below 0.5 m, or after 10 s of time",
+   "Any foot leaving the floor for over 0.2 s"
+  ],
+  "why": "Fall = pelvis under 0.5 m or tilt over 44° (the code tests sin θ > 0.7). The 10 s limit is truncation, not termination.",
+  "source": "overview.md week 7 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-010",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Value iteration rediscovers the capture point",
+  "kind": "number",
+  "q": "On the small balance MDP, what did value iteration's π* turn out to save?",
+  "choices": [
+   "Exactly the states week 4's capture point says can be saved, about 32 %",
+   "Every state on the grid, because π* always finds some saving action",
+   "Roughly half of the states that week 4's capture point says can be saved",
+   "Only states with zero CoM speed, because π* cannot plan ahead"
+  ],
+  "why": "Nobody told it about week 4, yet the saved set equals the capture region (32.3 % = 32.3 %, 100 % agreement). π* is almost bang-bang: heel or toe.",
+  "source": "overview.md week 7 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-011",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Week 4 walker inside the env",
+  "kind": "number",
+  "q": "What happened to week 4's analytic walker when run inside G1WalkEnv at the default settings?",
+  "choices": [
+   "It fell: the action range was too small and 50 Hz too slow",
+   "It walked 1 m, as well as it did at 500 Hz with no limit",
+   "It fell: the reward punished it for walking faster than 0.5 m/s",
+   "It stood still, because residual actions start at exactly zero"
+  ],
+  "why": "At κ = 0.3 a third of its actions were clipped; at κ = 1.0 and 50 Hz it still fell. Only κ = 1.0 with ≥ 100 Hz walked (1.05 m).",
+  "source": "overview.md week 7 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-012",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Treating time-out as a fall",
+  "kind": "trap",
+  "q": "A learner writes done = terminated or truncated and uses y = r + γ(1 − done)V(s'). What does the robot learn?",
+  "choices": [
+   "That standing late in an episode is worth almost nothing",
+   "That falling is survivable, so it takes bigger risks",
+   "Nothing changes: truncation and termination are the same",
+   "That the alive bonus is paid twice on the final step"
+  ],
+  "why": "The last standing step gets the target 'r and nothing after' (~1.6 instead of ~150). The same crouch at 2 s and 9.9 s gets wildly different targets; standing late looks worthless.",
+  "source": "overview.md week 7 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-013",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Comparing returns across control rates",
+  "kind": "trap",
+  "q": "The same walk is run at 100 Hz and at 250 Hz control. The 250 Hz run scores 2.5× the return. What does that show?",
+  "choices": [
+   "Nothing: the 250 Hz episode simply has 2.5× as many reward steps",
+   "The 250 Hz controller walks 2.5× better, so faster control is better",
+   "The reward is broken, since return should never depend on the rate",
+   "The 100 Hz controller must have fallen partway through the episode"
+  ],
+  "why": "Return ≈ mean reward × number of steps. More decisions per second means more steps for the same walk. Compare distance, time upright or speed instead.",
+  "source": "overview.md week 7 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-014",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Action range limits learning",
+  "kind": "trap",
+  "q": "A good behaviour needs servo targets outside the allowed action range. What can a learning algorithm do?",
+  "choices": [
+   "Nothing: the behaviour does not exist in the problem as written",
+   "Find it eventually, given enough samples and a large enough network",
+   "Find it only if the reward is shaped to point towards it",
+   "Find it if the discount γ is raised close enough to 1"
+  ],
+  "why": "The action space defines the set of reachable behaviours. A solution outside it is not hard to find; it is absent, and the learning curve just plateaus.",
+  "source": "overview.md week 7 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-015",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Return definition",
+  "kind": "concept",
+  "q": "Which expression is the discounted return G from the first step?",
+  "choices": [
+   "r₁ + γr₂ + γ²r₃ + …",
+   "r₁ + r₂ + r₃ + … (no γ)",
+   "γ(r₁ + r₂ + r₃ + …)",
+   "r₁ + γr₂ + 2γr₃ + …"
+  ],
+  "why": "Each later reward is shrunk by one more factor of γ: G = Σ γᵏ r_{k+1}.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-016",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Finite discounted sum",
+  "kind": "calc",
+  "q": "Rewards are 2, 0, 4 and then the episode ends. With γ = 0.5, what is the return?",
+  "choices": [
+   "3",
+   "6",
+   "4",
+   "2.5"
+  ],
+  "why": "G = 2 + 0.5 × 0 + 0.25 × 4 = 2 + 0 + 1 = 3.",
+  "source": "week07 deck (slides.qmd) · the return"
+ },
+ {
+  "id": "df07-017",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Discounted sum, three ones",
+  "kind": "calc",
+  "q": "Three steps each pay 1, then the episode ends. With γ = 0.5, what is G?",
+  "choices": [
+   "1.75",
+   "3.00",
+   "1.50",
+   "2.25"
+  ],
+  "why": "1 + 0.5 + 0.25 = 1.75. Without discounting it would be 3.",
+  "source": "week07 deck (slides.qmd) · the return"
+ },
+ {
+  "id": "df07-018",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Constant reward, another γ",
+  "kind": "calc",
+  "q": "A reward of 2 every step for ever, with γ = 0.95. What is G?",
+  "choices": [
+   "40",
+   "20",
+   "38",
+   "1.9"
+  ],
+  "why": "G = r/(1 − γ) = 2/0.05 = 40.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-019",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Horizon at γ = 0.9",
+  "kind": "calc",
+  "q": "At 50 decisions per second, what is the effective horizon for γ = 0.9?",
+  "choices": [
+   "10 decisions, 0.2 s",
+   "90 decisions, 1.8 s",
+   "100 decisions, 2 s",
+   "9 decisions, 0.18 s"
+  ],
+  "why": "H = 1/(1 − 0.9) = 10 decisions = 0.2 s, less than one footstep: too short to notice a fall coming.",
+  "source": "week07 deck (slides.qmd) · effective horizon"
+ },
+ {
+  "id": "df07-020",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Same γ, faster control",
+  "kind": "trap",
+  "q": "γ = 0.99 gives a 2 s horizon at 50 Hz. What horizon does the same γ give at 500 Hz?",
+  "choices": [
+   "0.2 s",
+   "2 s",
+   "20 s",
+   "0.02 s"
+  ],
+  "why": "H is still 100 decisions, but a decision is now 2 ms: 100 × 0.002 = 0.2 s. The same γ means a different time at a different rate.",
+  "source": "week07 deck (slides.qmd) · the weights, drawn"
+ },
+ {
+  "id": "df07-021",
+  "chapter": "Week 7 · The MDP",
+  "topic": "γ for a 2 s horizon at 100 Hz",
+  "kind": "calc",
+  "q": "Which γ gives an effective horizon of 2 s at 100 decisions per second?",
+  "choices": [
+   "0.995",
+   "0.99",
+   "0.98",
+   "0.999"
+  ],
+  "why": "2 s × 100 Hz = 200 decisions = 1/(1 − γ), so 1 − γ = 0.005 and γ = 0.995.",
+  "source": "week07 deck (slides.qmd) · exercise 7"
+ },
+ {
+  "id": "df07-022",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Horizon at γ = 0.98",
+  "kind": "calc",
+  "q": "At 50 Hz, what is the effective horizon for γ = 0.98?",
+  "choices": [
+   "50 decisions, 1 s",
+   "98 decisions, 1.96 s",
+   "20 decisions, 0.4 s",
+   "100 decisions, 2 s"
+  ],
+  "why": "H = 1/0.02 = 50 decisions; at 0.02 s each that is 1 s.",
+  "source": "week07 deck (slides.qmd) · exercise 7"
+ },
+ {
+  "id": "df07-023",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Why discount",
+  "kind": "concept",
+  "q": "Which is NOT one of the reasons the deck gives for using γ < 1?",
+  "choices": [
+   "It makes the policy deterministic instead of random",
+   "It keeps the sum finite for a robot that stands for ever",
+   "It makes nearer consequences count more than distant ones",
+   "It sets how far ahead the learner has to look"
+  ],
+  "why": "Discounting keeps the return finite, weights near consequences more, and sets the horizon. It has nothing to do with whether the policy is random.",
+  "source": "week07 deck (slides.qmd) · why discount at all?"
+ },
+ {
+  "id": "df07-024",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Value V(s)",
+  "kind": "concept",
+  "q": "What does the value V(s) mean?",
+  "choices": [
+   "The total reward you expect from state s onward",
+   "The reward you get for the single next step from s",
+   "The probability that the robot falls from state s",
+   "How many steps remain before the episode ends"
+  ],
+  "why": "V(s) is the expected return from s, following the policy. It depends on the policy: the same crouch is worth ~155 to 'hold still' and much less to random.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-025",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Bellman equation in words",
+  "kind": "concept",
+  "q": "Which sentence states the Bellman equation V(s) = r + γV(s')?",
+  "choices": [
+   "Value here = reward now + discounted value of where you land",
+   "Value here = average of all rewards until the episode ends",
+   "Value here = best reward available from any action right now",
+   "Value here = reward now minus the value of the previous state"
+  ],
+  "why": "One step of experience relates two values. This is the most important idea of the week.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-026",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Bellman one-step calc",
+  "kind": "calc",
+  "q": "r = 2, γ = 0.5, and V(s') = 6. Using V(s) = r + γV(s'), what is V(s)?",
+  "choices": [
+   "5",
+   "8",
+   "4",
+   "3"
+  ],
+  "why": "V(s) = 2 + 0.5 × 6 = 2 + 3 = 5.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-027",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Q(s,a) meaning",
+  "kind": "concept",
+  "q": "What is Q(s, a)?",
+  "choices": [
+   "The value of doing a in s, then acting well afterwards",
+   "The value of doing a in s, then acting at random after",
+   "The probability that the policy picks a in state s",
+   "The immediate reward of doing a in s, nothing after"
+  ],
+  "why": "Q*(s,a) = R(s,a) + γ Σ P(s'|s,a) V*(s'). The best policy picks the action with the largest Q.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-028",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Best action from Q",
+  "kind": "calc",
+  "q": "In state s, Q(s, heel) = 4.1, Q(s, middle) = 3.8, Q(s, toe) = 4.5. What does the optimal policy do?",
+  "choices": [
+   "Toe, the largest Q",
+   "Heel, the first listed",
+   "Middle, the safest compromise",
+   "A random one of the three"
+  ],
+  "why": "π*(s) = argmax_a Q*(s,a). Here that is toe (4.5).",
+  "source": "week07 deck (slides.qmd) · optimality equation"
+ },
+ {
+  "id": "df07-029",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Value iteration needs",
+  "kind": "concept",
+  "q": "What does value iteration need that Q-learning does not?",
+  "choices": [
+   "The full table of transitions P",
+   "A learning rate α to average samples",
+   "An ε-greedy exploration rule",
+   "Episodes run in the simulator"
+  ],
+  "why": "Value iteration applies the Bellman optimality equation with P written out as a table. Q-learning replaces the sum over P with one sampled next state.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-030",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Value iteration procedure",
+  "kind": "concept",
+  "q": "How does value iteration compute V*?",
+  "choices": [
+   "Start at V = 0 and apply the Bellman max update until it stops changing",
+   "Run many episodes and average the returns observed from every state visited",
+   "Start at a random policy and follow its gradient until it converges",
+   "Fit a network to the rewards seen so far and read V off the fit"
+  ],
+  "why": "Each sweep applies V(s) ← max_a [R + γ Σ P V] to every state. It is exact and needs no episodes, only the tables P and R.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-031",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Value iteration convergence rate",
+  "kind": "number",
+  "q": "On the balance MDP with γ = 0.99, how does the error shrink per value-iteration sweep?",
+  "choices": [
+   "By a factor γ = 0.99 per sweep",
+   "By half per sweep, whatever γ is",
+   "By a factor of 1 − γ = 0.01 per sweep",
+   "It does not shrink: it oscillates"
+  ],
+  "why": "Value iteration is a contraction: each sweep multiplies the remaining error by γ. Measured ratio 0.9900; 1376 sweeps at γ = 0.99, about 130 at γ = 0.9.",
+  "source": "week07 deck (slides.qmd) · value iteration"
+ },
+ {
+  "id": "df07-032",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Learning target formula",
+  "kind": "concept",
+  "q": "Which target handles the end of an episode correctly?",
+  "choices": [
+   "y = r + γ(1 − terminated)V(s')",
+   "y = r + γ(1 − truncated)V(s')",
+   "y = r + γ(1 − done)V(s')",
+   "y = r + γV(s'), on every step"
+  ],
+  "why": "Only a real end (a fall) kills the future term. Truncation (time out) does not appear in the formula.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-033",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Terminated vs truncated",
+  "kind": "concept",
+  "q": "In G1WalkEnv, what do 'terminated' and 'truncated' mean?",
+  "choices": [
+   "Terminated: the robot fell. Truncated: the 10 s ran out",
+   "Terminated: the 10 s ran out. Truncated: the robot fell",
+   "Both mean the robot fell, with different severities",
+   "Terminated: the action was clipped. Truncated: it fell"
+  ],
+  "why": "terminated = the task itself is over (fall, no future reward). truncated = we stopped watching; the robot could have kept earning.",
+  "source": "overview.md week 7 · key formulas"
+ },
+ {
+  "id": "df07-034",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Bootstrapping past a fall",
+  "kind": "trap",
+  "q": "What goes wrong if the learner keeps the γV(s') term after a real fall?",
+  "choices": [
+   "It learns that falling is survivable",
+   "It learns that standing late is worthless",
+   "Nothing: V(fallen) is already zero",
+   "The return becomes infinite"
+  ],
+  "why": "Bootstrapping past a termination is the reverse bug: it tells the critic a fallen robot still has future reward.",
+  "source": "week07 deck (slides.qmd) · the bug, drawn"
+ },
+ {
+  "id": "df07-035",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Bootstrapping meaning",
+  "kind": "concept",
+  "q": "In y = r + γV(s'), why is using V(s') called bootstrapping?",
+  "choices": [
+   "Its own current estimate stands in for all the later rewards",
+   "It resamples the episode many times to estimate the variance",
+   "It restarts the simulator from s' to measure the true value",
+   "It copies a value table from an expert and starts from there"
+  ],
+  "why": "Only r is measured; V(s') is our current guess. That lets learning happen after every step instead of every episode.",
+  "source": "week07 deck (slides.qmd) · bootstrapping"
+ },
+ {
+  "id": "df07-036",
+  "chapter": "Week 7 · The MDP",
+  "topic": "State size",
+  "kind": "number",
+  "q": "How many numbers make up the G1's full simulator state in G1WalkEnv?",
+  "choices": [
+   "71 = 36 qpos + 35 qvel",
+   "42 = what the sensors measure",
+   "29 = one per actuator",
+   "12 = one per leg joint"
+  ],
+  "why": "nq + nv = 36 + 35 = 71. The policy only observes 42 of them.",
+  "source": "overview.md week 7 · big idea"
+ },
+ {
+  "id": "df07-037",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Observation breakdown",
+  "kind": "number",
+  "q": "How do the 42 observed numbers break down?",
+  "choices": [
+   "Gravity 3, gyro 3, 12 leg angles, 12 leg speeds, 12 previous actions",
+   "Position 3, gravity 3, 12 leg angles, 12 leg speeds, 12 torques",
+   "Gravity 3, gyro 3, 18 joint angles, 18 joint speeds (arms included)",
+   "Gravity 3, height 1, gyro 3, 12 angles, 12 speeds, 11 contacts"
+  ],
+  "why": "3 + 3 + 12 + 12 + 12 = 42. The previous action is the cheapest memory there is.",
+  "source": "week07 deck (slides.qmd) · the environment"
+ },
+ {
+  "id": "df07-038",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Action size",
+  "kind": "number",
+  "q": "What is the G1WalkEnv action?",
+  "choices": [
+   "12 numbers in [−1, 1], one per leg joint",
+   "29 numbers in [−1, 1], one per actuator",
+   "12 joint torques in newton-metres",
+   "42 numbers, one per observation slot"
+  ],
+  "why": "Twelve leg residuals; arms and waist are frozen at the crouch.",
+  "source": "overview.md week 7 · big idea"
+ },
+ {
+  "id": "df07-039",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Residual action calc",
+  "kind": "calc",
+  "q": "κ = 0.3 rad. For a joint whose crouch angle is 0.70 rad, the policy outputs a = 0.5. What servo target is sent?",
+  "choices": [
+   "0.85 rad",
+   "1.20 rad",
+   "0.70 rad",
+   "0.55 rad"
+  ],
+  "why": "target = q_nom + κ·a = 0.70 + 0.3 × 0.5 = 0.85 rad.",
+  "source": "week07 deck (slides.qmd) · residual actions"
+ },
+ {
+  "id": "df07-040",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Decimation",
+  "kind": "calc",
+  "q": "Physics runs at 500 Hz (dt = 0.002 s) and the policy at 50 Hz. How many physics steps per decision?",
+  "choices": [
+   "10",
+   "5",
+   "50",
+   "25"
+  ],
+  "why": "N = round(1/(50 × 0.002)) = 10, so one decision every 20 ms.",
+  "source": "overview.md week 7 · three design choices"
+ },
+ {
+  "id": "df07-041",
+  "chapter": "Week 7 · The MDP",
+  "topic": "200 Hz is really 250 Hz",
+  "kind": "trap",
+  "q": "The env is asked for 200 Hz control over 500 Hz physics. What rate does it actually run?",
+  "choices": [
+   "250 Hz, because round(2.5) gives 2 physics steps",
+   "200 Hz exactly, as the code asked for",
+   "166 Hz, because round(2.5) gives 3 physics steps",
+   "500 Hz, because 2.5 is rounded down to 1"
+  ],
+  "why": "Python rounds halves to even: round(2.5) = 2, so 2 × 2 ms = 4 ms per decision = 250 Hz.",
+  "source": "week07 deck (slides.qmd) · decimation"
+ },
+ {
+  "id": "df07-042",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Why 50 Hz",
+  "kind": "concept",
+  "q": "Which is a reason the policy decides at 50 Hz rather than 500 Hz?",
+  "choices": [
+   "A leg cannot move much in 2 ms, so deciding that often is wasted",
+   "MuJoCo cannot step physics faster than 50 times per second",
+   "At 500 Hz the servos would switch off between decisions",
+   "50 Hz is the rate the Bellman equation requires to hold exactly"
+  ],
+  "why": "Fewer decisions means less compute and an easier credit assignment; the PD servos still run at 500 Hz underneath.",
+  "source": "overview.md week 7 · three design choices"
+ },
+ {
+  "id": "df07-043",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Discount for G1WalkEnv",
+  "kind": "number",
+  "q": "Which discount does the G1 environment use for weeks 8–9?",
+  "choices": [
+   "0.99",
+   "0.9",
+   "0.999",
+   "0.5"
+  ],
+  "why": "γ = 0.99: a 100-decision, 2 s horizon at 50 Hz.",
+  "source": "overview.md week 7 · big idea"
+ },
+ {
+  "id": "df07-044",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Transition is MuJoCo",
+  "kind": "concept",
+  "q": "In G1WalkEnv, what plays the role of the transition P(s'|s,a)?",
+  "choices": [
+   "MuJoCo itself: ten mj_step calls",
+   "A table written out by hand",
+   "A neural network trained on data",
+   "The reward function R(s,a)"
+  ],
+  "why": "P is the one piece never written down. env.step(a) is the transition. MuJoCo is deterministic, so P puts probability 1 on one s'.",
+  "source": "overview.md week 7 · big idea"
+ },
+ {
+  "id": "df07-045",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Start distribution",
+  "kind": "concept",
+  "q": "Where does the randomness in G1WalkEnv come from, given MuJoCo is deterministic?",
+  "choices": [
+   "The start distribution ρ0 and, later, the policy",
+   "MuJoCo's contact solver, which adds random noise",
+   "The reward function, which is sampled",
+   "The discount γ, which is drawn each episode"
+  ],
+  "why": "ρ0 starts from the crouch with each leg joint ± 0.02 rad; stochastic policies add the rest.",
+  "source": "week07 deck (slides.qmd) · six pieces"
+ },
+ {
+  "id": "df07-046",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Markov, honestly",
+  "kind": "concept",
+  "q": "Is the G1's 42-number observation Markov?",
+  "choices": [
+   "No: it lacks position, height and base speed (a POMDP)",
+   "Yes: it contains every number MuJoCo needs to step",
+   "Yes: adding the previous action makes it exactly Markov",
+   "No: but only because the reward is computed from it"
+  ],
+  "why": "The 71-number state is Markov; the observation is not. The previous action is added as a short memory to paper over it.",
+  "source": "week07 deck (slides.qmd) · Markov, honestly"
+ },
+ {
+  "id": "df07-047",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Two numbers called return",
+  "kind": "trap",
+  "q": "For the hold-the-crouch episode, the lab prints 774 and the algorithm maximises about 152. Why two numbers?",
+  "choices": [
+   "774 is the plain sum; 152 is the discounted sum with γ = 0.99",
+   "774 includes the alive bonus; 152 leaves the alive bonus out",
+   "774 is over 10 s; 152 is over only the first 2 s of the episode",
+   "152 is the random baseline; 774 is the standing baseline"
+  ],
+  "why": "Both are called 'return'. Labs print Σr = 774; the learner maximises Σγᵗr = 152.5 (close to 1.55/0.01 = 155).",
+  "source": "week07 deck (slides.qmd) · reading the episode's return"
+ },
+ {
+  "id": "df07-048",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Where R chooses the policy",
+  "kind": "concept",
+  "q": "In value iteration, where does the reward actually pick the action?",
+  "choices": [
+   "In the argmax over Q*(s,a)",
+   "In the sum over landing states s'",
+   "In the start distribution ρ0",
+   "In the termination test"
+  ],
+  "why": "π*(s) = argmax_a Q*(s,a). Change R or γ and π* changes.",
+  "source": "week07 deck (slides.qmd) · optimality equation"
+ },
+ {
+  "id": "df07-049",
+  "chapter": "Week 7 · The MDP",
+  "topic": "γ too small on the balance MDP",
+  "kind": "number",
+  "q": "On the balance MDP, what happens to the share of grid states π* saves as γ drops from 0.9 to 0.7?",
+  "choices": [
+   "It collapses, from about 32 % to almost nothing",
+   "It rises, because short horizons react faster",
+   "It stays at 32 % for every value of γ below 1",
+   "It doubles, as the effort penalty matters less"
+  ],
+  "why": "γ 0.9 saves 31.8 %, 0.8 saves 20.6 %, 0.7 only 0.7 %. A short horizon barely counts a fall that comes later.",
+  "source": "week07 deck (slides.qmd) · R and γ choose the policy"
+ },
+ {
+  "id": "df07-050",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Alive bonus removed",
+  "kind": "trap",
+  "q": "On the balance MDP, the alive bonus is set to 0 so only penalties remain. What does π* do?",
+  "choices": [
+   "Lets some saveable states fall: falling ends the penalties",
+   "Saves more states, since nothing now rewards standing around idle",
+   "Exactly the same as before: the alive term is a constant",
+   "Refuses to move at all, keeping the CoP at the ankle"
+  ],
+  "why": "With only penalties, falling is a way out of paying them: saved share drops from 32 % to 26 %. Termination is a reward decision in disguise.",
+  "source": "week07 deck (slides.qmd) · R and γ choose the policy"
+ },
+ {
+  "id": "df07-051",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Why VI cannot do the G1",
+  "kind": "concept",
+  "q": "Why can't the learning weeks just run value iteration on the walking G1?",
+  "choices": [
+   "No P table, and gridding 71 numbers is astronomically large",
+   "Value iteration only works for discrete rewards of 0 or 1",
+   "MuJoCo is stochastic, so the Bellman equation does not hold",
+   "Value iteration needs a neural network the G1 cannot run"
+  ],
+  "why": "G1WalkEnv only samples P, and 81 points on 71 numbers is ~10¹³⁵ states. So later weeks keep Bellman but drop the table.",
+  "source": "week07 deck (slides.qmd) · why weeks 8–9 cannot do this"
+ },
+ {
+  "id": "df07-052",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Env checker",
+  "kind": "concept",
+  "q": "Why run gymnasium's env_checker on a new environment?",
+  "choices": [
+   "A broken env does not crash; it trains badly and you blame the algorithm",
+   "It tunes the reward weights automatically before any of the training starts",
+   "It measures the do-nothing and random baselines for you",
+   "It converts the environment to run on a GPU with MJX"
+  ],
+  "why": "It checks shapes, dtypes, reset/step signatures and seeding: the boring things that silently break training.",
+  "source": "week07 deck (slides.qmd) · validate the contract"
+ },
+ {
+  "id": "df07-053",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Reward terms",
+  "kind": "number",
+  "q": "Which roughly describes G1WalkEnv's per-step reward?",
+  "choices": [
+   "1.5·speed tracking + 0.5·upright + 0.5 alive − small effort costs",
+   "1·alive − 10·tilt² − 0.01·effort, with no speed term at all",
+   "−100 on a fall, +2 per foot in the air, −1 for standing still each step",
+   "1 per step survived and nothing else, with γ = 0.99"
+  ],
+  "why": "Tracking up to 1.5, upright 0.5, alive 0.5; effort costs at most 0.12. That makes standing worth ~776 and walking at target ~1250.",
+  "source": "week07 deck (slides.qmd) · the reward, for now"
+ },
+ {
+  "id": "df07-054",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Walking vs standing worth",
+  "kind": "number",
+  "q": "By hand evaluation of G1WalkEnv's reward, roughly what are walking at the target speed and standing worth?",
+  "choices": [
+   "Walking about 1250, standing about 776",
+   "Walking about 776, standing about 1250",
+   "Walking about 1250, standing about 26",
+   "Both about 774"
+  ],
+  "why": "The ranking is right: walking beats standing. Yet learners find standing, because the route to walking passes through falls.",
+  "source": "week07 deck (slides.qmd) · the shape of each term"
+ },
+ {
+  "id": "df07-055",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Diagnose with two knobs",
+  "kind": "concept",
+  "q": "The week 4 walker fell in the env. How did the deck separate the two suspects?",
+  "choices": [
+   "A grid over action scale κ and control rate, one at a time",
+   "Retrained the walker with PPO and compared the learning curves",
+   "Removed reward terms one at a time and watched the return",
+   "Raised γ until the walker stopped falling in the episode"
+  ],
+  "why": "κ 0.3 / 0.6 / 1.0 × 50 / 100 / 250 Hz. Clipping and rate each broke it on their own; only κ = 1.0 and ≥ 100 Hz walked.",
+  "source": "week07 deck (slides.qmd) · diagnose it"
+ },
+ {
+  "id": "df07-056",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Why keep κ = 0.3 and 50 Hz",
+  "kind": "concept",
+  "q": "If κ = 0.3 and 50 Hz cannot express the week 4 walk, why keep them as defaults?",
+  "choices": [
+   "Learned policies find other, smaller gaits inside that envelope",
+   "Larger κ makes the simulator unstable and it raises BADQACC",
+   "The Bellman equation only holds when κ is below 0.5 rad",
+   "100 Hz control is too slow to compute on student laptops"
+  ],
+  "why": "The literature trains there successfully. An env is a commitment about what kind of solution you expect.",
+  "source": "week07 deck (slides.qmd) · what that experiment taught"
+ },
+ {
+  "id": "df07-057",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Half-life",
+  "kind": "calc",
+  "q": "With γ = 0.99, roughly after how many decisions does a reward count only half?",
+  "choices": [
+   "About 69 (1.4 s at 50 Hz)",
+   "Exactly 50 (1 s at 50 Hz)",
+   "Exactly 100 (2 s at 50 Hz)",
+   "About 10 (0.2 s at 50 Hz)"
+  ],
+  "why": "γᵏ = ½ gives k = ln ½ / ln 0.99 ≈ 69 decisions. The deck: 'a reward 1.4 s away counts half'.",
+  "source": "week07 deck (slides.qmd) · effective horizon, measured"
+ },
+ {
+  "id": "df07-058",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Policy notation",
+  "kind": "concept",
+  "q": "What does π(a|s) denote?",
+  "choices": [
+   "How likely the policy is to send a when it sees s",
+   "The probability of landing in s after doing action a",
+   "The expected return of doing a in s, then acting well",
+   "The reward paid for doing a in s on one step"
+  ],
+  "why": "A deterministic policy puts all its probability on one action; a stochastic one samples, which is how it explores.",
+  "source": "week07 deck (slides.qmd) · the policy and the goal"
+ },
+ {
+  "id": "df07-059",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Goal of RL",
+  "kind": "concept",
+  "q": "What does the policy maximise?",
+  "choices": [
+   "The expected (average) discounted return over many episodes",
+   "The return of the single best episode it has ever seen",
+   "The reward of the very next step only, nothing after",
+   "The number of steps before the first fall, undiscounted"
+  ],
+  "why": "J(π) = E[G₀], averaged over start poses and random actions. One lucky episode proves nothing.",
+  "source": "week07 deck (slides.qmd) · the policy and the goal"
+ },
+ {
+  "id": "df07-060",
+  "chapter": "Week 7 · The MDP",
+  "topic": "Termination as a cost",
+  "kind": "concept",
+  "q": "Why does the deck call termination 'a reward decision in disguise'?",
+  "choices": [
+   "A fall forfeits every reward the robot would have earned afterwards",
+   "The env pays a fixed −100 bonus whenever an episode terminates",
+   "Terminated episodes are dropped from the average return entirely",
+   "Termination changes γ to zero for the rest of training"
+  ],
+  "why": "Every step alive earns reward, so a fall costs everything that would have come later. No explicit penalty is needed.",
+  "source": "week07 deck (slides.qmd) · design decision 0"
+ }
+]

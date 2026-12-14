@@ -13,6 +13,16 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "decks"
 
 DECKS = [
+    # Finals first: they're what's on now.
+    {"key": "embedded-final", "title": "Embedded Software: FINAL", "subtitle": "Lessons 12–18 · 33 MCQ, 60 min",
+     "exam": "Tue 15 Dec, 14:00", "dir": "embedded-final/questions", "unit": "Lesson",
+     "share": [[[12], 5/33], [[13], 5/33], [[14], 5/33], [[15], 5/33], [[16], 4/33], [[17], 5/33], [[18], 4/33]]},
+    {"key": "multimedia-final", "title": "Multimedia Computing: FINAL", "subtitle": "L14–L24 · 10 MCQ + 10 open (problems in iut-classes)",
+     "exam": "Tue 15 Dec, 17:00", "dir": "multimedia-final/questions", "unit": "L", "share": None},
+    {"key": "ai-final", "title": "Artificial Intelligence: FINAL", "subtitle": "Weeks 7–13 · DNN to Transformers & GPT-2",
+     "exam": "Wed 16 Dec, 15:30", "dir": "ai-final/questions", "unit": "Week", "share": None},
+    {"key": "dl-final", "title": "Deep Learning for CV: FINAL", "subtitle": "Robot and AI · weeks 7–11 · MDP to PPO, MPPI, imitation",
+     "exam": "Fri 18 Dec, 13:00", "dir": "dl-final/questions", "unit": "Week", "share": None},
     {"key": "distinguished", "title": "Distinguished Lecture", "subtitle": "Critical thinking · 30 MCQ, 60 min · short cram deck",
      "exam": "Fri 30 Oct, 09:30", "dir": "distinguished/questions", "unit": "Ch.",
      "share": [[[5], 0.30], [[1, 6, 10, 12], 0.60], [[2, 4, 11], 0.10]]},
@@ -34,9 +44,15 @@ DECKS = [
 
 
 def main() -> None:
+    import sys
+    # --skip a,b: leave decks out (e.g. ones still being written) without touching their folders.
+    skip = set(sys.argv[sys.argv.index("--skip") + 1].split(",")) if "--skip" in sys.argv else set()
     OUT.mkdir(parents=True, exist_ok=True)
     index = []
     for deck in DECKS:
+        if deck["key"] in skip:
+            print(f"skip {deck['key']}: --skip")
+            continue
         cards, seen = [], set()
         for path in sorted((ROOT / deck["dir"]).glob("*.json")):
             for c in json.loads(path.read_text(encoding="utf-8")):

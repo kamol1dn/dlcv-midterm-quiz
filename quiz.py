@@ -11,6 +11,7 @@
     python quiz.py stats        progress per week + weakest topics
     python quiz.py --deck embedded       another deck: dl (default), embedded, distinguished, ai, multimedia,
                                          distinguished-full (the whole 696-card bank);
+                                         finals: embedded-final, multimedia-final, ai-final, dl-final;
                                          combine with the options above, each deck has its own progress
     python quiz.py reset        wipe all progress
 
@@ -66,6 +67,14 @@ DECKS = {
            {(1,): 0.10, (2,): 0.17, (3,): 0.17, (4,): 0.20, (5,): 0.12, (6,): 0.24}),
     # Lectures 2-7 and 9-12; only 20 of the exam's 100 points are MCQ, the rest is solving problems.
     "multimedia": ("multimedia/questions", "progress-multimedia.json", "answers-multimedia.jsonl", None),
+    # Finals, December. Each has its own progress, separate from the midterm decks.
+    # Embedded split from the study guide: 4-5 of the 33 questions per lesson.
+    "embedded-final": ("embedded-final/questions", "progress-embedded-final.json", "answers-embedded-final.jsonl",
+                       {(12,): 5/33, (13,): 5/33, (14,): 5/33, (15,): 5/33, (16,): 4/33, (17,): 5/33, (18,): 4/33}),
+    "multimedia-final": ("multimedia-final/questions", "progress-multimedia-final.json",
+                         "answers-multimedia-final.jsonl", None),
+    "ai-final": ("ai-final/questions", "progress-ai-final.json", "answers-ai-final.jsonl", None),
+    "dl-final": ("dl-final/questions", "progress-dl-final.json", "answers-dl-final.jsonl", None),
 }
 BANK = HERE / "questions"
 PROGRESS = HERE / "progress.json"

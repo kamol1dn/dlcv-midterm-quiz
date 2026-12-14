@@ -1,0 +1,770 @@
+[
+ {
+  "id": "df08-001",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "The one number learned",
+  "kind": "concept",
+  "q": "In week 8, what single number does the G1 learn, and roughly what value did it find?",
+  "choices": [
+   "The ankle gain θ; about 2",
+   "The ankle gain θ; about 8",
+   "The discount γ; about 0.99",
+   "The hip-roll gain; about 2"
+  ],
+  "why": "a = θ × forward tilt on both ankle pitches. Learned θ ≈ 2 (1.5–2.0 over three seeds), the same gain chosen by hand in week 7.",
+  "source": "overview.md week 8 · practice Q11",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-002",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Parameter-search step",
+  "kind": "calc",
+  "q": "Parameter search: σ = 0.5, η = 0.01, ε = 1, G⁺ = 190, G⁻ = 170. How much does θ change?",
+  "choices": [
+   "+0.2",
+   "+20",
+   "+0.1",
+   "+0.4"
+  ],
+  "why": "Δθ = η (G⁺ − G⁻) ε / (2σ) = 0.01 × 20 × 1 / 1 = 0.2.",
+  "source": "overview.md week 8 · practice Q12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-003",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Why action noise failed",
+  "kind": "concept",
+  "q": "Why did random noise on every action make the robot fail to learn?",
+  "choices": [
+   "Shaking ankles made almost every practice episode fall, so nothing good to learn from",
+   "The noise made the gradient exactly zero, because positive and negative noise cancel",
+   "The noise made the reward stop depending on θ, because tilt was no longer measured",
+   "The noise used up the learning rate, so θ could only change by tiny steps each update"
+  ],
+  "why": "With σ = 0.3 on the action, every exploring episode fell (8 of 8); the gradient compared one way of falling with another and θ diverged.",
+  "source": "overview.md week 8 · practice Q13",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-004",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "The gain hill",
+  "kind": "number",
+  "q": "Under a 75 N sideways shove, which ankle gains survive?",
+  "choices": [
+   "About 0.6 to 4; gain 0 and gain 8 fall",
+   "Only gain 2 exactly; all others fall",
+   "Any gain above 0.6, up to 8 and beyond",
+   "Gains from 0 to 2; anything larger falls"
+  ],
+  "why": "A wide hilltop: the robot needs a good gain, not the exact best. Too little lets the push win; too much over-corrects.",
+  "source": "overview.md week 8 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-005",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "The 80 N limit",
+  "kind": "number",
+  "q": "What happens at an 80 N shove?",
+  "choices": [
+   "Every gain falls: the ankle strategy has a limit",
+   "Only the learned gain of about 2 survives it",
+   "Gains above 4 survive it; lower gains all fall",
+   "Gain 0 survives, because it does nothing at all"
+  ],
+  "why": "The limit belongs to the strategy, not the learner. No learning fixes a push the strategy cannot survive.",
+  "source": "overview.md week 8 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-006",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Learned gain and time",
+  "kind": "number",
+  "q": "How quickly, and to what, did parameter search learn the gain?",
+  "choices": [
+   "About 2 (1.5–2.0 over 3 runs), in about a minute",
+   "About 8, in about 16 minutes on 36 cores",
+   "About 0.6, in about 1 second on a laptop",
+   "About 2, but only after 3 million decisions"
+  ],
+  "why": "θ: 0 → 1.82 / 2.00 / 1.53 for seeds 0–2, 20 updates, ~50 s. It matches the engineer's week 7 gain of 2.",
+  "source": "overview.md week 8 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-007",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Noise on every action",
+  "kind": "trap",
+  "q": "What fixed the failed REINFORCE run on the balancing G1?",
+  "choices": [
+   "Keep each episode steady and put the randomness in the gain θ instead",
+   "Use larger action noise, so episodes explore more widely before falling",
+   "Raise the learning rate so θ moves before the robot has time to fall",
+   "Remove the alive term from the reward, so falls no longer cost anything"
+  ],
+  "why": "Exploring in parameter space: one steady rule per episode (θ ± σε), so a good try stands.",
+  "source": "overview.md week 8 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-008",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "More gain is better",
+  "kind": "trap",
+  "q": "True or false: 'for the ankle rule, more gain is always better'?",
+  "choices": [
+   "False: too much gain over-corrects (gain 8 falls at 75 N)",
+   "True: a stiffer ankle always resists the push more strongly",
+   "True, up to the 80 N limit, where every gain survives",
+   "False, but only because large gains cost more EFFORT reward"
+  ],
+  "why": "The landscape is an inverted U: gain 0 and gain 8 both fall at 75 N.",
+  "source": "overview.md week 8 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-009",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Reward is a design choice",
+  "kind": "trap",
+  "q": "Which statement about the reward does week 8 stress?",
+  "choices": [
+   "It learns whatever the reward pays for, even if not what you meant",
+   "The reward does not matter much, as long as the learning rate is right",
+   "Any reward that pays for staying up will lead to the same gain of 2",
+   "A reward with more terms always makes the learned policy better"
+  ],
+  "why": "The learner climbs whatever r pays; it cannot tell you whether that is what you wanted.",
+  "source": "overview.md week 8 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df08-010",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "The policy is a rule with a knob",
+  "kind": "concept",
+  "q": "How does week 8's policy differ from week 7b's?",
+  "choices": [
+   "A rule with a knob θ instead of a table of Q values",
+   "A table with finer bins instead of a coarse one",
+   "A planner that searches every step instead of a rule",
+   "A copy of an expert instead of a learned table"
+  ],
+  "why": "a = θ g_x: one continuous parameter. Try values of the knob, see which pays more, move it that way.",
+  "source": "overview.md week 8 · big idea"
+ },
+ {
+  "id": "df08-011",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "The policy written",
+  "kind": "concept",
+  "q": "What is week 8's policy?",
+  "choices": [
+   "Ankle pitch = θ × forward tilt g_x, on both ankles",
+   "Hip roll = θ × sideways tilt g_y, on both hips",
+   "Knee = θ × pelvis height error, on both knees",
+   "Ankle pitch = θ, a constant offset, on both ankles"
+  ],
+  "why": "action[4] = action[10] = θ · obs[0]. A roll gain on g_y was tried and changed nothing.",
+  "source": "week08 slides (learning-to-act) · today: one task"
+ },
+ {
+  "id": "df08-012",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Reward of the week-8 lab",
+  "kind": "concept",
+  "q": "What does the lab's reward pay for?",
+  "choices": [
+   "+1 per step alive, minus tilt and small effort penalties",
+   "+1 per metre walked, minus a fall penalty of 100 at the end",
+   "+2 per foot in the air, minus 1 for standing still",
+   "+1 only on the last step, if the robot is still up then"
+  ],
+  "why": "r = 1 − 10(g_x² + g_y²) − 0.01‖a‖². ALIVE, UPRIGHT, EFFORT.",
+  "source": "overview.md week 8 · big idea"
+ },
+ {
+  "id": "df08-013",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Tilt penalty calc",
+  "kind": "calc",
+  "q": "With UPRIGHT = 10, what is the tilt penalty per decision at 10° of tilt (sin 10° ≈ 0.174)?",
+  "choices": [
+   "About 0.30",
+   "About 1.74",
+   "About 0.03",
+   "About 3.0"
+  ],
+  "why": "10 × sin² 10° = 10 × 0.0302 ≈ 0.30 per decision.",
+  "source": "week08 slides (learning-to-act) · the reward"
+ },
+ {
+  "id": "df08-014",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Alive total",
+  "kind": "calc",
+  "q": "Each 4 s episode runs at 50 decisions per second with ALIVE = 1. How much ALIVE can one episode pay?",
+  "choices": [
+   "200",
+   "4",
+   "50",
+   "500"
+  ],
+  "why": "4 s × 50 Hz = 200 decisions, 1 each. A fall ends the payments early.",
+  "source": "week08 slides (learning-to-act) · the reward"
+ },
+ {
+  "id": "df08-015",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Effort cap",
+  "kind": "calc",
+  "q": "Each ankle action is clipped to [−1, 1] and EFFORT = 0.01. What is the most effort can cost per decision for two ankles?",
+  "choices": [
+   "0.02",
+   "0.01",
+   "0.2",
+   "2"
+  ],
+  "why": "0.01 × (1² + 1²) = 0.02: effort is a small term.",
+  "source": "week08 slides (learning-to-act) · the reward"
+ },
+ {
+  "id": "df08-016",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Policy gradient idea",
+  "kind": "concept",
+  "q": "What is the policy gradient idea in one line?",
+  "choices": [
+   "Make actions that led to high reward more likely",
+   "Pick the action with the largest Q value in every state",
+   "Copy the actions an expert took in the same states",
+   "Plan 64 futures and average the cheapest ones each step"
+  ],
+  "why": "REINFORCE: ∇J = E[Σ ∇ log π(a|s) · G].",
+  "source": "overview.md week 8 · key formulas"
+ },
+ {
+  "id": "df08-017",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Parameter search in words",
+  "kind": "concept",
+  "q": "What does the lab's parameter search do each update?",
+  "choices": [
+   "Try a bit more and a bit less gain on one push; move toward the better",
+   "Try every gain from 0 to 8 on every push; jump straight to the best one found",
+   "Add noise to every ankle command; make the noisy commands that paid more likely",
+   "Fit a line from tilt to ankle angle on the expert's data; set θ to its slope"
+  ],
+  "why": "Antithetic pairs θ ± σε on a shared push; θ ← θ + η(G⁺ − G⁻)ε/(2σ).",
+  "source": "overview.md week 8 · key formulas"
+ },
+ {
+  "id": "df08-018",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Symbols of the update",
+  "kind": "concept",
+  "q": "In θ ← θ + η(G⁺ − G⁻)ε/(2σ), what are σ and η?",
+  "choices": [
+   "σ: how far apart the two tries are. η: the step size",
+   "σ: the step size. η: how far apart the two tries are",
+   "σ: the push size. η: the discount factor",
+   "σ: the reward noise. η: the number of pairs"
+  ],
+  "why": "G⁺ uses θ + σε, G⁻ uses θ − σε; η (LR = 0.01) scales the step. σ = 0.5 in the lab.",
+  "source": "overview.md week 8 · key formulas"
+ },
+ {
+  "id": "df08-019",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Negative ε",
+  "kind": "calc",
+  "q": "σ = 0.5, η = 0.01, ε = −1, G⁺ = 150, G⁻ = 180. How does θ change?",
+  "choices": [
+   "+0.3",
+   "−0.3",
+   "+30",
+   "−0.15"
+  ],
+  "why": "Δθ = 0.01 × (150 − 180) × (−1) / 1 = 0.01 × 30 = +0.3. G⁺ used θ − 0.5 here, and the lower-gain try paid less, so θ goes up.",
+  "source": "overview.md week 8 · key formulas"
+ },
+ {
+  "id": "df08-020",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Smaller ε",
+  "kind": "calc",
+  "q": "σ = 0.5, η = 0.01, ε = 0.5, G⁺ = 200, G⁻ = 180. How does θ change?",
+  "choices": [
+   "+0.1",
+   "+0.2",
+   "+10",
+   "+0.05"
+  ],
+  "why": "Δθ = 0.01 × 20 × 0.5 / 1 = 0.1.",
+  "source": "overview.md week 8 · key formulas"
+ },
+ {
+  "id": "df08-021",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Equal returns",
+  "kind": "calc",
+  "q": "Both tries stand and score G⁺ = G⁻ = 198. What does θ do?",
+  "choices": [
+   "Stays the same",
+   "Rises by η·σ",
+   "Falls by η·σ",
+   "Doubles in size"
+  ],
+  "why": "No difference in return means no gradient: the common 198 cancels, like a baseline.",
+  "source": "week08 slides (learning-to-act) · antithetic pairs"
+ },
+ {
+  "id": "df08-022",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Two pairs averaged",
+  "kind": "calc",
+  "q": "σ = 0.5, η = 0.01, two pairs: (ε = 1, G⁺ − G⁻ = 40) and (ε = −1, G⁺ − G⁻ = 20). How does θ change?",
+  "choices": [
+   "+0.1",
+   "+0.3",
+   "+0.6",
+   "−0.1"
+  ],
+  "why": "ĝ = mean[(40)(1), (20)(−1)] / (2σ) = mean[40, −20] / 1 = 10. Δθ = 0.01 × 10 = 0.1.",
+  "source": "week08 slides (learning-to-act) · the learner"
+ },
+ {
+  "id": "df08-023",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Why share the push",
+  "kind": "concept",
+  "q": "Why do the two tries of a pair face the same push?",
+  "choices": [
+   "So G⁺ − G⁻ is caused by the gain alone, not by an easier push",
+   "So the robot never sees the same push twice in one update",
+   "So the update can skip the episode that fell and keep the other",
+   "So the learning rate can be raised without θ diverging"
+  ],
+  "why": "A hard push pays less whatever the gain; within a pair that cancels.",
+  "source": "week08 slides (learning-to-act) · antithetic pairs"
+ },
+ {
+  "id": "df08-024",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Free baseline",
+  "kind": "concept",
+  "q": "In an antithetic pair, what plays the role REINFORCE's baseline b plays?",
+  "choices": [
+   "The return both tries share cancels in G⁺ − G⁻",
+   "The critic network V(s), trained beside the policy",
+   "The mean return of the last 100 episodes run",
+   "The return of θ = 0, measured once at the start"
+  ],
+  "why": "Subtracting a common part lowers the noise without changing the average gradient. The pair does it for free.",
+  "source": "week08 slides (learning-to-act) · antithetic pairs"
+ },
+ {
+  "id": "df08-025",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Episodes per update",
+  "kind": "calc",
+  "q": "The lab uses PAIRS = 8. How many episodes per update, and how many in 20 updates?",
+  "choices": [
+   "16; 320",
+   "8; 160",
+   "16; 160",
+   "8; 320"
+  ],
+  "why": "Each pair is two episodes (θ + σε and θ − σε): 2 × 8 = 16 per update, 320 over 20 updates.",
+  "source": "week08 slides (learning-to-act) · learn, line by line"
+ },
+ {
+  "id": "df08-026",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "REINFORCE formula",
+  "kind": "concept",
+  "q": "Which is the REINFORCE (policy gradient) estimate?",
+  "choices": [
+   "E[Σ ∇θ log πθ(a|s) · (G − b)]",
+   "E[Σ ∇θ P(s'|s,a) · (G − b)]",
+   "E[(r + γ max_a' Q − Q)²]",
+   "E[Σ ∇θ G · log P(s'|s,a)]"
+  ],
+  "why": "Make actions that preceded high return more likely; b is a baseline that lowers noise.",
+  "source": "week08 slides (learning-to-act) · Algorithm 5"
+ },
+ {
+  "id": "df08-027",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Simulator drops out",
+  "kind": "concept",
+  "q": "In deriving REINFORCE, why does MuJoCo's transition P vanish from the gradient?",
+  "choices": [
+   "log P(s'|s,a) has no θ in it: zero gradient",
+   "MuJoCo is deterministic, so P = 1 and log P = 0",
+   "P is replaced by the critic's estimate of V(s)",
+   "P cancels between G⁺ and G⁻ in each pair"
+  ],
+  "why": "log p(τ) = log p(s₀) + Σ log π(a|s) + Σ log P(s'|s,a); only the middle sum depends on θ. We need P's samples, never its formula.",
+  "source": "week08 slides (learning-to-act) · policy gradient step 4"
+ },
+ {
+  "id": "df08-028",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Log-derivative trick",
+  "kind": "concept",
+  "q": "Which identity turns ∇J into an average you can sample?",
+  "choices": [
+   "∇p = p ∇log p",
+   "∇log p = p ∇p",
+   "∇p = log ∇p",
+   "∇(pG) = ∇p + ∇G"
+  ],
+  "why": "The score function: ∇J = E[∇ log p(τ) G(τ)]. Run episodes, compute the bracket, average.",
+  "source": "week08 slides (learning-to-act) · policy gradient steps 1–3"
+ },
+ {
+  "id": "df08-029",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Gaussian score",
+  "kind": "calc",
+  "q": "Policy a = θ g_x + σε with ε ~ N(0,1). What is ∂log π/∂θ?",
+  "choices": [
+   "(ε/σ) g_x",
+   "ε σ g_x",
+   "g_x / σ²",
+   "ε g_x / σ²"
+  ],
+  "why": "∂log π/∂θ = (a − θg_x)/σ² · g_x = (σε)/σ² · g_x = (ε/σ) g_x.",
+  "source": "week08 slides (learning-to-act) · policy gradient step 4"
+ },
+ {
+  "id": "df08-030",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Noisy-action experiment",
+  "kind": "number",
+  "q": "At a 65 N shove both θ = 0 and θ = 2 stand without noise. With σ = 0.3 noise on each action, how many of 8 fell?",
+  "choices": [
+   "θ = 0: 8 of 8; θ = 2: 5 of 8",
+   "θ = 0: 0 of 8; θ = 2: 0 of 8",
+   "θ = 0: 4 of 8; θ = 2: 0 of 8",
+   "θ = 0: 1 of 8; θ = 2: 1 of 8"
+  ],
+  "why": "Fresh noise 50 times a second shakes the ankles while the push lands; even the good gain falls in most episodes.",
+  "source": "week08 slides (learning-to-act) · why action noise hurts"
+ },
+ {
+  "id": "df08-031",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Smoothed landscape",
+  "kind": "concept",
+  "q": "Exploring in θ maximises J_σ(θ) = E[J(θ + σε)]. What does a large σ do?",
+  "choices": [
+   "Blurs J: it sees only the overall shape",
+   "Follows J's local slope most closely",
+   "Makes the estimate exact with only one pair",
+   "Removes the need for a learning rate"
+  ],
+  "why": "Small σ follows the local slope closely (but noisily); large σ sees only the hill's overall shape.",
+  "source": "week08 slides (learning-to-act) · explore in the parameter"
+ },
+ {
+  "id": "df08-032",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Antithetic = finite difference",
+  "kind": "concept",
+  "q": "By Taylor expansion, what is each pair's term (G⁺ − G⁻)ε/(2σ) on average?",
+  "choices": [
+   "G′(θ), the slope",
+   "G(θ), the return itself",
+   "G″(θ), the curvature",
+   "Zero, since E[ε] = 0"
+  ],
+  "why": "G(θ ± σε) ≈ G(θ) ± σεG′(θ), so each term ≈ ε²G′(θ): a finite difference in a random direction.",
+  "source": "week08 slides (learning-to-act) · antithetic pairs"
+ },
+ {
+  "id": "df08-033",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Other names",
+  "kind": "concept",
+  "q": "Parameter-space search with antithetic pairs is also known as…",
+  "choices": [
+   "Evolution strategies or random search (ES, ARS)",
+   "Actor–critic or advantage estimation (A2C, GAE)",
+   "Model-predictive control (MPC, MPPI)",
+   "Behaviour cloning or DAgger (BC)"
+  ],
+  "why": "OpenAI ES (2017), ARS (2018). On a few parameters it is hard to beat.",
+  "source": "week08 slides (learning-to-act) · Algorithm 6"
+ },
+ {
+  "id": "df08-034",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Negative gain",
+  "kind": "number",
+  "q": "What happens with a negative ankle gain?",
+  "choices": [
+   "Falls at 60 N: turning with the tilt helps the push",
+   "It survives 80 N, beating every positive gain",
+   "It behaves exactly like gain 0, just holding the crouch",
+   "It stands, but with twice the EFFORT cost"
+  ],
+  "why": "Turning the ankles with the tilt helps the shove rather than resisting it.",
+  "source": "week08 slides (learning-to-act) · reading the landscape"
+ },
+ {
+  "id": "df08-035",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Push in the lab",
+  "kind": "number",
+  "q": "How is the shove applied in the week-8 lab?",
+  "choices": [
+   "Sideways on the torso, 60–80 N, 0.2 s at t = 1 s; 4 s long",
+   "Forward on the pelvis, 150 N for 1 s at t = 0; episode 10 s",
+   "Sideways on the head, 300 N for 0.02 s at random; episode 5 s",
+   "Downward on the torso, 75 N for the whole 4 s episode"
+  ],
+  "why": "xfrc_applied on torso_link, world +y, 1.0 ≤ t < 1.2. Forward/back pushes were knife-edge, so sideways only.",
+  "source": "week08 slides (learning-to-act) · one episode"
+ },
+ {
+  "id": "df08-036",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Hold falls at",
+  "kind": "number",
+  "q": "In the week-8 test, what happens to 'hold the crouch' (θ = 0)?",
+  "choices": [
+   "Falls at 70 N and 75 N, both sides",
+   "Stands at 70 N, falls only at 80 N",
+   "Stands at every push up to 80 N",
+   "Falls at 60 N but stands at 75 N"
+  ],
+  "why": "Hold falls at 70 and 75 N; the hand gain 2 and the learned gain stand; all three fall at 80 N.",
+  "source": "week08 slides (learning-to-act) · the test"
+ },
+ {
+  "id": "df08-037",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Falls are chaotic near the edge",
+  "kind": "trap",
+  "q": "θ = 0.5 fell at 70 N but stood at 75 N. What should you conclude?",
+  "choices": [
+   "Near the edge falls are chaotic: trust the shape, not one cell",
+   "A stronger push is easier to survive, so train only on 75 N shoves",
+   "The simulator has a bug, so the whole landscape must be discarded",
+   "θ = 0.5 is the true optimum, since it survives the larger push"
+  ],
+  "why": "Single cells near the boundary flip; the overall inverted-U shape is what is real.",
+  "source": "week08 slides (learning-to-act) · reading the landscape"
+ },
+ {
+  "id": "df08-038",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Value vs policy methods on the G1",
+  "kind": "concept",
+  "q": "Why does the G1 push the course toward policy methods?",
+  "choices": [
+   "Continuous actions: max_a Q needs a list of actions",
+   "Policies need no reward, only an expert to copy from",
+   "Value methods cannot use a discount below 1",
+   "Policies need the full P table, which MuJoCo gives"
+  ],
+  "why": "12 continuous leg actions have no list to take a max over; a policy outputs the action directly.",
+  "source": "week08 slides (learning-to-act) · why the G1 pushes us toward policy methods"
+ },
+ {
+  "id": "df08-039",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Four sorting questions",
+  "kind": "concept",
+  "q": "Which is NOT one of the four questions that sort every method?",
+  "choices": [
+   "How many seconds does training take?",
+   "What does it learn: values, policy, or both?",
+   "Does it use a model?",
+   "Whose experience does it learn from?"
+  ],
+  "why": "The four: what is learned; model-based or free; on- or off-policy; table or function.",
+  "source": "overview.md · four questions"
+ },
+ {
+  "id": "df08-040",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Sort: PPO",
+  "kind": "concept",
+  "q": "How does PPO sort on the four questions?",
+  "choices": [
+   "Actor–critic, model-free, on-policy, networks",
+   "Values only, model-based, off-policy, a table",
+   "Policy only, model-based, off-policy, a table",
+   "Values only, model-free, on-policy, one single number"
+  ],
+  "why": "PPO: actor and critic networks, learns only from its own fresh batches.",
+  "source": "week08 slides (learning-to-act) · the methods, sorted"
+ },
+ {
+  "id": "df08-041",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Sort: MPPI",
+  "kind": "concept",
+  "q": "How does MPPI sort on the four questions?",
+  "choices": [
+   "Learns nothing; model-based; plans every step",
+   "Learns Q; model-free; off-policy; a network",
+   "Learns a policy; model-free; on-policy; parameters",
+   "Learns V; model-based; on-policy; a table"
+  ],
+  "why": "MPPI keeps no learned controller: it re-plans every 40 ms with a restartable simulator.",
+  "source": "week08 slides (learning-to-act) · the methods, sorted"
+ },
+ {
+  "id": "df08-042",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Sort: DQN",
+  "kind": "concept",
+  "q": "Where does DQN sit, and why is it not used on the G1?",
+  "choices": [
+   "Q network, off-policy; its max needs discrete actions",
+   "Policy with a network, on-policy; it needs a reward model",
+   "V with a table, model-based; it needs the table P",
+   "Q with a table, on-policy; it needs too many bins"
+  ],
+  "why": "DQN = Q-learning with a network, replay buffer and target network. Atari from pixels, 2015.",
+  "source": "week08 slides (learning-to-act) · Algorithm 4"
+ },
+ {
+  "id": "df08-043",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "DQN's two fixes",
+  "kind": "concept",
+  "q": "Which two additions make DQN stable?",
+  "choices": [
+   "A replay buffer and a frozen target network",
+   "A critic network and a clipped probability ratio",
+   "Antithetic pairs and a shared push per pair",
+   "Domain randomisation and a batch-mean baseline"
+  ],
+  "why": "Replay breaks correlation and reuses data; the target network keeps the target from moving every step.",
+  "source": "week08 slides (learning-to-act) · Algorithm 4"
+ },
+ {
+  "id": "df08-044",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "SAC",
+  "kind": "concept",
+  "q": "What is SAC?",
+  "choices": [
+   "Off-policy actor–critic with an entropy bonus",
+   "On-policy actor–critic with a clipped probability ratio",
+   "A sampling planner that keeps the elite futures",
+   "Q-learning with a table and an ε that never decays at all"
+  ],
+  "why": "SAC reuses old data (off-policy), so fewer samples than PPO, but it is harder to run in thousands of parallel simulators.",
+  "source": "week08 slides (learning-to-act) · Algorithm 8"
+ },
+ {
+  "id": "df08-045",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "REINFORCE needs batches",
+  "kind": "number",
+  "q": "REINFORCE on CartPole: what made it reliable?",
+  "choices": [
+   "A batch of 8 episodes per update",
+   "One episode per update, many updates",
+   "A replay buffer of old episodes",
+   "Larger action noise, σ = 1 on every step"
+  ],
+  "why": "With one episode per update the same code reached only 260 and 88 on two runs.",
+  "source": "week08 slides (learning-to-act) · Algorithm 5"
+ },
+ {
+  "id": "df08-046",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "PPO on the G1 at 30k steps",
+  "kind": "number",
+  "q": "PPO on G1WalkEnv for 30k steps with the default action std 1.0 scored what, deterministically?",
+  "choices": [
+   "94.7, worse than doing nothing (774)",
+   "1250, walking at the target speed",
+   "776, exactly the standing baseline",
+   "774, unchanged from the untrained policy"
+  ],
+  "why": "Over 90 % of training experience was a fall: the sampled robot survived 38 steps. With log_std −2 (std 0.135) it reached 776: it learned not to fall, not to walk.",
+  "source": "week08 slides (learning-to-act) · PPO: the same idea, scaled"
+ },
+ {
+  "id": "df08-047",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Cause of PPO's failure",
+  "kind": "trap",
+  "q": "Why did PPO at 30k steps score worse than standing still?",
+  "choices": [
+   "Exploration noise: the sampled robot fell fast",
+   "Reward hacking: it found a loophole in the reward",
+   "The reward ranks standing above walking",
+   "The learning rate was far too high"
+  ],
+  "why": "An earlier claim of reward hacking was wrong: 94.7 < 774 exploits nothing. Same lesson as action noise on the ankles.",
+  "source": "week08 slides (learning-to-act) · PPO: the same idea, scaled"
+ },
+ {
+  "id": "df08-048",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Methods on the route",
+  "kind": "concept",
+  "q": "What does week 8 remove compared with week 7b?",
+  "choices": [
+   "The table: now a policy with a parameter",
+   "The reward: it learns from an expert instead",
+   "The model: it stops using the simulator entirely",
+   "The discount: it uses γ = 1 throughout"
+  ],
+  "why": "7: needs P. 7b: drops P. 8: drops the table. 9: scales θ to a network.",
+  "source": "overview.md · story of the second half"
+ },
+ {
+  "id": "df08-049",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "Questions, not results",
+  "kind": "trap",
+  "q": "The lab asks: 'UPRIGHT = 1000: does the learned θ change?' What should you remember first?",
+  "choices": [
+   "LR multiplies a return difference, so scaling r scales the step",
+   "UPRIGHT does not enter the return, so nothing at all can change",
+   "θ is fixed at 2 by the environment, whatever the reward weights are",
+   "A larger UPRIGHT only changes the printed numbers, never the gradient"
+  ],
+  "why": "Returns 100× larger make G⁺ − G⁻ 100× larger, so the same η takes 100× bigger steps. Predict before you run.",
+  "source": "week08 slides (learning-to-act) · the reward is a design decision"
+ },
+ {
+  "id": "df08-050",
+  "chapter": "Week 8 · Policy gradient",
+  "topic": "ALIVE = 0",
+  "kind": "trap",
+  "q": "Set ALIVE = 0 so every reward term is a penalty. What is the risk?",
+  "choices": [
+   "Falling ends the penalties, so early falls can pay",
+   "Nothing changes: ALIVE is the same for every θ tried",
+   "The robot can no longer fall, because nothing pays it to",
+   "θ must become negative, since rewards are negative"
+  ],
+  "why": "Same as week 7's balance MDP: with only penalties, a fall is a way out of paying them.",
+  "source": "week08 slides (learning-to-act) · the reward is a design decision"
+ }
+]

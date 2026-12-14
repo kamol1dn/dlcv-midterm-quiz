@@ -1,0 +1,595 @@
+[
+ {
+  "id": "ef17-001",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "In the balancing lesson, what is real and what is simulated?",
+  "choices": [
+   "The control code is real; only the physics is simulated",
+   "The physics is real; only the control code is simulated",
+   "Both are simulated, on the PC rather than on the chip",
+   "Both are real: a small robot is wired to the board"
+  ],
+  "why": "SITL, the way ArduPilot and PX4 are developed. Here even the physics runs on the target chip.",
+  "source": "17_Robot_Balancing slide 1 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-002",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "What rates do the world and control tasks run at?",
+  "choices": [
+   "World 1 kHz (1 ms); control 200 Hz (5 ms)",
+   "World 200 Hz (5 ms); control 1 kHz (1 ms)",
+   "Both at 1 kHz, in lock-step every 1 ms",
+   "World 50 Hz (20 ms); control 25 Hz (40 ms)"
+  ],
+  "why": "The physics steps every 1 ms; the controller runs every 5 ms.",
+  "source": "17_Robot_Balancing slide 4, 20 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-003",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "What crosses the seam between the robot and its brain in lesson 17?",
+  "choices": [
+   "Gyro, accel, encoder and a speed command in; one voltage out",
+   "The true tilt and true position in; four motor speeds out",
+   "Camera images in; a steering angle and a wheel speed out",
+   "The tilt estimate in; a target wheel position out to the world"
+  ],
+  "why": "control_step(const sensors_t *in, actuators_t *out): sensors a real robot has, and one motor voltage.",
+  "source": "17_Robot_Balancing slide 2 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-004",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "SITL",
+  "kind": "trap",
+  "q": "Where does the true tilt of the robot live?",
+  "choices": [
+   "Only in the world; control.c never includes world.h",
+   "In sensors_t, so the controller can check its estimate",
+   "In params.h, shared by world.c, control.c and lqr.py",
+   "In the OLED framebuffer, drawn for the user to read"
+  ],
+  "why": "The controller must estimate tilt from the gyro and accelerometer, as a real one would. Replace the model with real sensors and control.c does not change by a line.",
+  "source": "17_Robot_Balancing slide 2 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-005",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Physics",
+  "kind": "concept",
+  "q": "How does a two-wheeled robot keep from falling forward?",
+  "choices": [
+   "It drives forward, under its own lean",
+   "It drives backward, away from the lean",
+   "It locks its wheels and leans back",
+   "It spins its wheels in opposite ways"
+  ],
+  "why": "Accelerating the wheels forward swings the body back upright. That coupling is the robot's only handle.",
+  "source": "17_Robot_Balancing slide 3 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-006",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "params.h",
+  "kind": "concept",
+  "q": "Why do world.c, control.c and lqr.py all read the same params.h?",
+  "choices": [
+   "So the model, firmware and design never disagree",
+   "So Python can compile the C files without a C compiler",
+   "So the robot's mass can be changed while it is running",
+   "So the RTOS knows how much stack each task will need"
+  ],
+  "why": "One source of truth. Python parses the #defines. Change a mass, re-run lqr.py, paste K.",
+  "source": "17_Robot_Balancing slide 4 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-007",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "params.h",
+  "kind": "concept",
+  "q": "Someone edits params.h but forgets to paste the new K into control.c. What happens?",
+  "choices": [
+   "The test (run.sh) fails",
+   "The robot recomputes K at boot",
+   "Nothing; the old K still fits",
+   "The compiler refuses to build"
+  ],
+  "why": "run.sh runs lqr.py --check against control.c, so the design and the firmware cannot silently drift apart.",
+  "source": "17_Robot_Balancing slide 18 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-008",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Motor",
+  "kind": "concept",
+  "q": "What does back-EMF mean for the balancing robot's motor?",
+  "choices": [
+   "A volt buys less torque the faster the wheels already turn",
+   "A volt buys more torque the faster the wheels already turn",
+   "The motor's torque is the same at every speed it turns",
+   "The motor can use more than the 7.4 V supply when needed"
+  ],
+  "why": "The spinning motor generates a voltage against the supply. At 1 m/s only 1.7 V of 7.4 V is left to push with. And u can never exceed 7.4 V.",
+  "source": "17_Robot_Balancing slide 5 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-009",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Simulation",
+  "kind": "concept",
+  "q": "The world uses semi-implicit Euler. What is the change from plain Euler?",
+  "choices": [
+   "Update speeds first, then positions from the NEW speeds",
+   "Update positions first, then speeds from the NEW positions",
+   "Evaluate the equations twice per step and average them",
+   "Take a step half as long, and do it twice in a row"
+  ],
+  "why": "Plain Euler (positions from old speeds) slowly adds energy: an undriven pendulum swings higher and higher.",
+  "source": "17_Robot_Balancing slide 6 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-010",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Simulation",
+  "kind": "trap",
+  "q": "Why not use RK2 for the 1 kHz physics?",
+  "choices": [
+   "It doubles CPU time, and every float op is a library call",
+   "It adds energy every step, so a pendulum swings ever higher",
+   "It cannot be written without the C library's sinf and cosf",
+   "It is less accurate than Euler for a stiff pendulum model"
+  ],
+  "why": "RK2 evaluates the equations twice per step. On the M0+ with no FPU that doubles the world's CPU cost for accuracy not needed.",
+  "source": "17_Robot_Balancing slide 6 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-011",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Unstable plant",
+  "kind": "concept",
+  "q": "The linearised model has a pole at +7.04/s. What does it mean?",
+  "choices": [
+   "Falling over: a tilt multiplies by e every 142 ms",
+   "The motor's fast damping, which settles in 142 ms",
+   "Position: nothing in physics cares where it is",
+   "Speed decaying through back-EMF and friction"
+  ],
+  "why": "A positive real pole is an unstable mode; 1/7.04 s ≈ 142 ms is how fast a tilt grows e-fold.",
+  "source": "17_Robot_Balancing slide 7 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-012",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Unstable plant",
+  "kind": "trap",
+  "q": "A tilt left alone grows e-fold every 142 ms. Why is a 5 ms control period enough?",
+  "choices": [
+   "5 ms is 28× shorter: it acts many times before the tilt grows",
+   "5 ms is the fastest the M0+ can go, so it must be enough by default",
+   "The tilt only grows when the robot drives, and it drives slowly",
+   "The motor's lag cancels the instability, so any period works"
+  ],
+  "why": "Rule of thumb: control period well under a tenth of the fastest unstable time (practice problem P9).",
+  "source": "17_Robot_Balancing slide 7 / overview.md §6 P9",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef17-013",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Sensors",
+  "kind": "concept",
+  "q": "Which sensor cannot tell leaning from accelerating?",
+  "choices": [
+   "The accelerometer",
+   "The gyro",
+   "The wheel encoder",
+   "The battery monitor"
+  ],
+  "why": "It measures specific force. A robot accelerating to catch itself looks like it is leaning the other way.",
+  "source": "17_Robot_Balancing slide 8 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-014",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Sensors",
+  "kind": "concept",
+  "q": "The wheel encoder measures the wheel angle relative to the body. What must be done to get wheel travel over the ground?",
+  "choices": [
+   "Add the body's tilt back in",
+   "Subtract the gyro bias first",
+   "Multiply it by the battery voltage",
+   "Nothing: it is already ground travel"
+  ],
+  "why": "The encoder sits on the motor, the motor on the body. Tilt the body with the wheels still and the encoder counts.",
+  "source": "17_Robot_Balancing slide 8, 10 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-015",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Complementary filter",
+  "kind": "concept",
+  "q": "In θ_est = α(θ_est + gyro·dt) + (1 − α)θ_acc with α = 0.98, which sensor is trusted for what?",
+  "choices": [
+   "Gyro short-term, accelerometer long-term",
+   "Accelerometer short-term, gyro long-term",
+   "Gyro only; the accelerometer is a backup",
+   "Both equally, at every time scale"
+  ],
+  "why": "Two multiplies: the cheapest useful filter. With dt 5 ms the crossover is about 0.25 s.",
+  "source": "17_Robot_Balancing slide 9 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-016",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Complementary filter",
+  "kind": "trap",
+  "q": "Measured: what happened with α = 1 (gyro only) and with α = 0 (accelerometer only)?",
+  "choices": [
+   "Gyro only: stayed up, error kept growing; accel only: fell",
+   "Gyro only: fell at once; accel only: balanced perfectly",
+   "Both balanced equally well, just with a little more noise",
+   "Both fell over within about a second of starting"
+  ],
+  "why": "Gyro only: the bias error only grows (still upright after 30 s, but doomed). Accelerometer only: fooled by acceleration, it fell.",
+  "source": "17_Robot_Balancing slide 9 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-017",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Complementary filter",
+  "kind": "calc",
+  "q": "With α = 0.98 and dt = 5 ms, the filter time constant τ = α·dt / (1 − α) is about:",
+  "choices": [
+   "0.25 s",
+   "0.05 s",
+   "2.5 s",
+   "0.005 s"
+  ],
+  "why": "0.98 × 5 ms / 0.02 = 245 ms.",
+  "source": "17_Robot_Balancing slide 9 / overview.md §4"
+ },
+ {
+  "id": "ef17-018",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Controllers",
+  "kind": "concept",
+  "q": "Which controller computes its gains from Q and R instead of hand tuning?",
+  "choices": [
+   "LQR, using lqr.py",
+   "PID on tilt",
+   "The cascaded PID",
+   "None of the three"
+  ],
+  "why": "PID on tilt and the cascade are hand-tuned; LQR's u = −Kx is computed by lqr.py.",
+  "source": "17_Robot_Balancing slide 11 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-019",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Controllers",
+  "kind": "concept",
+  "q": "What does the LQR controller see?",
+  "choices": [
+   "All four states at once: x, ẋ, θ, θ̇",
+   "Only the tilt θ and its integral ∫θ",
+   "Only the position x and speed ẋ",
+   "Only the motor voltage and current"
+  ],
+  "why": "u = −K x with x = [x, ẋ, θ, θ̇]. PID on tilt sees only θ, ∫θ, θ̇.",
+  "source": "17_Robot_Balancing slide 11 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-020",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Failsafe",
+  "kind": "trap",
+  "q": "Where in the controller does the tilt failsafe (past 50° → 0 V) run?",
+  "choices": [
+   "Before any control law, so no mode can skip it",
+   "After the control law, to correct its output",
+   "Only in PID mode, since LQR cannot fall over",
+   "In the world task, which knows the true tilt"
+  ],
+  "why": "A robot on the floor with wheels at full power is how people get hurt. Failsafes first.",
+  "source": "17_Robot_Balancing slide 11 / overview.md §3 L17",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef17-021",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "PID on tilt",
+  "kind": "concept",
+  "q": "PID on tilt balances, then rolls away and falls after 7.8 s. Why?",
+  "choices": [
+   "It knows nothing of wheel position, so nothing restores it",
+   "Its gains were tuned too high, so it oscillates and falls",
+   "The gyro bias makes the tilt estimate wrong after 7 s",
+   "The battery runs flat after about eight seconds of driving"
+  ],
+  "why": "It only makes voltage when tilted; staying tilted means accelerating, until the motor runs out of volts. The eigenvalue at exactly 1 is position.",
+  "source": "17_Robot_Balancing slide 12, 13 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-022",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "PID on tilt",
+  "kind": "trap",
+  "q": "Adding I to the PID on tilt gives an eigenvalue just inside the unit circle: an 89 s swing. Is the controller good?",
+  "choices": [
+   "No: stable is not good; it still wanders off",
+   "Yes: inside the unit circle means it does the job",
+   "No: an eigenvalue inside the circle is unstable",
+   "Yes: 89 s is slow enough that nobody would notice"
+  ],
+  "why": "Stable on paper, useless in a room. 'Stable is not good.'",
+  "source": "17_Robot_Balancing slide 13 / overview.md §3 L17",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef17-023",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Cascade",
+  "kind": "concept",
+  "q": "In the cascaded controller, how does the robot start moving forward?",
+  "choices": [
+   "It first leans forward: the outer loop picks a lean",
+   "It drives the wheels forward and lets the body follow",
+   "It leans back first, so the wheels can push it forward",
+   "The inner loop picks a speed; the outer loop holds it"
+  ],
+  "why": "Outer: position and speed → a lean target. Inner: lean → volts. Tune the inner loop first, the outer several times slower.",
+  "source": "17_Robot_Balancing slide 14 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-024",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Cascade",
+  "kind": "trap",
+  "q": "The cascade's lean clamp was set to ±6°. Asked to drive at 0.3 m/s, what happened?",
+  "choices": [
+   "It fell: the outer loop wound up through the set-point",
+   "It drove fine, only a little slower than requested",
+   "It refused to move, since 6° gives no forward push",
+   "It drove backwards, because the clamp flipped the sign"
+  ],
+  "why": "The outer loop wanted more lean than allowed; the error piled up (windup through the set-point), it overshot and ran out of volts. At ±0.30 rad it drives fine.",
+  "source": "17_Robot_Balancing slide 14 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-025",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Cascade",
+  "kind": "concept",
+  "q": "Multiplied out, the cascade is state feedback with nearly the same four gains as LQR. So what is the real difference?",
+  "choices": [
+   "How the numbers are found: by trial, or by one calculation",
+   "The cascade uses four sensors; LQR needs only the gyro",
+   "LQR runs ten times faster than the cascade on the chip",
+   "Only LQR can be used on a robot with a 7.4 V supply"
+  ],
+  "why": "Same four numbers, near enough. The difference is how they are found, and what happens at the clamp.",
+  "source": "17_Robot_Balancing slide 15 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-026",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "LQR",
+  "kind": "concept",
+  "q": "LQR minimises J = Σ(xᵀQx + uRu). What do Q and R mean?",
+  "choices": [
+   "Q: how much each error hurts; R: how much each volt costs",
+   "Q: how much each volt costs; R: how much each error hurts",
+   "Q: the sensor noise; R: the motor's winding resistance",
+   "Q: the control rate; R: the size of the robot's wheels"
+  ],
+  "why": "Say what you want (weights), get the gains. Only the ratios matter.",
+  "source": "17_Robot_Balancing slide 16 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-027",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "LQR",
+  "kind": "concept",
+  "q": "You raise R in the LQR cost. How does the robot behave?",
+  "choices": [
+   "Lazier motor: smaller voltages, more wander",
+   "Stiffer motor: bigger voltages, less wander",
+   "It stands straighter but drifts more slowly",
+   "No change: only Q affects the computed K"
+  ],
+  "why": "Bigger R = each volt costs more, so it uses less voltage and wanders more (R = 10 wandered 0.20 m in 30 s).",
+  "source": "17_Robot_Balancing slide 16, 19 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-028",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "LQR",
+  "kind": "concept",
+  "q": "You raise q_θ (the weight on tilt). How does the robot behave?",
+  "choices": [
+   "It stands straighter, spending volts to do it",
+   "It holds its spot harder, leaning to get back",
+   "It moves its tilt more gently and slowly",
+   "It uses less voltage and wanders further"
+  ],
+  "why": "Raise q_θ → stands straighter. Raise q_x → holds its spot harder. Raise R → lazier.",
+  "source": "17_Robot_Balancing slide 16 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-029",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "LQR",
+  "kind": "trap",
+  "q": "You double every entry of Q and also double R. What happens to K?",
+  "choices": [
+   "Nothing: only the ratios matter",
+   "K doubles, so the motor works harder",
+   "K halves, so the robot is lazier",
+   "K becomes unstable and must be redone"
+  ],
+  "why": "Scaling the whole cost J by 2 does not move its minimum.",
+  "source": "17_Robot_Balancing slide 16 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-030",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "LQR",
+  "kind": "concept",
+  "q": "How does lqr.py check that its K stabilises the robot?",
+  "choices": [
+   "All closed-loop eigenvalues must be inside the unit circle: |z| < 1",
+   "All closed-loop eigenvalues must be outside the unit circle: |z| > 1",
+   "All eigenvalues must be positive real numbers above 1",
+   "It flies the robot once on the PC and checks it did not fall"
+  ],
+  "why": "Discrete-time stability: every closed-loop eigenvalue has |z| < 1. lqr.py discretises, iterates Riccati, then checks.",
+  "source": "17_Robot_Balancing slide 17, 18 / overview.md §4"
+ },
+ {
+  "id": "ef17-031",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "LQR",
+  "kind": "concept",
+  "q": "lqr.py discretises the model before iterating the Riccati equation. Why?",
+  "choices": [
+   "u is held for 5 ms, which the continuous model ignores",
+   "Python cannot work with continuous-time models at all",
+   "It makes the Riccati iteration converge in one single step",
+   "The robot's sensors only report integers, never real numbers"
+  ],
+  "why": "Designing for the continuous model would ignore that the voltage is held constant between control steps.",
+  "source": "17_Robot_Balancing slide 17"
+ },
+ {
+  "id": "ef17-032",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "LQR",
+  "kind": "trap",
+  "q": "Measured: a Q with more weight on tilt beat the default Q on every test. What does that say about LQR?",
+  "choices": [
+   "It is optimal for the cost you wrote, not the one meant",
+   "The default Q has a bug, so lqr.py computed the wrong K",
+   "LQR is not optimal at all on a chip with no FPU",
+   "The tests were wrong; LQR always wins with any Q at all"
+  ],
+  "why": "LQR gives the best K for its own J. Whether that J matches your goals is your job.",
+  "source": "17_Robot_Balancing slide 19 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-033",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Contest",
+  "kind": "concept",
+  "q": "In the contest of the three controllers, which result is right?",
+  "choices": [
+   "LQR took the biggest push with the least voltage",
+   "PID on tilt settled fastest and carried the most",
+   "The cascade fell after 7.8 s, 3.3 m from the start",
+   "LQR won every single column with the default Q"
+  ],
+  "why": "PID on tilt fell; the cascade settled fastest and carried most; LQR took the biggest push with the least voltage.",
+  "source": "17_Robot_Balancing slide 25 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-034",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Firmware",
+  "kind": "concept",
+  "q": "Only the world task writes world_t. How does another task push the robot or reset it?",
+  "choices": [
+   "It posts a request that the world task reads",
+   "It writes world_t directly, inside a mutex",
+   "It disables interrupts and edits the struct",
+   "It sends the change over the serial port"
+  ],
+  "why": "One writer per variable: others ask (req_push, req_reset...). The control task even resets itself on request, so it is never reset half-way through a step.",
+  "source": "17_Robot_Balancing slide 20 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-035",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Firmware",
+  "kind": "concept",
+  "q": "Why are gyro, accelerometer and encoder copied together inside a short __disable_irq() section?",
+  "choices": [
+   "So all three come from one instant",
+   "So the copy runs at the 48 MHz clock",
+   "So the RTOS can switch tasks mid-copy",
+   "So the gyro bias is removed in the copy"
+  ],
+  "why": "A multi-field snapshot must not be torn between two world steps.",
+  "source": "17_Robot_Balancing slide 20 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-036",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Timing",
+  "kind": "trap",
+  "q": "The robot times each step with TIM14, not with a CPU cycle counter. Why?",
+  "choices": [
+   "The Cortex-M0+ has no cycle counter (DWT CYCCNT)",
+   "TIM14 counts faster than the CPU clock itself can",
+   "The cycle counter is in use by the RTOS kernel",
+   "TIM14 is the only timer the PC can read back"
+  ],
+  "why": "DWT->CYCCNT exists only on M3 and up. TIM14 at PSC = 47 counts once per µs (practice problem P8).",
+  "source": "17_Robot_Balancing slide 21 / overview.md §6 P8",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef17-037",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Timing",
+  "kind": "calc",
+  "q": "TIM14 runs from 48 MHz with prescaler PSC = 47. How often does it count?",
+  "choices": [
+   "Once per µs (1 MHz)",
+   "Once per ms (1 kHz)",
+   "47 times per µs",
+   "Once per 48 ms"
+  ],
+  "why": "48 MHz / (47 + 1) = 1 MHz, one count per microsecond.",
+  "source": "17_Robot_Balancing slide 21 / overview.md §4"
+ },
+ {
+  "id": "ef17-038",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Timing",
+  "kind": "concept",
+  "q": "After setting TIM14's prescaler (PSC), the code writes EGR.UG. Why?",
+  "choices": [
+   "PSC is buffered: UG loads it at once",
+   "UG starts the timer counting from 0",
+   "UG clears the overflow flag for good",
+   "UG locks PSC so no task can change it"
+  ],
+  "why": "PSC only takes effect at the next update event. Without UG the first 65 ms would count at 48 MHz, not 1 MHz.",
+  "source": "17_Robot_Balancing slide 21 / overview.md §3 L17"
+ },
+ {
+  "id": "ef17-039",
+  "chapter": "Lesson 17 · Balancing",
+  "topic": "Timing",
+  "kind": "concept",
+  "q": "The CPU estimate (about 70 cycles per float op) was three times too low. Why?",
+  "choices": [
+   "Soft-float calls cost far more than was guessed",
+   "The world step ran three times as often as planned",
+   "The display task stole two thirds of the CPU",
+   "The estimate forgot that the chip runs at 48 MHz"
+  ],
+  "why": "Measured on a model: world_step + world_sense took about 740 µs of every 1000. Measure, do not guess.",
+  "source": "17_Robot_Balancing slide 22 / overview.md §3 L17"
+ }
+]

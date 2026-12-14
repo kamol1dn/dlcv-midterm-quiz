@@ -1,0 +1,866 @@
+[
+ {
+  "id": "df09-001",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Actor vs critic",
+  "kind": "concept",
+  "q": "In PPO, what is the difference between the actor and the critic?",
+  "choices": [
+   "The actor chooses actions; the critic predicts how good a state is, to judge them in training",
+   "The critic chooses actions; the actor predicts how good a state is, to judge them in training",
+   "The actor runs in simulation only; the critic is the network deployed on the real robot",
+   "Both choose actions; the critic is a slower copy used to stop the actor changing too fast"
+  ],
+  "why": "Actor π_θ(a|s) acts; critic V_φ(s) gives a per-state baseline for the advantage. Only the actor runs on the robot.",
+  "source": "overview.md week 9 · practice Q14",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-002",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Domain randomisation",
+  "kind": "concept",
+  "q": "What is domain randomisation, and why does it help?",
+  "choices": [
+   "Training in many worlds with random friction, mass and motor strength, so it copes when reality differs",
+   "Training in one world with random pushes, so the policy learns every push size it could ever meet in reality",
+   "Randomising the network's weights each episode, so the policy cannot overfit to one set of parameters",
+   "Randomising the reward weights each episode, so the policy learns a reward that suits every robot"
+  ],
+  "why": "reset draws a fresh world ξ each episode; PPO then maximises the average over worlds. Mass, friction and motor strength are exactly what a real robot gets wrong.",
+  "source": "overview.md week 9 · practice Q15",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-003",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Amdahl with 10 % serial",
+  "kind": "calc",
+  "q": "If 10 % of the work cannot be split across computers, what is the best possible speed-up?",
+  "choices": [
+   "10×",
+   "90×",
+   "100×",
+   "9×"
+  ],
+  "why": "Best speed-up = 1/s = 1/0.1 = 10×, no matter how many computers.",
+  "source": "overview.md week 9 · practice Q16",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-004",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "10 of 10 tests",
+  "kind": "trap",
+  "q": "A policy survives 10 of 10 tests. Can you say it never falls?",
+  "choices": [
+   "No: it only suggests a high rate, above about 70 %",
+   "Yes: 10 of 10 is a 100 % success rate, so it never falls",
+   "Yes, provided all ten tests used exactly the same push size",
+   "No: 10 of 10 only shows the rate is above about 99 %"
+  ],
+  "why": "With n = 10, 10/10 gives a 95 % interval of [0.69, 1.00]. A true rate of 0.7 still yields 10/10 about 3 % of the time.",
+  "source": "overview.md week 9 · practice Q17",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-005",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Training budget",
+  "kind": "number",
+  "q": "How much training went into each shipped PPO push policy?",
+  "choices": [
+   "3 million decisions, about 16 minutes on 36 cores",
+   "30 thousand decisions, about 1 minute on a laptop",
+   "150 million decisions, about 27 hours on one core",
+   "3 million episodes, about 16 hours on one GPU"
+  ],
+  "why": "3 M decisions each, 16 processes, ~16 min on a 36-core machine; many hours on one laptop core.",
+  "source": "overview.md week 9 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-006",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Nominal world survival",
+  "kind": "number",
+  "q": "In the normal world, how big a sideways shove does each survive (10 of 10)?",
+  "choices": [
+   "Standing still 60 N; PPO 80 N",
+   "Standing still 80 N; PPO 150 N",
+   "Standing still 70 N; PPO 75 N",
+   "Standing still 60 N; PPO 120 N"
+  ],
+  "why": "3 M steps of PPO bought 20 N over doing nothing in the world it trained in. PPO random also took 100 N 9 of 10.",
+  "source": "overview.md week 9 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-007",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "New worlds",
+  "kind": "number",
+  "q": "In the test worlds it never trained on, how did PPO random do?",
+  "choices": [
+   "Best in every world, e.g. 120 N with +15 kg on the torso",
+   "Worse than PPO nominal in the nominal world, better elsewhere",
+   "Best only on ice; on weak servos it fell with no shove at all",
+   "No better than holding the crouch outside its training box"
+  ],
+  "why": "PPO random was the best row in every world, including three just outside its training box (heavy +15 kg, ice 0.2, kp 0.6).",
+  "source": "overview.md week 9 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-008",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Ankle rule sideways",
+  "kind": "number",
+  "q": "In week 9's push test (sideways shoves), how did week 8's ankle rule do in the normal world?",
+  "choices": [
+   "No better than holding: it acts only on forward tilt",
+   "Better than both PPO policies, surviving 100 N",
+   "Exactly as well as PPO nominal, surviving 80 N",
+   "It fell with no shove at all, from over-correcting"
+  ],
+  "why": "Ankle pitch × g_x reacts to forward tilt; the shove is sideways. Both hold and ankle: 60 N in G1PushEnv. (Week 8's own 4 s test, a different setup, had the ankle gain standing at 75 N where hold fell at 70 N; for the exam, follow the guide.)",
+  "source": "overview.md week 9 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-009",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Robust to what?",
+  "kind": "trap",
+  "q": "A paper says its policy is 'robust'. What should you ask first?",
+  "choices": [
+   "Robust to what: which worlds and pushes were tested?",
+   "How many parameters does the network have in total?",
+   "Was it trained with PPO or with SAC as the learner?",
+   "How many minutes did the training take on a GPU?"
+  ],
+  "why": "A policy is only proven in the worlds you tested. 'Robust' alone means nothing.",
+  "source": "overview.md week 9 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-010",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "9 of 10 vs 10 of 10",
+  "kind": "trap",
+  "q": "Policy A survives 9 of 10, policy B 10 of 10. What can you conclude?",
+  "choices": [
+   "Nothing: 9 vs 10 of 10 is not a real difference",
+   "B is clearly more robust than A in general",
+   "A is 10 % worse than B in every world",
+   "B never falls; A falls 10 % of the time"
+  ],
+  "why": "With 10 trials the intervals overlap heavily (9/10 → [0.55, 1.00]). 10 against 0 is a difference; 9 against 10 is not.",
+  "source": "overview.md week 9 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-011",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Loop on one core",
+  "kind": "trap",
+  "q": "Running 16 environments in a Python loop on one core (DummyVecEnv) gives what speed-up?",
+  "choices": [
+   "About none: it is vectorised, not parallel",
+   "About 16×, one per environment stepped",
+   "About 4×, limited by memory bandwidth",
+   "About 2×, from batching the network"
+  ],
+  "why": "DummyVecEnv steps them one after another: 16 envs had the throughput of one. Separate processes (SubprocVecEnv) or a GPU are needed.",
+  "source": "overview.md week 9 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-012",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Sim-to-real gap",
+  "kind": "trap",
+  "q": "Which is NOT part of the sim-to-real gap the deck lists?",
+  "choices": [
+   "The discount factor γ of the reward",
+   "Delays between an action and its effect",
+   "Sensor noise and bias on the IMU",
+   "Motor torque limits and foot contact"
+  ],
+  "why": "The gap: latency, sensor noise, motor models, contact, body parameters. Each must be added in simulation on purpose.",
+  "source": "overview.md week 9 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df09-013",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Why millions of samples",
+  "kind": "concept",
+  "q": "Why does PPO need so many samples compared with week 8?",
+  "choices": [
+   "Thousands of numbers to tune, each update estimated from noisy episodes",
+   "PPO cannot reuse a batch even once, so each sample is thrown away at once",
+   "PPO needs the full table P, so it must visit every state many times",
+   "PPO must first copy an expert, which takes millions of demonstrations"
+  ],
+  "why": "A network has tens of thousands of parameters (45,721 here), and every gradient estimate averages noisy episodes.",
+  "source": "week09 slides (scale-and-robustness) · why learning needs so many samples"
+ },
+ {
+  "id": "df09-014",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Advantage",
+  "kind": "concept",
+  "q": "What does the advantage measure?",
+  "choices": [
+   "Whether an action did better or worse than expected",
+   "How much reward the very next step will pay out",
+   "How far the policy moved during one update",
+   "How often the clip was active in one batch"
+  ],
+  "why": "A = (what actually happened) − V(s). Positive: make the action more likely; negative: less likely.",
+  "source": "overview.md week 9 · key ideas of PPO"
+ },
+ {
+  "id": "df09-015",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Advantage sign",
+  "kind": "calc",
+  "q": "From a state the critic values at V(s) = 10, the robot takes an action and the return turns out 12. What is A and what does PPO do?",
+  "choices": [
+   "A = +2: make that action more likely",
+   "A = −2: make that action less likely",
+   "A = 22: make that action more likely",
+   "A = 1.2: leave that action unchanged"
+  ],
+  "why": "A = actual − V(s) = 12 − 10 = +2 > 0, so the update raises that action's probability.",
+  "source": "overview.md week 9 · key ideas of PPO"
+ },
+ {
+  "id": "df09-016",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Negative advantage",
+  "kind": "calc",
+  "q": "V(s) = 50, and after the action the return was 35. What is the advantage, and its effect?",
+  "choices": [
+   "A = −15: make that action less likely",
+   "A = +15: make that action more likely",
+   "A = −15: make that action more likely",
+   "A = 0.7: no change, since both are positive"
+  ],
+  "why": "A = 35 − 50 = −15 < 0: the action did worse than the critic expected.",
+  "source": "overview.md week 9 · key ideas of PPO"
+ },
+ {
+  "id": "df09-017",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Clipping in words",
+  "kind": "concept",
+  "q": "What does PPO's clipping do?",
+  "choices": [
+   "Limits each update to a small policy change (~20 %)",
+   "Limits each action to the range [−1, 1] before stepping",
+   "Removes the episodes that ended in a fall",
+   "Caps the reward at 1 per decision for stability"
+  ],
+  "why": "The ratio π_θ/π_old is kept within 1 ± 0.2, so one bad batch cannot wreck the policy.",
+  "source": "overview.md week 9 · key ideas of PPO"
+ },
+ {
+  "id": "df09-018",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Clip epsilon",
+  "kind": "number",
+  "q": "What clip range ε did the shipped PPO use?",
+  "choices": [
+   "0.2: the ratio is kept within 0.8–1.2",
+   "0.5: the ratio is kept within 0.5–1.5",
+   "0.05: the ratio is kept within 0.95–1.05",
+   "2.0: the ratio is kept within 0–3"
+  ],
+  "why": "ε = 0.2, the library default, matching the 'about 20 %' in the study guide.",
+  "source": "week09 slides (scale-and-robustness) · the whole PPO loss"
+ },
+ {
+  "id": "df09-019",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Clip value, good action",
+  "kind": "calc",
+  "q": "PPO, ε = 0.2. For a sample with Â = +2 the ratio ρ has grown to 1.5. What does min(ρÂ, clip(ρ)Â) give?",
+  "choices": [
+   "2.4",
+   "3.0",
+   "2.0",
+   "1.6"
+  ],
+  "why": "ρÂ = 3.0; clip(1.5, 0.8, 1.2) = 1.2, so clip·Â = 2.4. The min is 2.4: no reward for pushing ρ past 1.2.",
+  "source": "week09 slides (scale-and-robustness) · the clip, drawn"
+ },
+ {
+  "id": "df09-020",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Clip value, bad action",
+  "kind": "calc",
+  "q": "PPO, ε = 0.2. For a sample with Â = −1 the ratio ρ has fallen to 0.5. What does min(ρÂ, clip(ρ)Â) give?",
+  "choices": [
+   "−0.8",
+   "−0.5",
+   "−1.0",
+   "−0.2"
+  ],
+  "why": "ρÂ = −0.5; clip(0.5) = 0.8, so clip·Â = −0.8. The min is −0.8 (flat): nothing more is earned by pushing ρ below 0.8.",
+  "source": "week09 slides (scale-and-robustness) · the clip, drawn"
+ },
+ {
+  "id": "df09-021",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Clip never hides mistakes",
+  "kind": "calc",
+  "q": "PPO, ε = 0.2. Â = −1 but the ratio ρ has risen to 1.5 (a bad action made more likely). What is min(ρÂ, clip(ρ)Â)?",
+  "choices": [
+   "−1.5",
+   "−1.2",
+   "−0.8",
+   "−1.0"
+  ],
+  "why": "ρÂ = −1.5, clip·Â = −1.2; min = −1.5. The unclipped line is kept where it is worse: mistakes are never hidden.",
+  "source": "week09 slides (scale-and-robustness) · the clip, drawn"
+ },
+ {
+  "id": "df09-022",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Clip, ratio at 1",
+  "kind": "calc",
+  "q": "At the start of each update, π_θ = π_old. What is the ratio ρ, and is the clip active?",
+  "choices": [
+   "ρ = 1; not active",
+   "ρ = 0; fully active",
+   "ρ = 1.2; at the edge",
+   "ρ = 0.8; at the edge"
+  ],
+  "why": "ρ = π_θ/π_old = 1, inside [0.8, 1.2]; the gradient there equals week 8's policy gradient with Â.",
+  "source": "week09 slides (scale-and-robustness) · reusing a batch"
+ },
+ {
+  "id": "df09-023",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Why reuse a batch",
+  "kind": "concept",
+  "q": "Why does PPO want to reuse one batch for several gradient steps?",
+  "choices": [
+   "Data is expensive, so take K safe steps from each batch",
+   "Reusing data makes the policy off-policy, which is safer",
+   "One step would leave the critic untrained for that batch",
+   "The clip only works on the second pass over the data"
+  ],
+  "why": "Collecting is nearly all the wall-clock time. The clip keeps the reused steps safe.",
+  "source": "week09 slides (scale-and-robustness) · four changes to week 8"
+ },
+ {
+  "id": "df09-024",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "TD error calc",
+  "kind": "calc",
+  "q": "r = 1, γ = 0.99, V(s) = 3.0, V(s') = 3.0. What is the TD error δ?",
+  "choices": [
+   "0.97",
+   "1.00",
+   "3.97",
+   "−2.0"
+  ],
+  "why": "δ = r + γV(s') − V(s) = 1 + 2.97 − 3 = 0.97.",
+  "source": "week09 slides (scale-and-robustness) · the critic"
+ },
+ {
+  "id": "df09-025",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "TD error on a fall",
+  "kind": "calc",
+  "q": "r = 1 on the step that falls, and V(s) = 3.0. What is the TD error?",
+  "choices": [
+   "−2.0",
+   "0.97",
+   "1.0",
+   "4.0"
+  ],
+  "why": "On a fall there is no future: δ = r − V(s) = 1 − 3 = −2.",
+  "source": "week09 slides (scale-and-robustness) · the critic"
+ },
+ {
+  "id": "df09-026",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "GAE λ = 0 and 1",
+  "kind": "concept",
+  "q": "In GAE, what do λ = 0 and λ = 1 give?",
+  "choices": [
+   "λ = 0: the one-step δ (low noise, biased). λ = 1: G − V (unbiased, noisy)",
+   "λ = 0: G − V (unbiased, noisy). λ = 1: the one-step δ (low noise, biased)",
+   "λ = 0: no learning at all. λ = 1: the plain return G with no baseline",
+   "λ = 0: the clip is off. λ = 1: the clip is fully on for every sample"
+  ],
+  "why": "Â_t = Σ (γλ)ˡ δ_{t+l}. The checkpoints used λ = 0.95, in between.",
+  "source": "week09 slides (scale-and-robustness) · GAE"
+ },
+ {
+  "id": "df09-027",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Critic trained how",
+  "kind": "concept",
+  "q": "How is the critic V_φ trained?",
+  "choices": [
+   "Regression onto the returns it saw (GAE targets)",
+   "Policy gradient on the advantage, like the actor",
+   "Least squares onto an expert's actions",
+   "It is fixed by hand and never trained at all"
+  ],
+  "why": "Loss term c_v·(V_φ(s) − R̂)² with R̂ = Â + V.",
+  "source": "week09 slides (scale-and-robustness) · the whole PPO loss"
+ },
+ {
+  "id": "df09-028",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Critic only in training",
+  "kind": "concept",
+  "q": "Does the critic run on the real robot?",
+  "choices": [
+   "No: it is used only during training",
+   "Yes: it picks the actions at 50 Hz",
+   "Yes: it checks every action for safety",
+   "Only when the robot is pushed"
+  ],
+  "why": "Only the actor is deployed. That is why the critic may see privileged information (asymmetric actor–critic).",
+  "source": "overview.md week 9 · key ideas of PPO"
+ },
+ {
+  "id": "df09-029",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Actor network",
+  "kind": "number",
+  "q": "What network did the shipped PPO actor use?",
+  "choices": [
+   "42 → 128 → 128 → 12, tanh, σ = e⁻²",
+   "71 → 512 → 256 → 29 with ReLU, σ = 1.0",
+   "42 → 64 → 64 → 1 with tanh, σ = 0.5",
+   "12 → 128 → 128 → 42 with tanh, σ = 0.01"
+  ],
+  "why": "Observations in, 12 leg residuals out; actor and critic together 45,721 parameters. σ started at e⁻² and stayed about there.",
+  "source": "week09 slides (scale-and-robustness) · the actor"
+ },
+ {
+  "id": "df09-030",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Why small σ",
+  "kind": "concept",
+  "q": "Why did the checkpoints start with action std σ = e⁻² ≈ 0.135 rather than 1?",
+  "choices": [
+   "With σ = 1 the sampled robot falls, as week 8 found",
+   "σ = 1 would make the clip inactive for every sample",
+   "Small σ is required for GAE to give unbiased advantages",
+   "σ = 1 would exceed the 12 leg joints' torque limits"
+  ],
+  "why": "Week 8: PPO with std 1.0 on [−1, 1] actions spent most experience falling (score 94.7).",
+  "source": "week09 slides (scale-and-robustness) · the actor"
+ },
+ {
+  "id": "df09-031",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Test uses the mean",
+  "kind": "concept",
+  "q": "Why are policies tested with deterministic=True?",
+  "choices": [
+   "It tests the controller you would deploy: the mean",
+   "Sampling is not possible after training has finished",
+   "The deterministic flag also turns off the shove entirely",
+   "Deterministic tests are faster on a GPU"
+  ],
+  "why": "Noise is for exploring in training. The test uses a = μ_θ(s), and repeats exactly.",
+  "source": "week09 slides (scale-and-robustness) · make_policies"
+ },
+ {
+  "id": "df09-032",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Amdahl 5 %",
+  "kind": "calc",
+  "q": "5 % of a training run cannot be parallelised. What is the best possible speed-up?",
+  "choices": [
+   "20×",
+   "95×",
+   "5×",
+   "100×"
+  ],
+  "why": "1/s = 1/0.05 = 20×.",
+  "source": "overview.md week 9 · Amdahl's law"
+ },
+ {
+  "id": "df09-033",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Amdahl 1 %",
+  "kind": "calc",
+  "q": "With serial fraction s = 0.01, what is the most that any number of environments can buy?",
+  "choices": [
+   "100×",
+   "99×",
+   "10×",
+   "1,000×"
+  ],
+  "why": "1/0.01 = 100×.",
+  "source": "week09 slides (scale-and-robustness) · the arithmetic of a run"
+ },
+ {
+  "id": "df09-034",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Amdahl finite n",
+  "kind": "calc",
+  "q": "Speed-up S(n) = 1/(s + (1 − s)/n). With s = 0.5 and n = 2, what is S?",
+  "choices": [
+   "1.33×",
+   "2.00×",
+   "1.50×",
+   "1.00×"
+  ],
+  "why": "1/(0.5 + 0.25) = 1/0.75 ≈ 1.33×. Half the work being serial kills most of the gain.",
+  "source": "week09 slides (scale-and-robustness) · the arithmetic of a run"
+ },
+ {
+  "id": "df09-035",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Amdahl finite n, again",
+  "kind": "calc",
+  "q": "s = 0.1 and n = 10 environments. Using S(n) = 1/(s + (1 − s)/n), roughly what speed-up?",
+  "choices": [
+   "About 5.3×",
+   "About 10×",
+   "About 9×",
+   "About 1.1×"
+  ],
+  "why": "1/(0.1 + 0.09) = 1/0.19 ≈ 5.3×, well short of the 10× ceiling.",
+  "source": "week09 slides (scale-and-robustness) · the arithmetic of a run"
+ },
+ {
+  "id": "df09-036",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Decisions vs physics steps",
+  "kind": "calc",
+  "q": "A 150 M-decision budget at 10 physics steps per decision is how many physics steps?",
+  "choices": [
+   "1.5 billion",
+   "150 million",
+   "15 million",
+   "15 billion"
+  ],
+  "why": "150 M × 10 = 1.5 × 10⁹ physics steps.",
+  "source": "week09 slides (scale-and-robustness) · why so many samples"
+ },
+ {
+  "id": "df09-037",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "One core time",
+  "kind": "calc",
+  "q": "One core makes about 1,500 decisions per second. Roughly how long is a 3 M-decision run on one core?",
+  "choices": [
+   "About 0.5 hour",
+   "About 5 hours",
+   "About 3 minutes",
+   "About 2 days"
+  ],
+  "why": "3,000,000 / 1,500 = 2,000 s ≈ 33 min (the deck printed 0.5 h; 150 M would be ~27 h).",
+  "source": "week09 slides (scale-and-robustness) · the arithmetic of a run"
+ },
+ {
+  "id": "df09-038",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "SubprocVecEnv",
+  "kind": "concept",
+  "q": "How does SubprocVecEnv differ from DummyVecEnv?",
+  "choices": [
+   "Each env in its own process: real parallelism, up to the cores",
+   "It steps environments in a loop but batches the network's forward pass",
+   "It runs all the environments on the GPU through JAX",
+   "It reuses one single environment for all 16 slots"
+  ],
+  "why": "SubprocVecEnv scales until the cores run out (a Colab CPU runtime has 2).",
+  "source": "week09 slides (scale-and-robustness) · buying samples on a CPU"
+ },
+ {
+  "id": "df09-039",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "GPU route",
+  "kind": "concept",
+  "q": "How does MJX run thousands of robots on a GPU?",
+  "choices": [
+   "jit compiles the step once; vmap batches it over robots",
+   "Each robot gets its own Python process on a GPU core",
+   "It skips contacts so the physics becomes a table lookup",
+   "It runs one robot faster by lowering the timestep"
+  ],
+  "why": "The price: no Python if on array values, fixed shapes, no early exit; every robot runs the same instructions.",
+  "source": "week09 slides (scale-and-robustness) · buying samples on a GPU"
+ },
+ {
+  "id": "df09-040",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Training world box",
+  "kind": "number",
+  "q": "What did PPO random's training worlds randomise?",
+  "choices": [
+   "Friction 0.3–1.2, torso mass −5 to +10 kg, kp 0.7–1.3",
+   "Gravity 5–15 m/s², leg length ±10 %, timestep ±50 %",
+   "Push size 0–1,000 N, push direction, push duration",
+   "Friction 0.1–2.0, torso mass −20 to +40 kg, kp 0.1–3"
+  ],
+  "why": "Drawn afresh every episode. Nominal: friction 1.0, mass +0, kp 1.0.",
+  "source": "week09 slides (scale-and-robustness) · what robust means"
+ },
+ {
+  "id": "df09-041",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Just outside the box",
+  "kind": "number",
+  "q": "Which test worlds were just outside PPO random's training box?",
+  "choices": [
+   "Ice (friction 0.2), +15 kg on the torso, weak servos (kp 0.6)",
+   "Ice (friction 0.5), +5 kg on the torso, strong servos (kp 1.2)",
+   "Moon gravity, a longer leg, a heavier foot",
+   "A slope of 10°, a 50 ms delay, noisy IMU"
+  ],
+  "why": "0.2 < 0.3, +15 > +10, 0.6 < 0.7: each a little past what it trained on.",
+  "source": "week09 slides (scale-and-robustness) · the worlds you change"
+ },
+ {
+  "id": "df09-042",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Heavy world",
+  "kind": "number",
+  "q": "In the heavy world (+15 kg on the torso), what does holding the crouch do?",
+  "choices": [
+   "Falls with no shove at all",
+   "Survives 60 N, like the nominal world",
+   "Survives 120 N, like PPO random",
+   "Survives exactly 80 N"
+  ],
+  "why": "The extra torso mass alone tips it. PPO random takes 120 N 10 of 10 there.",
+  "source": "week09 slides (scale-and-robustness) · reading the table (2)"
+ },
+ {
+  "id": "df09-043",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Weak servos",
+  "kind": "number",
+  "q": "On weak servos (kp 0.6), how did the two PPO policies do at 80 N?",
+  "choices": [
+   "PPO nominal 3 of 10; PPO random 10 of 10",
+   "PPO nominal 10 of 10; PPO random 3 of 10",
+   "Both 10 of 10",
+   "Both 0 of 10"
+  ],
+  "why": "Randomisation bought the most where the nominal policy had relied on the exact stiffness.",
+  "source": "week09 slides (scale-and-robustness) · what randomisation bought"
+ },
+ {
+  "id": "df09-044",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Cost of randomisation",
+  "kind": "concept",
+  "q": "In this lab, what did domain randomisation cost in the nominal world?",
+  "choices": [
+   "Nothing visible: no cell had random below nominal",
+   "20 N: PPO random fell at 60 N in the nominal world",
+   "It doubled the training time from 16 to 32 minutes",
+   "It made the network twice as large to compensate"
+  ],
+  "why": "No guaranteed price, no guaranteed gift: a wider box can cost accuracy on another task, so the nominal row is always measured.",
+  "source": "week09 slides (scale-and-robustness) · what randomisation cost"
+ },
+ {
+  "id": "df09-045",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "DR outside the box",
+  "kind": "trap",
+  "q": "What does domain randomisation promise about a world outside its training box?",
+  "choices": [
+   "Nothing: that world has zero weight in the objective",
+   "Full robustness, since it saw a whole family of worlds",
+   "Robustness up to about twice the box's width",
+   "Robustness there, as long as γ stays at 0.99"
+  ],
+  "why": "J_DR = E_ξ~p[J(π; ξ)]. Whatever happens outside the box is luck until measured.",
+  "source": "week09 slides (scale-and-robustness) · domain randomisation"
+ },
+ {
+  "id": "df09-046",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "DR objective",
+  "kind": "concept",
+  "q": "How does domain randomisation change PPO's objective?",
+  "choices": [
+   "It averages the return over a distribution of worlds",
+   "It adds a penalty for every change of world",
+   "It replaces the reward with the world's friction value",
+   "It removes the critic, since the worlds all differ"
+  ],
+  "why": "One line in reset changes the objective; PPO's batch average already estimates E_ξ E_τ.",
+  "source": "week09 slides (scale-and-robustness) · domain randomisation"
+ },
+ {
+  "id": "df09-047",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Paired test",
+  "kind": "concept",
+  "q": "Why does the lab reset episode k with seed k for every policy?",
+  "choices": [
+   "Same crouch and push moment for each policy: paired",
+   "So each policy sees a different, harder push each time",
+   "So the PPO networks re-draw their weights each time",
+   "So the shove size is random between 0 and 200 N"
+  ],
+  "why": "Rows compare policies on identical trials.",
+  "source": "week09 slides (scale-and-robustness) · the code (3)"
+ },
+ {
+  "id": "df09-048",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Exact shoves",
+  "kind": "concept",
+  "q": "Why does the lab test with exact sideways shoves and counts out of 10, not training returns?",
+  "choices": [
+   "Mixed random shoves and worlds average weaknesses away",
+   "Training returns are not saved anywhere in the checkpoint",
+   "Sideways shoves are the only kind G1PushEnv supports",
+   "Counting is faster to compute than a return"
+  ],
+  "why": "Fix everything and count: exact size, sideways, deterministic policy, k of n.",
+  "source": "week09 slides (scale-and-robustness) · measuring robustness honestly"
+ },
+ {
+  "id": "df09-049",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Binomial number",
+  "kind": "calc",
+  "q": "If the true success rate is p = 0.7, how likely is 10 of 10 anyway?",
+  "choices": [
+   "About 3 %",
+   "About 70 %",
+   "About 30 %",
+   "Under 0.1 %"
+  ],
+  "why": "0.7¹⁰ ≈ 0.028. Rare, but that is why 10/10 only shows p ≥ ~0.69 at 95 %.",
+  "source": "week09 slides (scale-and-robustness) · measuring robustness honestly"
+ },
+ {
+  "id": "df09-050",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Privileged teacher",
+  "kind": "number",
+  "q": "A PPO teacher that observed privileged state (pelvis velocity, the shove, the world) was trained with the same budget. Result?",
+  "choices": [
+   "Worse in the nominal world: 3 of 10 at 60 N",
+   "Best of all four: 10 of 10 at 150 N",
+   "Same as PPO random in every world tested",
+   "It could not be trained at all in that budget"
+  ],
+  "why": "More information did not buy robustness here: a larger observation is a harder search at a fixed budget. Do not claim it helps.",
+  "source": "week09 slides (scale-and-robustness) · a non-result"
+ },
+ {
+  "id": "df09-051",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Asymmetric actor–critic",
+  "kind": "concept",
+  "q": "In an asymmetric actor–critic, who sees the privileged state?",
+  "choices": [
+   "The critic; the actor sees only real observations",
+   "The actor; the critic sees only real observations",
+   "Both actor and critic see it during deployment",
+   "Neither: it is only logged for the plots afterwards"
+  ],
+  "why": "The critic is thrown away after training, so it may see what no sensor measures. MuJoCo Playground's humanoids do this.",
+  "source": "week09 slides (scale-and-robustness) · two uses of information"
+ },
+ {
+  "id": "df09-052",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Episode in G1PushEnv",
+  "kind": "number",
+  "q": "G1PushEnv: how long is an episode and when is the shove?",
+  "choices": [
+   "250 decisions (5 s); a 0.2 s shove at random in 1–3 s",
+   "500 decisions (10 s); a 1 s shove at exactly t = 5 s",
+   "200 decisions (4 s); a 0.2 s shove at exactly t = 1 s",
+   "1,000 decisions (20 s); a 0.2 s shove every second"
+  ],
+  "why": "Training shoves go up to 200 N; some no stance survives, so episode length plateaus below 250.",
+  "source": "week09 slides (scale-and-robustness) · the reflex: take a shove"
+ },
+ {
+  "id": "df09-053",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Batch arithmetic",
+  "kind": "calc",
+  "q": "16 environments × 256 steps per batch, 5 epochs over 4 minibatches of 1,024. How many gradient steps per batch?",
+  "choices": [
+   "20",
+   "4",
+   "5",
+   "4,096"
+  ],
+  "why": "Batch = 4,096 decisions; 5 epochs × 4 minibatches = 20 gradient steps; then the batch is thrown away (on-policy).",
+  "source": "week09 slides (scale-and-robustness) · the whole PPO loss"
+ },
+ {
+  "id": "df09-054",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "PPO is on-policy",
+  "kind": "concept",
+  "q": "After PPO's K epochs on a batch, what happens to that batch?",
+  "choices": [
+   "It is thrown away: PPO is on-policy",
+   "It goes into a replay buffer for later",
+   "It is given to the critic only, for ever",
+   "It is relabelled with new goals (HER)"
+  ],
+  "why": "On-policy: each batch is used for a few safe steps, then discarded.",
+  "source": "week09 slides (scale-and-robustness) · Algorithm 12"
+ },
+ {
+  "id": "df09-055",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "PPO = REINFORCE + 4 changes",
+  "kind": "concept",
+  "q": "Which is NOT one of the four changes PPO makes to week 8's REINFORCE?",
+  "choices": [
+   "A replay buffer of old experience",
+   "A network policy instead of one gain",
+   "A critic V(s) as a per-state baseline",
+   "A clipped probability ratio"
+  ],
+  "why": "The four: network, critic, advantage (GAE), clipped ratio. A replay buffer belongs to off-policy methods (DQN, SAC).",
+  "source": "week09 slides (scale-and-robustness) · how PPO learned it"
+ },
+ {
+  "id": "df09-056",
+  "chapter": "Week 9 · PPO and new worlds",
+  "topic": "Entropy bonus",
+  "kind": "number",
+  "q": "What entropy coefficient c_e did the checkpoints use?",
+  "choices": [
+   "0: exploration came from σ alone",
+   "0.5: as large as the value weight",
+   "0.01: a small bonus to stay random",
+   "1.0: exploration was the main goal"
+  ],
+  "why": "Loss = −L_CLIP + 0.5·(V − R̂)² − 0·entropy.",
+  "source": "week09 slides (scale-and-robustness) · the whole PPO loss"
+ }
+]

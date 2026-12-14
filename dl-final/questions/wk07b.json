@@ -1,0 +1,787 @@
+[
+ {
+  "id": "df07-b001",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Q-learning update with numbers",
+  "kind": "calc",
+  "q": "Q-learning: Q(s,a) = 2, α = 0.5, r = 1, γ = 0.9, and the best Q at the next state is 4. What is the new Q(s,a)?",
+  "choices": [
+   "3.3",
+   "4.6",
+   "2.6",
+   "3.8"
+  ],
+  "why": "Target = 1 + 0.9 × 4 = 4.6. Error = 4.6 − 2 = 2.6. New Q = 2 + 0.5 × 2.6 = 3.3.",
+  "source": "overview.md week 7b · practice Q7",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b002",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Cliff edge and on-policy",
+  "kind": "concept",
+  "q": "On the cliff walk, which rule learns the path along the edge, and which rule is on-policy?",
+  "choices": [
+   "Q-learning walks the edge; SARSA is on-policy",
+   "SARSA walks the edge; Q-learning is on-policy",
+   "Q-learning walks the edge; Q-learning is on-policy",
+   "SARSA walks the edge; SARSA is on-policy"
+  ],
+  "why": "Q-learning's target assumes the best next action, so it values the short edge path. SARSA uses the action it will really take, so it is on-policy and keeps away from the edge.",
+  "source": "overview.md week 7b · practice Q8",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b003",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Rows from bins",
+  "kind": "calc",
+  "q": "A table uses 5 bins for the pole angle and 4 bins for its speed. How many rows does it have?",
+  "choices": [
+   "20",
+   "9",
+   "5⁴ = 625",
+   "4⁵ = 1024"
+  ],
+  "why": "Rows = product of the bin counts: 5 × 4 = 20.",
+  "source": "overview.md week 7b · practice Q9",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b004",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "More inputs, worse table",
+  "kind": "concept",
+  "q": "Why can adding more inputs to a Q-table make learning worse?",
+  "choices": [
+   "Each input multiplies the rows, so each gets less practice",
+   "Extra inputs make the Bellman equation stop holding exactly",
+   "The learning rate α must shrink in proportion to the inputs",
+   "More inputs make ε-greedy pick the best action less often"
+  ],
+  "why": "The curse of dimensionality: with all four pendulum numbers the table had 9× the rows, each visited 9× less often.",
+  "source": "overview.md week 7b · practice Q10",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b005",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Frozen lake result",
+  "kind": "number",
+  "q": "On the slippery frozen lake, how did Q-learning compare with value iteration?",
+  "choices": [
+   "Same answer (goal ~74 % of the time), but after 5,000 episodes",
+   "Better than value iteration (goal 100 %), because it explored more",
+   "Same answer (goal about 74 % of the time), after only 50 episodes",
+   "Much worse (goal about 7 %), because it never saw the table P"
+  ],
+  "why": "Q-learning matched π* (0.737) and chose the same action on every tile that matters, but took 5,000 episodes where value iteration with P took 571 sweeps.",
+  "source": "overview.md week 7b · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b006",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Cliff walk paths",
+  "kind": "number",
+  "q": "On the cliff walk, how long are the learned greedy paths?",
+  "choices": [
+   "Q-learning 13 steps on the edge; SARSA 17–19 steps, away from it",
+   "Q-learning 17–19 steps away from the edge; SARSA 13 steps on it",
+   "Both 13 steps along the edge, since both learn the optimum",
+   "Both 17–19 steps, since ε = 0.1 makes the edge too risky"
+  ],
+  "why": "Q-learning learns the shortest path and falls off more while learning (~a quarter of episodes). SARSA learns the path its slipping self survives.",
+  "source": "overview.md week 7b · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b007",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Inverted pendulum inputs",
+  "kind": "number",
+  "q": "Inverted pendulum with a Q-table: how long did it balance with angle only / angle + angular speed / all four numbers?",
+  "choices": [
+   "25 steps / the full 1,000 steps / 57 steps",
+   "1,000 steps / 1,000 steps / 1,000 steps",
+   "25 steps / 57 steps / the full 1,000 steps",
+   "57 steps / the full 1,000 steps / 25 steps"
+  ],
+  "why": "The angle alone is not a state (not Markov). Angle + speed (36 rows) balances fully. All four numbers (324 rows) is too many rows to learn in the budget.",
+  "source": "overview.md week 7b · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b008",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "More information is always better",
+  "kind": "trap",
+  "q": "True or false, for a Q-table: 'giving the table more information is always better'?",
+  "choices": [
+   "False: each extra number multiplies the rows; each gets less practice",
+   "True: more information can only make the best action easier to find",
+   "True, provided the learning rate α is lowered to match the new size",
+   "False, but only because extra numbers make the state stop being Markov"
+  ],
+  "why": "This is the curse of dimensionality. Seeing all four pendulum numbers failed (57 steps) where two numbers balanced (1,000).",
+  "source": "overview.md week 7b · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b009",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Angle alone is not enough",
+  "kind": "trap",
+  "q": "Why does the pole angle alone fail as the table's state?",
+  "choices": [
+   "The same angle needs a different push, depending on the swing",
+   "The angle changes too slowly for the table to see any difference",
+   "Six angle bins are too few; sixty angle bins alone would balance",
+   "The angle is measured with too much noise to be useful in a table"
+  ],
+  "why": "Without the angular speed the state is not Markov: a pole leaning right but swinging back needs no push, one falling right needs a big one.",
+  "source": "overview.md week 7b · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b010",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Tables do not scale",
+  "kind": "trap",
+  "q": "Roughly how many rows would a Q-table for the walking G1 need (71 numbers, ~10 bins each)?",
+  "choices": [
+   "About 10⁷¹",
+   "About 71 × 10 = 710",
+   "About 10 × 10 = 100",
+   "About 2⁷¹ ≈ 10²¹"
+  ],
+  "why": "Rows multiply: 10⁷¹, more than atoms in a galaxy. A row learns nothing about its neighbours, so week 8 drops the table.",
+  "source": "overview.md week 7b · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df07-b011",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "What the learner sees",
+  "kind": "concept",
+  "q": "In week 7b, what does the learner get from the world, instead of P?",
+  "choices": [
+   "Experience tuples: in s, did a, got r, landed in s'",
+   "The full transition table P written out as an array",
+   "The expert's action in every state it visits",
+   "The gradient of the return with respect to θ"
+  ],
+  "why": "Model-free: only (s, a, r, s') from env.step. The env drew s' from P for us.",
+  "source": "overview.md week 7b · big idea"
+ },
+ {
+  "id": "df07-b012",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Acting from the table",
+  "kind": "concept",
+  "q": "Once Q(s,a) is learned, how does the robot act (when not exploring)?",
+  "choices": [
+   "Picks the largest-Q action in its row",
+   "Samples actions in proportion to their Q",
+   "Picks the action with the smallest Q value",
+   "Averages all the actions, weighted by Q"
+  ],
+  "why": "Greedy: π(s) = argmax_a Q(s,a). No P is needed to act.",
+  "source": "overview.md week 7b · big idea"
+ },
+ {
+  "id": "df07-b013",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "ε-greedy",
+  "kind": "concept",
+  "q": "What does ε-greedy exploration do?",
+  "choices": [
+   "With probability ε act at random; otherwise take the best so far",
+   "With probability ε take the best action; otherwise take a random one",
+   "Add Gaussian noise of size ε to the best action at every step",
+   "Lower the learning rate by ε after each episode until it is 0"
+  ],
+  "why": "Explore with probability ε, exploit otherwise. The lake run starts at ε = 1 and decays by ×0.9995 per episode to a floor of 0.05.",
+  "source": "overview.md week 7b · big idea"
+ },
+ {
+  "id": "df07-b014",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "ε-greedy probability",
+  "kind": "calc",
+  "q": "ε = 0.1, four actions, and the random choice may also pick the best action. How often is the best action taken?",
+  "choices": [
+   "0.925",
+   "0.9",
+   "0.1",
+   "0.975"
+  ],
+  "why": "0.9 (exploit) + 0.1 × 1/4 (random lands on it) = 0.925.",
+  "source": "week07b slides · Q-learning code"
+ },
+ {
+  "id": "df07-b015",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Q-learning formula",
+  "kind": "concept",
+  "q": "Which is the Q-learning update?",
+  "choices": [
+   "Q ← Q + α[r + γ max_a' Q(s',a') − Q]",
+   "Q ← Q + α[r + γ Q(s',a') − Q], a' taken",
+   "Q ← r + γ Σ P(s'|s,a) max_a' Q(s',a')",
+   "Q ← Q + α[r − γ max_a' Q(s',a') + Q]"
+  ],
+  "why": "The target uses the best next action. The second option is SARSA; the third is value iteration.",
+  "source": "overview.md week 7b · key formulas"
+ },
+ {
+  "id": "df07-b016",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Learning rate α",
+  "kind": "concept",
+  "q": "In the Q-learning update, what is α?",
+  "choices": [
+   "The learning rate: the step size toward the target",
+   "The discount applied to every future reward",
+   "The probability of taking a random action",
+   "The fraction of table rows updated per step"
+  ],
+  "why": "α fixes how far Q moves toward the target each step. γ discounts; ε explores.",
+  "source": "overview.md week 7b · key formulas"
+ },
+ {
+  "id": "df07-b017",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "TD error",
+  "kind": "calc",
+  "q": "Q(s,a) = 2, r = 1, γ = 0.9, max_a' Q(s',a') = 4. What is the TD error (the bracket)?",
+  "choices": [
+   "2.6",
+   "4.6",
+   "1.3",
+   "3.3"
+  ],
+  "why": "δ = target − Q = (1 + 0.9 × 4) − 2 = 4.6 − 2 = 2.6: 'what this step says' minus 'what the table said'.",
+  "source": "overview.md week 7b · key formulas"
+ },
+ {
+  "id": "df07-b018",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Q-learning, small α",
+  "kind": "calc",
+  "q": "Q(s,a) = 0, α = 0.1, r = 1, γ = 0.9, max_a' Q(s',a') = 5. What is the new Q(s,a)?",
+  "choices": [
+   "0.55",
+   "5.50",
+   "0.50",
+   "1.00"
+  ],
+  "why": "Target = 1 + 4.5 = 5.5; new Q = 0 + 0.1 × 5.5 = 0.55.",
+  "source": "overview.md week 7b · key formulas"
+ },
+ {
+  "id": "df07-b019",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Terminal step",
+  "kind": "calc",
+  "q": "Q(s,a) = 3, α = 0.5, γ = 0.9. The step gives r = −1 and lands in a hole (episode over). The best Q there would be 5. New Q(s,a)?",
+  "choices": [
+   "1",
+   "3.25",
+   "−1",
+   "2"
+  ],
+  "why": "A terminal state has no future: target = r = −1. New Q = 3 + 0.5 × (−1 − 3) = 1.",
+  "source": "week07b slides · deriving Q-learning"
+ },
+ {
+  "id": "df07-b020",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "SARSA vs Q-learning numbers",
+  "kind": "calc",
+  "q": "Q(s,a) = 1, α = 0.5, r = 2, γ = 0.5. At s', the action actually taken has Q = 2; the best action has Q = 6. New Q(s,a) under SARSA?",
+  "choices": [
+   "2",
+   "3",
+   "2.5",
+   "1.5"
+  ],
+  "why": "SARSA uses the action taken: target = 2 + 0.5 × 2 = 3; new Q = 1 + 0.5 × (3 − 1) = 2. Q-learning would use 6 and give 3.",
+  "source": "overview.md week 7b · key formulas"
+ },
+ {
+  "id": "df07-b021",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Same numbers, Q-learning",
+  "kind": "calc",
+  "q": "Q(s,a) = 1, α = 0.5, r = 2, γ = 0.5. At s', the action actually taken has Q = 2; the best action has Q = 6. New Q(s,a) under Q-learning?",
+  "choices": [
+   "3",
+   "2",
+   "5",
+   "4"
+  ],
+  "why": "Q-learning uses the best: target = 2 + 0.5 × 6 = 5; new Q = 1 + 0.5 × (5 − 1) = 3.",
+  "source": "overview.md week 7b · key formulas"
+ },
+ {
+  "id": "df07-b022",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "SARSA name",
+  "kind": "concept",
+  "q": "What does the name SARSA stand for?",
+  "choices": [
+   "The sample it uses: s, a, r, s', a'",
+   "State-Action-Reward Search Algorithm",
+   "Sampled Average Reward, Self-Adjusting",
+   "Softmax Action, Reward, State, Advantage"
+  ],
+  "why": "It updates from (s, a, r, s', a'), where a' is the action it will really take next.",
+  "source": "week07b slides · a second rule: SARSA"
+ },
+ {
+  "id": "df07-b023",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Off-policy meaning",
+  "kind": "concept",
+  "q": "Why is Q-learning called off-policy?",
+  "choices": [
+   "The a' in its target is greedy, not the ε-greedy action it will take",
+   "It learns without any policy, using the transition table P directly",
+   "It stops updating once the policy is off, at the end of each episode",
+   "Its policy is switched off during training and only used at test time"
+  ],
+  "why": "The test: is the a' inside the target chosen by the same policy that chose a? SARSA: yes (on). Q-learning: no, it takes the max (off).",
+  "source": "week07b slides · on-policy or off-policy"
+ },
+ {
+  "id": "df07-b024",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "What each rule learns",
+  "kind": "concept",
+  "q": "Which value does each rule's table converge to?",
+  "choices": [
+   "Q-learning: Q* of acting best. SARSA: Q of its ε-greedy policy",
+   "Q-learning: Q of the ε-greedy policy. SARSA: Q* of acting best",
+   "Both learn Q* exactly, whatever ε is set to during learning",
+   "Both learn the Q of acting uniformly at random, whatever ε is"
+  ],
+  "why": "SARSA solves the Bellman equation for its own (exploring) policy; Q-learning solves the optimality equation.",
+  "source": "week07b slides · on-policy or off-policy"
+ },
+ {
+  "id": "df07-b025",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "ε = 0",
+  "kind": "trap",
+  "q": "When ε = 0 (no exploration), how do SARSA and Q-learning targets compare?",
+  "choices": [
+   "They coincide: the action taken is the greedy one",
+   "SARSA's target becomes zero",
+   "Q-learning becomes on-policy and SARSA off-policy",
+   "They differ by a factor of γ"
+  ],
+  "why": "At ε = 0 the behaviour policy is greedy, so Q(s',a') = max Q(s',·).",
+  "source": "week07b slides · on-policy or off-policy"
+ },
+ {
+  "id": "df07-b026",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Learning while acting at random",
+  "kind": "concept",
+  "q": "On the lake with ε = 1 throughout (always random), which rule's greedy table still reaches the goal well?",
+  "choices": [
+   "Q-learning: about 0.7, close to π*'s 0.737",
+   "SARSA: about 0.7, close to π*'s 0.737",
+   "Both: about 0.7, close to π*'s 0.737",
+   "Neither: both stay near 0.07, like γ = 0.5"
+  ],
+  "why": "Q-learning asks 'what if I acted best from s'?' whatever it did. SARSA learns the value of acting at random (0.13–0.61): correct for that policy, poor to follow.",
+  "source": "week07b slides · learning while acting at random"
+ },
+ {
+  "id": "df07-b027",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Off-policy advantage for robots",
+  "kind": "concept",
+  "q": "What practical advantage does off-policy learning give a robot?",
+  "choices": [
+   "It can learn from data someone else collected: an old controller, a log",
+   "It is always safer while learning, because it accounts for its own mistakes",
+   "It needs no reward signal, only demonstrations of the task by an expert",
+   "It can learn without ever visiting the states it will be tested in"
+  ],
+  "why": "Off-policy reuses any experience. On-policy is safer while learning, because it accounts for its own exploration.",
+  "source": "week07b slides · learning while acting at random"
+ },
+ {
+  "id": "df07-b028",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Model-based vs model-free",
+  "kind": "concept",
+  "q": "Value iteration, Q-learning, SARSA: which need P?",
+  "choices": [
+   "Only value iteration (model-based)",
+   "All three need P",
+   "Q-learning and SARSA, but not value iteration",
+   "Only SARSA, because it predicts a'"
+  ],
+  "why": "Value iteration sweeps P; the other two are model-free and use samples (s, a, r, s') or (s, a, r, s', a').",
+  "source": "week07b slides · who needs P?"
+ },
+ {
+  "id": "df07-b029",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Running mean",
+  "kind": "concept",
+  "q": "Q-learning is derived from the running mean m_n = m_{n−1} + (1/n)(y_n − m_{n−1}). Why use a fixed α instead of 1/n?",
+  "choices": [
+   "The target moves as the table learns, so old samples should fade",
+   "1/n would make the update diverge after a few hundred samples",
+   "A fixed α is required for the Bellman equation to be linear",
+   "1/n cannot be computed without knowing the table P in advance"
+  ],
+  "why": "The target uses the table, which keeps moving. A fixed fraction keeps learning; 1/n would freeze it.",
+  "source": "week07b slides · deriving Q-learning"
+ },
+ {
+  "id": "df07-b030",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Slippery lake transitions",
+  "kind": "number",
+  "q": "On the slippery frozen lake, how often does a move go where you meant?",
+  "choices": [
+   "1 time in 3; otherwise to one side",
+   "Always, except into holes",
+   "Half the time; otherwise it stays put",
+   "9 times in 10, like ε = 0.1"
+  ],
+  "why": "P from tile 0 with 'right': right, down, or stay, one third each. Even π* reaches the goal only ~74 %.",
+  "source": "week07b slides · the slippery lake"
+ },
+ {
+  "id": "df07-b031",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Value iteration on the lake",
+  "kind": "number",
+  "q": "How many sweeps did value iteration need on the lake at γ = 0.99?",
+  "choices": [
+   "571 sweeps",
+   "5,000 sweeps",
+   "57 sweeps",
+   "1,376 sweeps"
+  ],
+  "why": "571 sweeps, no episodes. (1,376 was week 7's balance grid.)",
+  "source": "week07b slides · value iteration on the lake"
+ },
+ {
+  "id": "df07-b032",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "γ on the lake",
+  "kind": "trap",
+  "q": "On the lake, what happens with γ = 0.5?",
+  "choices": [
+   "The long safe route is worth too little; success falls to ~7 %",
+   "Learning is faster and success rises above π*'s 74 % on the lake",
+   "Nothing changes: γ only matters for continuous states like the pendulum",
+   "The agent refuses to move, so every episode times out"
+  ],
+  "why": "Low γ makes the distant goal nearly worthless, so short risky paths win. Even π* at γ 0.5 reaches only 0.465.",
+  "source": "week07b slides · how far it looks"
+ },
+ {
+  "id": "df07-b033",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Values spread backwards",
+  "kind": "concept",
+  "q": "Why do lake values fill in starting from the goal and spreading backwards?",
+  "choices": [
+   "A tile is worth something only once a tile after it is (bootstrapping)",
+   "The agent always starts at the goal and walks back to the start",
+   "Value iteration seeds the goal tile with a value of 1 before learning",
+   "The learning rate α is largest near the goal and smallest at the start"
+  ],
+  "why": "The target r + γ max Q(s',·) borrows from the next tile, so value creeps back one tile per update at best.",
+  "source": "week07b slides · the table filling in"
+ },
+ {
+  "id": "df07-b034",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Cliff rewards",
+  "kind": "number",
+  "q": "CliffWalking: what are the rewards?",
+  "choices": [
+   "−1 per step; −100 for the cliff, back to start",
+   "+1 per step; −100 for the cliff, back to start",
+   "0 per step; +100 at the goal only",
+   "−1 per step; the cliff ends the episode at 0"
+  ],
+  "why": "Every step costs 1, so short paths are preferred; the cliff costs 100 and resets you.",
+  "source": "week07b slides · a second rule: SARSA"
+ },
+ {
+  "id": "df07-b035",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Cliff falls while learning",
+  "kind": "number",
+  "q": "During the last 200 learning episodes on the cliff (ε = 0.1), how often did each rule fall?",
+  "choices": [
+   "SARSA about 7–14 times; Q-learning about 47–51 times",
+   "SARSA about 47–51 times; Q-learning about 7–14 times",
+   "Both about 10 times, as ε = 0.1 is the same",
+   "Neither fell once the paths were learned"
+  ],
+  "why": "Q-learning's target pretends there will be no random step, so it hugs the edge and its random slips push it off.",
+  "source": "week07b slides · the cliff, measured"
+ },
+ {
+  "id": "df07-b036",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Neither is wrong",
+  "kind": "concept",
+  "q": "Which statement about the cliff results is right?",
+  "choices": [
+   "They answer different questions: a perfect walker vs a slipping one",
+   "Q-learning is wrong, because it falls more often during learning",
+   "SARSA is wrong, because its path is longer than the optimum",
+   "Both are wrong; only value iteration gives the right path"
+  ],
+  "why": "Q-learning values the edge path a perfect walker would take; SARSA values the path a walker that slips one move in ten survives.",
+  "source": "week07b slides · the cliff, drawn"
+ },
+ {
+  "id": "df07-b037",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Bins for continuous state",
+  "kind": "concept",
+  "q": "Why must a continuous state be binned for a Q-table?",
+  "choices": [
+   "A table needs a row number; real numbers are not row numbers",
+   "Binning removes noise so the Bellman equation becomes exact",
+   "MuJoCo only reports angles rounded to six fixed values",
+   "Bins make the transition table P available to the learner"
+  ],
+  "why": "Each real number is cut into bins; the row index combines the bin of each number.",
+  "source": "overview.md week 7b · key formulas"
+ },
+ {
+  "id": "df07-b038",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Pendulum table size",
+  "kind": "calc",
+  "q": "Pole angle in 6 bins, angular speed in 6 bins, and 3 forces (−3, 0, +3 N). How many Q entries?",
+  "choices": [
+   "108",
+   "36",
+   "15",
+   "216"
+  ],
+  "why": "36 rows × 3 actions = 108 entries.",
+  "source": "week07b slides · a continuous state"
+ },
+ {
+  "id": "df07-b039",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Adding cart numbers",
+  "kind": "calc",
+  "q": "A 36-row pendulum table adds cart position (3 bins) and cart speed (3 bins). How many rows now?",
+  "choices": [
+   "324",
+   "42",
+   "72",
+   "108"
+  ],
+  "why": "36 × 3 × 3 = 324. Rows multiply, they do not add.",
+  "source": "week07b slides · what the table must see"
+ },
+ {
+  "id": "df07-b040",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Coarse tables forget",
+  "kind": "concept",
+  "q": "Two pendulum seeds reached 1,000 steps and then lost it. Why, and what was the fix?",
+  "choices": [
+   "A row lumps states needing different pushes; keep the best table seen",
+   "α was too small; the fix was a learning rate of 1 for the final episodes",
+   "ε decayed to zero; the fix was to keep ε at 1 for the whole run",
+   "The pole was too heavy; the fix was to raise the force to ±10 N"
+  ],
+  "why": "Updates for one state undo another in the same row. KeepBest checks the greedy table every 250 episodes and keeps the best: model selection, not a new rule.",
+  "source": "week07b slides · learning, and forgetting"
+ },
+ {
+  "id": "df07-b041",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "What the pendulum table learned",
+  "kind": "concept",
+  "q": "What policy did the 36-row pendulum table learn?",
+  "choices": [
+   "Push toward the lean, sooner if already falling that way",
+   "Always push left, then right, at a fixed rhythm of 0.5 s",
+   "Push away from the lean to let the pole swing upright",
+   "Push only when the angle passes 0.2 rad, else do nothing"
+  ],
+  "why": "The left/right boundary is diagonal in (angle, speed): where to act depends on position and speed, like week 7's capture point.",
+  "source": "week07b slides · what the table learned"
+ },
+ {
+  "id": "df07-b042",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "G1 balance from samples",
+  "kind": "number",
+  "q": "Learning week 7's balance from samples with different bin counts (100,000 episodes), what shape did J vs table size have?",
+  "choices": [
+   "Inverted U: 21–41 bins best, ~6 below value iteration's 72.12",
+   "Steadily rising: 81 bins best, matching value iteration's 72.12",
+   "Steadily falling: 5 bins best, since rows get the most practice",
+   "Flat: every size reached exactly 72.12 after 100,000 episodes"
+  ],
+  "why": "5 and 11 bins are too coarse (never settle); 81 bins too fine (rarely visited). 21 and 41 got ~65–66 vs 72.12.",
+  "source": "week07b slides · how big a table?"
+ },
+ {
+  "id": "df07-b043",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Price of the exact answer",
+  "kind": "number",
+  "q": "On the G1 balance problem, how did value iteration and Q-learning compare in cost?",
+  "choices": [
+   "VI: 3 s with P. Q-learning: 100,000 episodes, ~6 short",
+   "VI: 100,000 sweeps. Q-learning: 3 s, and exact",
+   "Both about 3 s, because the grid is only 81 × 81",
+   "VI could not run at all; Q-learning was the only option"
+  ],
+  "why": "Knowing P is worth an enormous number of samples. A real robot cannot hand you P.",
+  "source": "week07b slides · not too coarse, not too fine"
+ },
+ {
+  "id": "df07-b044",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Value iteration has no on/off",
+  "kind": "trap",
+  "q": "Is value iteration on-policy or off-policy?",
+  "choices": [
+   "Neither: it never acts, it sweeps P",
+   "On-policy, since it follows π*",
+   "Off-policy, since it uses max",
+   "On-policy, since it uses every state"
+  ],
+  "why": "On/off-policy is about whose actions made the data. Value iteration uses no data, only the model.",
+  "source": "week07b slides · who needs P?"
+ },
+ {
+  "id": "df07-b045",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Pendulum task facts",
+  "kind": "number",
+  "q": "InvertedPendulum-v5 as used in 7b: reward and episode end?",
+  "choices": [
+   "+1 per step; ends past 0.2 rad or at 1,000 steps",
+   "−1 per step; ends after 100 steps or past 45°",
+   "+1 at the end only; ends past 45° of tilt",
+   "+10 per step; ends only when the cart leaves the rail"
+  ],
+  "why": "Balancing for the full 1,000 steps is the goal. Decisions every 0.04 s, force in [−3, 3] N.",
+  "source": "week07b slides · a continuous state"
+ },
+ {
+  "id": "df07-b046",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "One row teaches nothing to neighbours",
+  "kind": "concept",
+  "q": "What is the deepest reason a table cannot scale to the G1?",
+  "choices": [
+   "A row's learning teaches nothing to its neighbours",
+   "Tables cannot store the negative values that falls need",
+   "Tables need γ = 1, which the G1 cannot use",
+   "Tables work only for exactly four actions"
+  ],
+  "why": "Every row must be visited many times. A function with a few parameters generalises to similar states, which is why week 8 drops the table.",
+  "source": "week07b slides · why tables stop here"
+ },
+ {
+  "id": "df07-b047",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Exploration schedule",
+  "kind": "number",
+  "q": "In the lake run, how does ε change during learning?",
+  "choices": [
+   "Starts at 1, × 0.9995 per episode, floor 0.05",
+   "Starts at 0, rises by 0.05 per episode to 1",
+   "Fixed at 0.1 for all 5,000 episodes",
+   "Starts at 0.5, halves every 100 episodes"
+  ],
+  "why": "Explore a lot first, then less: ε = max(0.05, 0.9995 · ε) after each episode.",
+  "source": "week07b slides · Q-learning on the lake"
+ },
+ {
+  "id": "df07-b048",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "SARSA update order",
+  "kind": "concept",
+  "q": "In SARSA's loop, what must happen before the update of Q(s,a)?",
+  "choices": [
+   "Choose the next action a' with ε-greedy, then use Q(s',a') in the target",
+   "Take the max over Q(s',·), then choose a' at random after the update",
+   "Run the episode to its end and use the whole return G as the target",
+   "Sweep every state with P, then pick the action with the largest Q"
+  ],
+  "why": "SARSA chooses a' first and then values that action; then it actually takes a'.",
+  "source": "week08 slides · Algorithm 3"
+ },
+ {
+  "id": "df07-b049",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Table vs function",
+  "kind": "concept",
+  "q": "What does week 8 replace the table with, and why?",
+  "choices": [
+   "A function with few parameters, so learning carries over to similar states",
+   "A bigger table with finer bins, so every state gets its own row at last",
+   "A list of expert demonstrations, so no reward is needed at all",
+   "The transition table P, so value iteration can be used again"
+  ],
+  "why": "Generalisation: a function shares what it learns across nearby states, and a gradient replaces the table update.",
+  "source": "week07b slides · why tables stop here"
+ },
+ {
+  "id": "df07-b050",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Q-learning with γ = 1",
+  "kind": "calc",
+  "q": "Cliff walk, γ = 1, α = 0.5. Q(s,a) = −10, the step costs r = −1, and max_a' Q(s',a') = −8. New Q(s,a)?",
+  "choices": [
+   "−9.5",
+   "−9",
+   "−4.5",
+   "−10.5"
+  ],
+  "why": "Target = −1 + 1 × (−8) = −9. New Q = −10 + 0.5 × (−9 − (−10)) = −10 + 0.5 = −9.5.",
+  "source": "overview.md week 7b · key formulas"
+ },
+ {
+  "id": "df07-b051",
+  "chapter": "Week 7b · Q-learning and SARSA",
+  "topic": "Who needs P, summary",
+  "kind": "concept",
+  "q": "Which one-line summary matches the deck's 'three rules for one table'?",
+  "choices": [
+   "VI: know P. Q-learning: no P, learn the best. SARSA: no P, learn what you follow",
+   "VI: no P, learn the best. Q-learning: know P. SARSA: no P, learn the best",
+   "VI: no P, learn what you follow. Q-learning and SARSA: both need P",
+   "VI, Q-learning and SARSA all need the table P; they differ only in α and ε"
+  ],
+  "why": "Value iteration is model-based; the other two are model-free, differing in whose a' goes in the target.",
+  "source": "week07b slides · who needs P?"
+ }
+]

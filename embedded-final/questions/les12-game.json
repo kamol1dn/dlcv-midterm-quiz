@@ -1,0 +1,590 @@
+[
+ {
+  "id": "ef12-001",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Platform vs game",
+  "kind": "concept",
+  "q": "In the arcade, which part of the program is allowed to touch the chip's hardware (clock, pins, registers)?",
+  "choices": [
+   "Only Main.c, the platform half",
+   "Each game file, for its own buttons",
+   "The game that is currently running",
+   "Every file, through the RTOS kernel"
+  ],
+  "why": "Main.c is the only file that includes the chip header. The games get a pad_t, draw into RAM and call sfx(); they never read a clock, pin or register.",
+  "source": "12_Game slide 2 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-002",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Platform vs game",
+  "kind": "concept",
+  "q": "Why are the three games written as pure C with no register access?",
+  "choices": [
+   "So the same games run unchanged in a PC test",
+   "So the compiler can place them in faster flash memory",
+   "So they can be called from inside an interrupt handler",
+   "So each game can run as its own separate RTOS task"
+  ],
+  "why": "Because the games never touch hardware, host/test_games.c compiles the real game files with plain gcc and plays them with scripted joysticks.",
+  "source": "12_Game slide 2 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-003",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Platform vs game",
+  "kind": "concept",
+  "q": "What does a game get from the platform, and how often?",
+  "choices": [
+   "One pad_t with the input, once per tick",
+   "A raw GPIO port value, once per frame",
+   "An interrupt each time a button changes",
+   "The ADC voltages, whenever it asks for them"
+  ],
+  "why": "The platform reads the buttons and stick and hands the game a pad_t once per tick; the game never reads pins itself.",
+  "source": "12_Game slide 2 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-004",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Platform vs game",
+  "kind": "concept",
+  "q": "How does a game make a sound?",
+  "choices": [
+   "It calls sfx(); it has no idea a timer exists",
+   "It writes the pitch into TIM3's ARR register",
+   "It toggles the buzzer pin inside its update",
+   "It sends a $SND frame to the PC over the UART"
+  ],
+  "why": "A game only says sfx(SFX_EAT). On the board that starts a note sequence on TIM3; on the host the same call just increments a counter the test checks.",
+  "source": "12_Game slide 21 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-005",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Platform vs game",
+  "kind": "concept",
+  "q": "Which later-lesson interface has the same shape as the game/platform split?",
+  "choices": [
+   "control_step(const sensors_t *in, actuators_t *out)",
+   "os_task_create(task, stack, priority) in the RTOS",
+   "i2c_write_read(addr, tx, n, rx, m) in the bus driver",
+   "printf(\"$ATT,...\") telemetry sent to the station"
+  ],
+  "why": "The game becomes a controller: sensors in, actuators out, no hardware inside, so a PC can run it against simulated physics.",
+  "source": "12_Game slide 30 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-006",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Fixed-step loop",
+  "kind": "calc",
+  "q": "One game tick is 20 ms. How many game updates happen per second?",
+  "choices": [
+   "50",
+   "20",
+   "200",
+   "25"
+  ],
+  "why": "1000 ms / 20 ms = 50 updates per second.",
+  "source": "12_Game slide 12 / overview.md §4"
+ },
+ {
+  "id": "ef12-007",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Fixed-step loop",
+  "kind": "concept",
+  "q": "In the fixed-step game loop, what sets the speed of the game?",
+  "choices": [
+   "The tick: next += TICK_MS, not how long drawing takes",
+   "How many frames per second the display manages to draw",
+   "How long the last frame took, multiplied by the speed",
+   "How fast the I²C bus can send the dirty pages out"
+  ],
+  "why": "Game speed comes from next += TICK_MS. Picture smoothness depends on render time; the two are deliberately decoupled.",
+  "source": "12_Game slide 12 / overview.md §3 L12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-008",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Fixed-step loop",
+  "kind": "trap",
+  "q": "One frame takes much longer than 20 ms to draw. What happens to the game?",
+  "choices": [
+   "The game keeps its speed: the next frame runs two updates",
+   "The whole game slows down by the time the frame was late",
+   "That update is skipped, so the game jumps one tick ahead",
+   "The loop waits for the frame and then resets the clock"
+  ],
+  "why": "A slow frame does not slow the game. The loop is behind, so it runs the missed update before the next draw. Updates stay at 50 per second; only the frame rate drops.",
+  "source": "12_Game slide 12 / overview.md §3 L12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-009",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Fixed-step loop",
+  "kind": "concept",
+  "q": "In the game loop, what does the code do when no update is due yet?",
+  "choices": [
+   "Sleeps with __WFI() until the next interrupt",
+   "Redraws the whole screen again to stay busy",
+   "Runs an extra update so it gets ahead of time",
+   "Polls the buttons in a tight loop until a tick"
+  ],
+  "why": "If nothing is due, the loop sleeps with __WFI(); the 1 ms SysTick wakes it. (In Wokwi it spins instead, because Wokwi's WFI did not wake.)",
+  "source": "12_Game slide 12 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-010",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Spiral of death",
+  "kind": "concept",
+  "q": "What is the 'spiral of death' in a fixed-step loop?",
+  "choices": [
+   "Catching up takes longer than the time caught up, so it never draws again",
+   "The random seed repeats, so every new game plays out exactly like the last one",
+   "The stack grows each frame until it overwrites the framebuffer in RAM",
+   "Two tasks wait on each other's lock, so neither of them can ever run"
+  ],
+  "why": "If updates cost more than a tick, the loop falls further behind with every catch-up and never renders again.",
+  "source": "12_Game slide 13 / overview.md §3 L12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-011",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Spiral of death",
+  "kind": "trap",
+  "q": "What does MAX_CATCHUP do when the loop falls too far behind?",
+  "choices": [
+   "Drops the lost time: the game slows down instead of freezing",
+   "Skips drawing for good, so the updates can catch up fully",
+   "Resets the board through the watchdog to recover the timing",
+   "Doubles the tick length so that each update covers more time"
+  ],
+  "why": "After 4 updates in a row the loop gives up the lost time. The game slows down rather than freezing in the spiral of death.",
+  "source": "12_Game slide 13 / overview.md §3 L12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-012",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Spiral of death",
+  "kind": "calc",
+  "q": "How many updates in a row does MAX_CATCHUP allow before the loop drops the lost time?",
+  "choices": [
+   "4",
+   "2",
+   "8",
+   "50"
+  ],
+  "why": "MAX_CATCHUP is 4 updates in a row.",
+  "source": "12_Game slide 13 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-013",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Determinism",
+  "kind": "concept",
+  "q": "Why does the arcade give the same game every time for the same seed and the same inputs?",
+  "choices": [
+   "A fixed step plus a seeded random generator",
+   "The display only redraws pages that actually changed",
+   "The games run inside one superloop instead of an RTOS",
+   "The high score is saved and restored between games"
+  ],
+  "why": "Every update is identical (fixed step) and every 'random' number comes from a seeded xorshift32, so same seed + same inputs = same game, checked by hashing the framebuffer.",
+  "source": "12_Game slide 13, 20 / overview.md §3 L12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-014",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Determinism",
+  "kind": "concept",
+  "q": "What would go wrong with a variable step ('move everything by speed × last frame time')?",
+  "choices": [
+   "The game would depend on frame time and differ between boards",
+   "The game would need far more RAM to store each frame's time",
+   "The random generator would give a different period each run",
+   "The checksum on the $SCORE line would no longer be valid"
+  ],
+  "why": "With speed × dt a slow flush means a big step: a ball can jump through a brick, and physics differs between your board and your neighbour's. A fixed step makes every update identical.",
+  "source": "12_Game slide 13"
+ },
+ {
+  "id": "ef12-015",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Determinism",
+  "kind": "concept",
+  "q": "Where does the arcade get the seed for its random generator?",
+  "choices": [
+   "The tick on which you pressed A",
+   "A fixed constant compiled into the game",
+   "The noise on an unused ADC input pin",
+   "The time of day from the real-time clock"
+  ],
+  "why": "You cannot hit the same 20 ms tick twice, so every real game is new, while a test that presses A on a scripted tick gets the same game every time.",
+  "source": "12_Game slide 20"
+ },
+ {
+  "id": "ef12-016",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Fixed-step loop",
+  "kind": "concept",
+  "q": "Measured with full repaints, the picture rate fell to about 40 frames/s. What happened to the update rate?",
+  "choices": [
+   "It stayed at 50 updates per second",
+   "It fell to 40 updates per second too",
+   "It fell to 25, one update per frame",
+   "It rose to 60 to make up the gap"
+  ],
+  "why": "Updates stay at 50 per second in every case; only the frame rate moves. About a quarter of frames ran two updates.",
+  "source": "12_Game slide 13"
+ },
+ {
+  "id": "ef12-017",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Fixed-step loop",
+  "kind": "concept",
+  "q": "The arcade boots in slow motion (pace 30 %). Why does slow motion not change any trajectory?",
+  "choices": [
+   "A tick is always 20 ms of game time; only the real time per tick changes",
+   "The games divide every speed by the pace value before they move things",
+   "The physics switches to a smaller step size when the pace is lowered",
+   "The display skips frames, so the game simply looks slower to the eye"
+  ],
+  "why": "With a fixed step, how much real time a tick gets is the platform's choice. The game code never knows, so every trajectory is unchanged.",
+  "source": "12_Game slide 13"
+ },
+ {
+  "id": "ef12-018",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Superloop vs RTOS",
+  "kind": "concept",
+  "q": "Why does the arcade use one superloop instead of RTOS tasks?",
+  "choices": [
+   "A game is one pipeline: tasks add locking and no parallelism",
+   "The RTOS kernel does not fit in the flash next to three games",
+   "The RTOS cannot run anything faster than once every 100 ms",
+   "The display driver can only be called from the main function"
+  ],
+  "why": "Input → update → draw → flush is one chain. Nothing can usefully run while a frame is computed, so splitting it into tasks only buys locks.",
+  "source": "12_Game slide 15 / overview.md §3 L12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-019",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Superloop vs RTOS",
+  "kind": "concept",
+  "q": "When does an RTOS earn its place, according to the game lesson?",
+  "choices": [
+   "When different jobs have different deadlines",
+   "When the program has more than three games",
+   "When the code is too long for one source file",
+   "When the display needs more than 1 KB of RAM"
+  ],
+  "why": "E.g. a drone's control loop runs hundreds of times a second while a status display updates a few times a second; a slow flush must not delay the motors.",
+  "source": "12_Game slide 15 / overview.md §3 L12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-020",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Superloop vs RTOS",
+  "kind": "concept",
+  "q": "If the game's draw and flush ran as two separate RTOS tasks, what would be needed to stay correct?",
+  "choices": [
+   "A mutex or a second framebuffer, or a half-drawn frame is sent",
+   "A faster I²C clock, so the flush finishes inside every tick",
+   "A larger stack for each task, so the framebuffer fits on it",
+   "Nothing, the RTOS keeps the framebuffer consistent by itself"
+  ],
+  "why": "Both would touch the framebuffer. Without a lock (or double buffering), the flush could send a frame that is only half drawn: tearing, on glass.",
+  "source": "12_Game slide 15"
+ },
+ {
+  "id": "ef12-021",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Input",
+  "kind": "concept",
+  "q": "In pad_t, what is the difference between 'pressed' and 'down'?",
+  "choices": [
+   "pressed: went down since the last read; down: still held now",
+   "pressed: held longer than 1 s; down: touched for a moment only",
+   "pressed: the A button only; down: any of the stick directions",
+   "pressed: raw pin level; down: the value after the debouncer"
+  ],
+  "why": "pressed is an edge, true for one call of pad_read(); down is the level, true for as long as the button is held.",
+  "source": "12_Game slide 16 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-022",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Input",
+  "kind": "trap",
+  "q": "Why does FLAP flap on 'pressed' and not on 'down'?",
+  "choices": [
+   "So holding the button does not flap 50 times a second",
+   "Because 'down' is not debounced and would bounce a lot",
+   "Because 'pressed' reacts one tick sooner than 'down'",
+   "So the stick and the button can both make the bird flap"
+  ],
+  "why": "A level is true every tick while held. Flapping on the edge gives one flap per press.",
+  "source": "12_Game slide 16 / overview.md §3 L12",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-023",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Input",
+  "kind": "concept",
+  "q": "How does SNAKE steer?",
+  "choices": [
+   "With the stick level: a held direction is a held intention",
+   "With stick edges: one step each time the stick crosses 50 %",
+   "With the A and B buttons: one turn left or right per press",
+   "With the knob: its angle is the direction the snake heads"
+  ],
+  "why": "SNAKE uses the stick's level (larger axis past 35 %). The menu uses a zone edge (crossing ±50 % once = one step).",
+  "source": "12_Game slide 16 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-024",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Input",
+  "kind": "trap",
+  "q": "Why is the pad read inside the update loop (once per tick, never skipped) rather than once per frame?",
+  "choices": [
+   "'pressed' is true for one read only, so a skipped read loses the press",
+   "Reading the ADC takes longer than one frame, so it must be spread out",
+   "The debouncer needs exactly 50 samples per second to work at all",
+   "Reading once per frame would make the picture tear on the display"
+  ],
+  "why": "Edges are only as good as the sampling. If two updates ran with one read, an edge could be seen by the wrong update or lost.",
+  "source": "12_Game slide 16"
+ },
+ {
+  "id": "ef12-025",
+  "chapter": "Lesson 12 · Game",
+  "topic": "const on ARM",
+  "kind": "concept",
+  "q": "On the ARM chip, where does a 'const' table such as the font end up, and how is it read?",
+  "choices": [
+   "In flash (.rodata), read with an ordinary load",
+   "In RAM, copied there by the startup code at boot",
+   "In flash, read only through pgm_read_byte()",
+   "In the EEPROM, read through a special driver"
+  ],
+  "why": "ARM has one address space, so const data goes to .rodata in flash and a normal ldrb reads it. No PROGMEM as on the AVR (Harvard: separate spaces).",
+  "source": "12_Game slide 17 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-026",
+  "chapter": "Lesson 12 · Game",
+  "topic": "const on ARM",
+  "kind": "trap",
+  "q": "You forget to write 'const' on a large table. What happens on the ARM board?",
+  "choices": [
+   "It still works, but the table is copied to RAM and costs RAM",
+   "It fails to compile, because the table is too large for RAM",
+   "It reads garbage, because flash needs pgm_read_byte() to read",
+   "It works and uses less RAM, because the copy is compressed"
+  ],
+  "why": "Without const the table becomes initialised data: it is copied into RAM at boot. It works silently, while wasting RAM.",
+  "source": "12_Game slide 17"
+ },
+ {
+  "id": "ef12-027",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Physics",
+  "kind": "concept",
+  "q": "FLAP updates the bird with 'vy += GRAVITY; by += vy;' every tick. What method is this?",
+  "choices": [
+   "Euler integration: speed adds acceleration, position adds speed",
+   "Runge-Kutta: the slope is averaged over two half steps per tick",
+   "A complementary filter mixing a fast and a slow speed estimate",
+   "A PID loop: the error is integrated into a position correction"
+  ],
+  "why": "Velocity integrates acceleration and position integrates velocity, one step per tick. Lesson 13's altitude is the same two lines.",
+  "source": "12_Game slide 18 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-028",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Physics",
+  "kind": "trap",
+  "q": "Why does the arcade keep positions and speeds in 1/256 of a pixel?",
+  "choices": [
+   "Integer maths truncates toward zero, so small moves vanish",
+   "The display can draw parts of a pixel when it uses 1/256 units",
+   "The M0+ needs a power of two to multiply two numbers together",
+   "It makes the random generator's period 256 times longer"
+  ],
+  "why": "Integer maths has no rounding errors, it has truncation errors toward zero. The first paddle used x*4/100 in whole pixels, so any push under 25 % moved nothing.",
+  "source": "12_Game slide 18 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-029",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Physics",
+  "kind": "calc",
+  "q": "The first paddle moved px += x * 4 / 100 in whole pixels. What happened for a stick input x = 20?",
+  "choices": [
+   "Nothing: 20 × 4 / 100 truncates to 0",
+   "It moved 1 pixel: 0.8 rounds up to 1",
+   "It moved 0.8 pixels, as expected",
+   "It moved 4 pixels, the maximum step"
+  ],
+  "why": "80 / 100 = 0 in integer division. A gentle push did nothing, so the fix keeps the paddle in 1/256 px.",
+  "source": "12_Game slide 18"
+ },
+ {
+  "id": "ef12-030",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Collision",
+  "kind": "concept",
+  "q": "How does the arcade test whether two objects collide?",
+  "choices": [
+   "Four compares: boxes overlap unless one is fully left, right, above or below",
+   "It checks every pixel of one sprite against every pixel of the other sprite",
+   "It measures the distance between the centres and compares it with a radius",
+   "It reads back the framebuffer to see if a lit pixel is already in that place"
+  ],
+  "why": "Axis-aligned bounding boxes: one function, four compares, used for ball and brick, ball and paddle, bird and pipe.",
+  "source": "12_Game slide 19 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-031",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Collision",
+  "kind": "trap",
+  "q": "Bricks are 3 px thick. Why is the ball's speed capped below 3 px per tick?",
+  "choices": [
+   "One step must be smaller than the thinnest object",
+   "The display cannot draw objects that move faster than that",
+   "The I²C bus can only send three pages in every 20 ms tick",
+   "Faster balls would make the random generator repeat itself"
+  ],
+  "why": "No tunnelling: if one step can be longer than an object is thick, the ball can jump straight through it without ever overlapping.",
+  "source": "12_Game slide 19 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-032",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Random numbers",
+  "kind": "concept",
+  "q": "What is xorshift32 made of?",
+  "choices": [
+   "Three shifts and three XORs, with no divide",
+   "A multiply, an add and a modulo by a prime",
+   "A table of 256 random bytes read in a loop",
+   "The ADC's noise, mixed with the SysTick count"
+  ],
+  "why": "Marsaglia's xorshift: shifts and XORs only, period 2^32 − 1. No divide, which matters on the M0+ (no hardware divide).",
+  "source": "12_Game slide 20 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-033",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Random numbers",
+  "kind": "trap",
+  "q": "Is xorshift32 suitable for generating a secret key?",
+  "choices": [
+   "No: a few outputs reveal all the rest",
+   "Yes: its period of 2^32 − 1 is long enough",
+   "Yes, as long as the seed is the start tick",
+   "No: it is too slow on a chip with no divide"
+  ],
+  "why": "It is perfect for where an apple goes, but not for secrets: it is fully predictable from a few outputs.",
+  "source": "12_Game slide 20 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-034",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Sound",
+  "kind": "concept",
+  "q": "Once a note has started, what keeps the tone playing?",
+  "choices": [
+   "TIM3's PWM hardware, with no CPU work",
+   "A loop in the game toggling the pin",
+   "An interrupt on every edge of the wave",
+   "The DMA copying a waveform table out"
+  ],
+  "why": "TIM3 PWM: ARR sets the pitch, CCR1 = half makes a square wave. The hardware keeps the tone going; software only starts the next note.",
+  "source": "12_Game slide 21 / overview.md §3 L12"
+ },
+ {
+  "id": "ef12-035",
+  "chapter": "Lesson 12 · Game",
+  "topic": "$SCORE checksum",
+  "kind": "trap",
+  "q": "The $SCORE line carries a two-digit hex checksum. What can it catch, and what can it not?",
+  "choices": [
+   "It catches accidents (a typo, a cut line), but not cheating",
+   "It catches cheating (a faked score), but not a cut-off line too",
+   "It catches both accidents and cheating, if the line is short",
+   "It catches neither, because two hex digits are far too few"
+  ],
+  "why": "Anyone can compute the checksum for a fake score by hand. 'Two hex digits detect accidents, not intent.' (Practice problem P1.)",
+  "source": "12_Game slide 26 / overview.md §6 P1",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef12-036",
+  "chapter": "Lesson 12 · Game",
+  "topic": "$SCORE checksum",
+  "kind": "concept",
+  "q": "Besides a faked score, which error can the XOR checksum miss?",
+  "choices": [
+   "Two errors that cancel each other in the XOR",
+   "A single digit mistyped while copying the line",
+   "A line that was cut off part way through",
+   "A score field with one character deleted"
+  ],
+  "why": "XOR of the bytes: two changes that flip the same bits cancel. Single typos and truncation are caught.",
+  "source": "12_Game slide 26"
+ },
+ {
+  "id": "ef12-037",
+  "chapter": "Lesson 12 · Game",
+  "topic": "$SCORE checksum",
+  "kind": "concept",
+  "q": "What would actually be needed to stop players cheating with fake $SCORE lines?",
+  "choices": [
+   "A secret only the board knows: a message authentication code",
+   "A longer checksum: four hex digits instead of the two used",
+   "Sending each line twice so the two copies can be compared",
+   "Printing the score in binary instead of in decimal digits"
+  ],
+  "why": "Any public checksum can be recomputed. Stopping intent needs a secret key (a MAC), which is a security protocol, not a checksum.",
+  "source": "12_Game slide 26"
+ },
+ {
+  "id": "ef12-038",
+  "chapter": "Lesson 12 · Game",
+  "topic": "Host test",
+  "kind": "concept",
+  "q": "What can the PC host test NOT prove about the arcade?",
+  "choices": [
+   "That the real panel accepts the bytes, or that the game is fun",
+   "That the same seed and inputs give the same framebuffer hash",
+   "That SNAKE with no input dies on the tick that was predicted",
+   "That the $SCORE frame it prints passes its own checksum check"
+  ],
+  "why": "The host test runs the real game code and counts bytes, but it cannot show the panel accepts them, real I²C timing, or fun. That needs the simulator and a person.",
+  "source": "12_Game slide 27"
+ }
+]

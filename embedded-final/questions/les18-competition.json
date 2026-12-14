@@ -1,0 +1,477 @@
+[
+ {
+  "id": "ef18-001",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "In the sumo lesson, which of the six files is chip-specific?",
+  "choices": [
+   "Only Main.c",
+   "Only world.c",
+   "student.c and bots.c",
+   "All six of them"
+  ],
+  "why": "Five of six files compile unchanged on a PC; only Main.c (RTOS tasks, buttons, buzzer, serial) is chip-specific.",
+  "source": "18_Robot_Competition slide 1 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-002",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "SITL",
+  "kind": "concept",
+  "q": "Every robot in the tournament has the same motors, tyres and sensors. What is the point?",
+  "choices": [
+   "Only the brain differs: a coding contest, not a budget one",
+   "It saves flash, because one robot model is stored only once",
+   "The referee can only simulate one kind of robot at a time",
+   "It makes the matches shorter, so more of them fit in a day"
+  ],
+  "why": "Same machine for everyone, so the result measures the strategy.",
+  "source": "18_Robot_Competition slide 2"
+ },
+ {
+  "id": "ef18-003",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Contract",
+  "kind": "concept",
+  "q": "What does strategy_step() get as input?",
+  "choices": [
+   "Only this robot's own sensors",
+   "Its position and the opponent's",
+   "A map of the ring and both robots",
+   "The opponent's speed and heading"
+  ],
+  "why": "robot_view_t: no position, no map, no opponent velocity. A real sumo robot does not know where it is either.",
+  "source": "18_Robot_Competition slide 3 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-004",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Contract",
+  "kind": "concept",
+  "q": "What does strategy_step() output?",
+  "choices": [
+   "Two wheel commands, left and right, −100..100 %",
+   "A target position in the ring, in millimetres",
+   "One speed and one steering angle for the robot",
+   "Four motor voltages, one for each corner wheel"
+  ],
+  "why": "Two numbers. Every move (charge, arc, spin, back off) is some (left, right) pair.",
+  "source": "18_Robot_Competition slide 3, 5 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-005",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Memory rule",
+  "kind": "concept",
+  "q": "Where may a strategy keep its state between calls?",
+  "choices": [
+   "Only in *mem: 64 bytes, zeroed every round",
+   "In static variables inside strategy_step()",
+   "In global variables, if they are small",
+   "In the referee's snapshot of the match"
+  ],
+  "why": "No globals, no statics. Checked mechanically with nm; a variable outside strategy_mem_t means REJECT.",
+  "source": "18_Robot_Competition slide 4 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-006",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Memory rule",
+  "kind": "trap",
+  "q": "Why is a 'static' counter in student.c forbidden?",
+  "choices": [
+   "Student vs student runs the code twice; both robots would share it",
+   "Static variables are slower to read on the Cortex-M0+ core",
+   "The compiler puts static variables in flash, so they cannot change",
+   "A static counter would use more than the 64-byte budget by itself"
+  ],
+  "why": "Two copies of the same code must be independent. A static is one variable shared by both robots.",
+  "source": "18_Robot_Competition slide 4 / overview.md §3 L18",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef18-007",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Memory rule",
+  "kind": "concept",
+  "q": "A global variable survives from match 6 into match 7. Why is that a problem?",
+  "choices": [
+   "Match 7's result depends on history and can't be re-run to check",
+   "The global would overflow after a few matches and crash the chip",
+   "The referee gives a penalty to any robot that uses RAM",
+   "Match 7 would start with the robots in the wrong places"
+  ],
+  "why": "A match must repeat from its seed. Hidden state from earlier matches breaks that, and the referee can no longer re-run it.",
+  "source": "18_Robot_Competition slide 4 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-008",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Memory rule",
+  "kind": "concept",
+  "q": "How is the memory rule checked?",
+  "choices": [
+   "Mechanically, with nm on the object",
+   "By the TA reading every student's code",
+   "By the referee counting RAM at run time",
+   "It is not checked; it is an honour rule"
+  ],
+  "why": "Any symbol of a variable kind (B b D d C) outside strategy_mem_t is a rejection.",
+  "source": "18_Robot_Competition slide 4, 24 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-009",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Differential drive",
+  "kind": "concept",
+  "q": "Equal forces on both wheels; then opposite forces. What does the sumo robot do?",
+  "choices": [
+   "Drives straight; then spins on the spot",
+   "Spins on the spot; then drives straight",
+   "Turns gently left; then turns hard right",
+   "Drives straight; then stops dead in place"
+  ],
+  "why": "Forward force = F_L + F_R; turning comes from F_R − F_L. Opposite forces cancel forward and add to the turn.",
+  "source": "18_Robot_Competition slide 5 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-010",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Differential drive",
+  "kind": "calc",
+  "q": "Left wheel command 60 %, right wheel 20 %. Forward = average, turn = difference. What does the robot do?",
+  "choices": [
+   "Moves forward at 40 %, turning right",
+   "Moves forward at 80 %, turning left",
+   "Moves forward at 40 %, turning left",
+   "Spins on the spot to the right"
+  ],
+  "why": "(60 + 20) / 2 = 40 % forward. The left wheel is faster, so it turns right.",
+  "source": "18_Robot_Competition slide 5 / overview.md §4"
+ },
+ {
+  "id": "ef18-011",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Differential drive",
+  "kind": "concept",
+  "q": "What resists the robot moving sideways?",
+  "choices": [
+   "Only tyre grip: nothing drives sideways",
+   "The motors, which push in every direction",
+   "The bump switch, which locks the wheels",
+   "The ring's border, which is a raised wall"
+  ],
+  "why": "Two motors, no steering: sideways nothing drives, only grip resists.",
+  "source": "18_Robot_Competition slide 5 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-012",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Physics",
+  "kind": "concept",
+  "q": "The robot's top speed is 0.8 m/s. What happens if the motor pushes harder than the tyre can grip?",
+  "choices": [
+   "The wheel slips",
+   "The motor stalls",
+   "The robot flips",
+   "The encoder stops"
+  ],
+  "why": "A tyre passes on at most μN. At a standing start the wheels slip until the motor force falls under the grip limit.",
+  "source": "18_Robot_Competition slide 6 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-013",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Angle",
+  "kind": "concept",
+  "q": "Why is a robot hit from the side in serious trouble?",
+  "choices": [
+   "It pushes back only along its wheels; side grip is weaker",
+   "Its side sensors are blind, so it cannot see who hit it",
+   "Its motors stop automatically when a side bump is sensed",
+   "The referee counts a side hit as a point against it"
+  ],
+  "why": "MU_LAT 0.6 vs MU_LONG 1.0: sideways it slides easily and cannot fight back.",
+  "source": "18_Robot_Competition slide 7 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-014",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Angle",
+  "kind": "trap",
+  "q": "Two equal robots push nose to nose at full power. What happens?",
+  "choices": [
+   "Nothing moves: stalemate",
+   "The faster starter wins",
+   "Both slide out sideways",
+   "The heavier one is pushed"
+  ],
+  "why": "Both push back along their wheels with equal force. Measured: 1 mm in 6 s.",
+  "source": "18_Robot_Competition slide 7 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-015",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Angle",
+  "kind": "concept",
+  "q": "The bump switch reports BUMP_LEFT. What should the strategy do?",
+  "choices": [
+   "Turn its nose toward the hit",
+   "Turn its back toward the hit",
+   "Drive straight ahead at once",
+   "Stop and wait for the hit to end"
+  ],
+  "why": "Rule: never let them turn you side-on. The bump switch tells you where you are being hit.",
+  "source": "18_Robot_Competition slide 7, 12 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-016",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Sensors",
+  "kind": "trap",
+  "q": "The distance cones miss about 3 % of reads (DIST_NONE). What follows for a strategy?",
+  "choices": [
+   "Do not trust a single reading",
+   "Ignore the cones and use encoders",
+   "Read each cone twice in a call",
+   "Only use the centre cone"
+  ],
+  "why": "A strategy that trusts one reading loses the target 1 time in 25.",
+  "source": "18_Robot_Competition slide 9 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-017",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Sensors",
+  "kind": "calc",
+  "q": "At 0.8 m/s, how far does the robot move between two 20 ms strategy calls?",
+  "choices": [
+   "16 mm",
+   "4 mm",
+   "40 mm",
+   "160 mm"
+  ],
+  "why": "Distance per call = speed × period = 0.8 m/s × 0.02 s = 0.016 m = 16 mm.",
+  "source": "18_Robot_Competition slide 10, 14 / overview.md §4"
+ },
+ {
+  "id": "ef18-018",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Sensors",
+  "kind": "trap",
+  "q": "The white border is 25 mm wide and the robot moves 16 mm per call at top speed. What must the strategy do?",
+  "choices": [
+   "Act on the very first white reading",
+   "Wait for two readings to agree first",
+   "Finish its current move, then turn",
+   "Slow down only when all four see white"
+  ],
+  "why": "Only 1 or 2 reads land on the border. A strategy that waits for confirmation drives straight out.",
+  "source": "18_Robot_Competition slide 10 / overview.md §3 L18",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef18-019",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Sensors",
+  "kind": "concept",
+  "q": "The robot commands full forward but its encoders show the wheels have stopped. What does that mean?",
+  "choices": [
+   "A stall: it is in a pushing match",
+   "It has just driven out of the ring",
+   "Both of the encoders are broken",
+   "The round has already been won"
+  ],
+  "why": "Encoders measure the wheel, not the robot. Commanding forward with stopped wheels = stall. With BUMP_FRONT you know who you are pushing.",
+  "source": "18_Robot_Competition slide 11 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-020",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Sensors",
+  "kind": "trap",
+  "q": "The robot drives forward but is being pushed backwards. What do its encoders report?",
+  "choices": [
+   "Forward travel, fast",
+   "Backward travel, fast",
+   "Zero, as in a stall",
+   "The true backward motion"
+  ],
+  "why": "The wheels keep turning forward while the tyres slip, so encoders cannot give position in a fight.",
+  "source": "18_Robot_Competition slide 11 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-021",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Referee",
+  "kind": "concept",
+  "q": "The referee senses both robots, then runs both brains, then moves both. Why?",
+  "choices": [
+   "Otherwise robot 1 would see 20 ms into robot 0's future",
+   "It saves CPU by sharing one sensor read between robots",
+   "The OLED can only draw both robots at the same instant",
+   "The bump switch only works if both robots move together"
+  ],
+  "why": "Same-instant sensing is what a real match gives you. Without it, whichever brain was robot 1 would win more. Sides also alternate.",
+  "source": "18_Robot_Competition slide 13 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-022",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Two rates",
+  "kind": "concept",
+  "q": "Why does the physics step every 5 ms while the brain is called every 20 ms?",
+  "choices": [
+   "Contact needs small steps (4 mm); 20 ms is a normal control loop",
+   "The brain needs far more time to think than the physics does",
+   "The physics is cheaper, so it can be run more often for free",
+   "20 ms is the fastest the OLED can draw the robots' positions"
+  ],
+  "why": "At 0.8 m/s a robot moves 4 mm per 5 ms physics step, small enough for collisions. The brain sees the world less often than it changes, which is normal.",
+  "source": "18_Robot_Competition slide 14 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-023",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Determinism",
+  "kind": "trap",
+  "q": "The same match is run twice with the same seed. What should be the same?",
+  "choices": [
+   "Everything: bit-for-bit identical, same hash",
+   "Only the winner; the scores may differ a bit",
+   "Only the start positions of the two robots",
+   "Nothing: the sensor noise is random each time"
+  ],
+  "why": "A match is bit-for-bit identical from its seed. That makes the tournament fair and a change in result meaningful (practice problem P10).",
+  "source": "18_Robot_Competition slide 15 / overview.md §6 P10",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef18-024",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Determinism",
+  "kind": "concept",
+  "q": "Which of these is NOT one of the ingredients of the sumo determinism?",
+  "choices": [
+   "Noise read from a floating ADC input pin",
+   "One xorshift32 generator per purpose, seeded",
+   "Noise drawn on every read, used or not",
+   "No fused multiply-add in the float maths"
+  ],
+  "why": "Determinism needs seeded generators, noise on every read, no state outside the match, and no FMA. A physical noise source would break it.",
+  "source": "18_Robot_Competition slide 15 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-025",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Determinism",
+  "kind": "concept",
+  "q": "Why is sensor noise drawn on EVERY read, even when the reading is not used?",
+  "choices": [
+   "So the random sequence never depends on events",
+   "So the sensors look more realistic on the OLED screen",
+   "So the strategy can average away the noise later",
+   "So the CPU load is exactly the same in every call"
+  ],
+  "why": "If noise were drawn only when used, a different choice earlier would shift every later random number.",
+  "source": "18_Robot_Competition slide 15 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-026",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Time budget",
+  "kind": "calc",
+  "q": "The strategy budget is 20 000 cycles on a 48 MHz chip. About how long is that?",
+  "choices": [
+   "About 417 µs",
+   "About 4.2 ms",
+   "About 42 µs",
+   "About 20 ms"
+  ],
+  "why": "20 000 / 48 000 000 s ≈ 0.000417 s = 417 µs.",
+  "source": "18_Robot_Competition slide 18 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-027",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Time budget",
+  "kind": "trap",
+  "q": "The referee judges the strategy's time budget on which call?",
+  "choices": [
+   "The worst call, not the mean",
+   "The average of all the calls",
+   "The first call of each round",
+   "A random sample of 100 calls"
+  ],
+  "why": "A robot that misses one deadline in a hundred misses the one that mattered. An entry over budget is rejected.",
+  "source": "18_Robot_Competition slide 18 / overview.md §3 L18",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef18-028",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Time budget",
+  "kind": "concept",
+  "q": "How is time measured on the M0+, which has no cycle counter?",
+  "choices": [
+   "From SysTick: ticks × 48 000 + (47 999 − VAL)",
+   "From DWT->CYCCNT, like every other Cortex-M",
+   "By counting loop iterations inside the call",
+   "By asking the PC host how long the call took"
+  ],
+  "why": "SysTick counts down at 48 MHz and the kernel counts its wraps.",
+  "source": "18_Robot_Competition slide 17 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-029",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Speed knob",
+  "kind": "trap",
+  "q": "The CPU cannot keep up with the fast-forward speed. Why does the match slow down instead of skipping steps?",
+  "choices": [
+   "Skipped steps would change the result",
+   "Skipped steps would freeze the OLED",
+   "Slowing down saves battery on the chip",
+   "The referee cannot count skipped steps"
+  ],
+  "why": "A slow PC or simulator must not change who wins. Slowing keeps the match identical (practice problem P11).",
+  "source": "18_Robot_Competition slide 19 / overview.md §6 P11",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "ef18-030",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Submitting",
+  "kind": "concept",
+  "q": "How does the TA check a submitted $RESULT line?",
+  "choices": [
+   "Re-runs your student.c on the same seed; the hash must match",
+   "Checks only that the line's XOR checksum is valid and well formed",
+   "Watches the OLED during the match and writes down the score",
+   "Compares your code's length with the other students' entries"
+  ],
+  "why": "The hash covers every round's winner, end step and final positions. Same strategy, same hash.",
+  "source": "18_Robot_Competition slide 24 / overview.md §3 L18"
+ },
+ {
+  "id": "ef18-031",
+  "chapter": "Lesson 18 · Sumo Competition",
+  "topic": "Submitting",
+  "kind": "concept",
+  "q": "Two students submit the same strategy under different names. What happens?",
+  "choices": [
+   "They get the same hash: the hash is the behaviour",
+   "They get different hashes, since the names differ",
+   "The referee crashes when it sees duplicate code",
+   "Only the first one to submit gets a hash at all"
+  ],
+  "why": "The hash is computed from what happened in the matches, not from the name.",
+  "source": "18_Robot_Competition slide 24"
+ }
+]

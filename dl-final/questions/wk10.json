@@ -1,0 +1,817 @@
+[
+ {
+  "id": "df10-001",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "λ small and large",
+  "kind": "concept",
+  "q": "MPPI: what happens to the weights when λ is very small, and when it is very large?",
+  "choices": [
+   "Small: only the best future counts. Large: all count almost equally",
+   "Small: all count almost equally. Large: only the best future counts",
+   "Small: the worst future counts most. Large: only the best counts",
+   "Small: the weights all become zero. Large: they all become one"
+  ],
+  "why": "w_k ∝ e^(−J_k/λ). λ → 0 keeps the best; λ → ∞ ignores the costs and averages.",
+  "source": "overview.md week 10 · practice Q18",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-002",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Why it keeps walking",
+  "kind": "concept",
+  "q": "Why does the MPPI robot keep walking sideways after the 150 N shove?",
+  "choices": [
+   "Nothing in the cost says 'stop' or 'stay where you were'",
+   "The planner's horizon is too short to see the robot stop",
+   "The temperature λ is too high, so the plans average out",
+   "The shove is still being applied for the whole 4 seconds"
+  ],
+  "why": "The cost asks for balance (tall, upright, CoM over feet, not rushing), not for staying put. The cost is the specification.",
+  "source": "overview.md week 10 · practice Q19",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-003",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Perfect fit, falling copy",
+  "kind": "concept",
+  "q": "The copy matched the expert's data almost perfectly but fell. Give the reason the guide gives.",
+  "choices": [
+   "It learned wrong clues (the result, not the cause); small mistakes grew",
+   "It had too few parameters to represent the expert's ankle rule at all",
+   "The least-squares fit needed a larger ridge term to stop it overfitting",
+   "The expert itself fell on those pushes, so the copy copied the falls"
+  ],
+  "why": "The 29-input copy read the ankle angle (the action, a moment late) instead of tilt. Its mistakes led to unseen states: covariate shift.",
+  "source": "overview.md week 10 · practice Q20",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-004",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "150 N with the planner",
+  "kind": "number",
+  "q": "At a 150 N sideways shove, what do 'stand still' and the MPPI planner do?",
+  "choices": [
+   "Standing still falls; the planner survives by stepping, feet moving ~3 m",
+   "Both survive; the planner just keeps its feet still while standing still sways",
+   "Both fall; 150 N is beyond any strategy, as 80 N was for the ankle rule",
+   "Standing still survives; the planner falls because it never sees the shove"
+  ],
+  "why": "MPPI discovered stepping from 64 random futures. Feet moved 3.04 m: nothing in the cost says stop.",
+  "source": "overview.md week 10 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-005",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Planner speed",
+  "kind": "number",
+  "q": "Roughly how long does the planner take per decision?",
+  "choices": [
+   "About 90 ms per 40 ms decision: slower than real time",
+   "About 1 µs: two multiplications per decision, like a rule",
+   "About 4 ms: ten times faster than real time on 16 threads",
+   "About 16 minutes per decision, as long as a PPO run"
+  ],
+  "why": "81–98 ms on 16 threads for 12,800 physics steps; about 0.4× real time.",
+  "source": "overview.md week 10 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-006",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Copying the ankle rule from tilt",
+  "kind": "number",
+  "q": "How well does a copy of the ankle rule that sees only the tilt work?",
+  "choices": [
+   "As well as the expert itself",
+   "It falls at every push",
+   "Worse than holding the crouch",
+   "Better than the MPPI planner"
+  ],
+  "why": "The expert's action is a deterministic function of the tilt, which the copy sees: regression recovers it exactly.",
+  "source": "overview.md week 10 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-007",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "29-input copy",
+  "kind": "number",
+  "q": "The ankle rule copied from 29 inputs fit the data to 0.003 rad. How did it do on the robot?",
+  "choices": [
+   "It fell at every push",
+   "It matched the expert exactly",
+   "It beat the expert by 25 N",
+   "It stood but drifted 3 m"
+  ],
+  "why": "A small fit error is not a result. It read the wrong clues and drifted into unseen states.",
+  "source": "overview.md week 10 · numbers",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-008",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Small fit error",
+  "kind": "trap",
+  "q": "True or false: 'a small fit error means a good copy'?",
+  "choices": [
+   "False: test the robot, not the fit; the copy can drift (covariate shift)",
+   "True: a fit error of 0.003 rad guarantees the copy stands like the expert",
+   "True, as long as the copy was fitted with least squares and a ridge term",
+   "False, but only because the fit error was measured on too few samples"
+  ],
+  "why": "Grade the job (shoves survived), not the fit.",
+  "source": "overview.md week 10 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-009",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "The copying rule",
+  "kind": "trap",
+  "q": "What must be true of an expert for copying to work, by the guide's rule?",
+  "choices": [
+   "Its action depends on what the copy sees, is not random, and reacts",
+   "Its action depends on hidden state, is random, and runs open loop on a clock",
+   "It must be a neural network with the same size as the copy that learns it",
+   "It must have been trained with PPO and domain randomisation beforehand"
+  ],
+  "why": "Function of the copy's inputs, deterministic, closed loop. The planner breaks the first two (hidden state, random samples).",
+  "source": "overview.md week 10 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-010",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Cost is the specification",
+  "kind": "trap",
+  "q": "The MPPI robot walks 3 m away after recovering. What is the right diagnosis?",
+  "choices": [
+   "The robot does exactly what the cost says, not what you meant",
+   "The planner is broken and needs more samples to find the stop",
+   "The simulator has drift, so the feet slide on the floor",
+   "The shove was too strong; at 70 N it would have stayed put"
+  ],
+  "why": "No cost term mentions the feet's starting place. Add one (term project P5) and the drift is what you measure against.",
+  "source": "overview.md week 10 · common mistakes",
+  "star": true,
+  "star_note": "in the professor's study guide"
+ },
+ {
+  "id": "df10-011",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "MPPI loop",
+  "kind": "concept",
+  "q": "What does MPPI do every 40 ms?",
+  "choices": [
+   "Imagine 64 futures, score, weight-average, do the first bit, re-plan",
+   "Train a network on 64 episodes, then act with it for the rest of the run",
+   "Copy the expert's action at the nearest recorded state, then act on it",
+   "Sweep every state with P, then act greedily on the values it found"
+  ],
+  "why": "Model predictive control by sampling: plan, act on u₀ only, shift, plan again.",
+  "source": "overview.md week 10 · big idea"
+ },
+ {
+  "id": "df10-012",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Why MPPI works here",
+  "kind": "concept",
+  "q": "What makes MPPI possible on the G1?",
+  "choices": [
+   "MuJoCo can be restarted from the current state and run on",
+   "The reward is differentiable through the contact model",
+   "A trained PPO policy proposes the 64 futures to score",
+   "The real G1 streams its true state into the simulator"
+  ],
+  "why": "mj_getState captures the full state; rollout runs K copies forward. MPPI never differentiates f, only runs it.",
+  "source": "overview.md week 10 · big idea"
+ },
+ {
+  "id": "df10-013",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "MPPI weight formula",
+  "kind": "concept",
+  "q": "What are the MPPI weights?",
+  "choices": [
+   "w_k ∝ exp(−J_k / λ)",
+   "w_k ∝ exp(+J_k / λ)",
+   "w_k ∝ J_k / λ",
+   "w_k ∝ λ / J_k²"
+  ],
+  "why": "Cheaper futures (lower cost J) get exponentially more weight; λ is the temperature.",
+  "source": "overview.md week 10 · key formula"
+ },
+ {
+  "id": "df10-014",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Weight ratio",
+  "kind": "calc",
+  "q": "Two futures differ in cost by exactly λ. What is the ratio of their MPPI weights?",
+  "choices": [
+   "e ≈ 2.7: the cheaper one wins by a factor e",
+   "2: the cheaper one wins by a factor of two",
+   "1: the weights are equal at a gap of λ",
+   "λ: the ratio equals the temperature itself"
+  ],
+  "why": "w_i/w_j = e^(−(J_i − J_j)/λ). Every λ of extra cost divides the weight by e.",
+  "source": "week10 slides (planning-and-imitation) · MPPI: which future?"
+ },
+ {
+  "id": "df10-015",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Weight calc",
+  "kind": "calc",
+  "q": "λ = 0.1. Future A costs 2.0 and future B costs 2.2. What is w_B / w_A?",
+  "choices": [
+   "e⁻² ≈ 0.14",
+   "e⁻⁰·² ≈ 0.82",
+   "0.2 / 0.1 = 2",
+   "2.0 / 2.2 ≈ 0.91"
+  ],
+  "why": "Gap 0.2 = 2λ, so the ratio is e^(−2) ≈ 0.135.",
+  "source": "week10 slides (planning-and-imitation) · MPPI: which future?"
+ },
+ {
+  "id": "df10-016",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Two-future weights",
+  "kind": "calc",
+  "q": "Two futures with equal cost. What are their normalised MPPI weights, whatever λ is?",
+  "choices": [
+   "0.5 and 0.5",
+   "1 and 0",
+   "e⁻¹ and 1 − e⁻¹",
+   "λ and 1 − λ"
+  ],
+  "why": "Equal J gives equal exp(−J/λ); normalised they are ½ each.",
+  "source": "week10 slides (planning-and-imitation) · MPPI: which future?"
+ },
+ {
+  "id": "df10-017",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Effective sample size",
+  "kind": "calc",
+  "q": "Normalised MPPI weights are 0.5, 0.25, 0.25. What is K_eff = 1/Σw²?",
+  "choices": [
+   "About 2.7",
+   "About 3.0",
+   "About 2.0",
+   "About 1.5"
+  ],
+  "why": "Σw² = 0.25 + 0.0625 + 0.0625 = 0.375; 1/0.375 ≈ 2.67.",
+  "source": "week10 slides (planning-and-imitation) · where the softmin comes from"
+ },
+ {
+  "id": "df10-018",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "K_eff extremes",
+  "kind": "concept",
+  "q": "What is K_eff when one weight is 1 and the rest 0, and when all 64 are equal?",
+  "choices": [
+   "1 and 64",
+   "64 and 1",
+   "0 and 1",
+   "1 and 8"
+  ],
+  "why": "K_eff = 1/Σw² counts how many futures really vote.",
+  "source": "week10 slides (planning-and-imitation) · where the softmin comes from"
+ },
+ {
+  "id": "df10-019",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "λ = 0.05 on the G1",
+  "kind": "number",
+  "q": "At the lab's λ = 0.05, how many of the 64 futures effectively vote on the G1?",
+  "choices": [
+   "About 1: in practice it keeps the best of 64",
+   "About 32: half of them, the cheaper half",
+   "All 64 of them, almost equally weighted",
+   "About 8: an elite set, the way CEM keeps"
+  ],
+  "why": "The runner-up trails by 3.8–8.9 cost units = 76–178 temperatures; its weight is ≈ 0. Averaging starts near λ = 5.",
+  "source": "week10 slides (planning-and-imitation) · temperature"
+ },
+ {
+  "id": "df10-020",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Subtract J_min",
+  "kind": "concept",
+  "q": "Why does the code compute exp(−(J_k − J_min)/λ) instead of exp(−J_k/λ)?",
+  "choices": [
+   "To stop underflow to 0/0; no weight changes",
+   "To make the best future's weight exactly zero",
+   "To raise the temperature for costly futures",
+   "To keep the old plan out of the average"
+  ],
+  "why": "J_min cancels top and bottom. With J in the tens and λ = 0.05, e^(−J/λ) would underflow.",
+  "source": "week10 slides (planning-and-imitation) · MPPI: which future?"
+ },
+ {
+  "id": "df10-021",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Keep the old plan",
+  "kind": "concept",
+  "q": "Why is the first random change ε₀ set to 0?",
+  "choices": [
+   "So the old plan stays a candidate, never lost to bad luck",
+   "So the planner always picks the old plan, ignoring new samples",
+   "So the cost of the first future is exactly zero each time",
+   "So the plan's first knot is never executed by the servos"
+  ],
+  "why": "ε₀ = 0 keeps U itself among the K plans.",
+  "source": "week10 slides (planning-and-imitation) · MPPI.plan line by line"
+ },
+ {
+  "id": "df10-022",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Receding horizon",
+  "kind": "concept",
+  "q": "After MPPI applies u₀, what happens to the rest of the plan?",
+  "choices": [
+   "It shifts one knot, gets a zero appended, and seeds the next plan",
+   "It is thrown away; the next decision starts from zeros",
+   "It is executed in full, all 0.4 s, before planning again",
+   "It is stored and replayed if the robot is pushed again"
+  ],
+  "why": "Only the first 40 ms is executed; the plan always reaches 0.4 s ahead, receding like a horizon.",
+  "source": "week10 slides (planning-and-imitation) · receding horizon"
+ },
+ {
+  "id": "df10-023",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Plan size",
+  "kind": "calc",
+  "q": "H = 10 knots of 40 ms over 12 leg servos. How many unknowns, and how far ahead?",
+  "choices": [
+   "120 numbers; 0.4 s",
+   "12 numbers; 0.04 s",
+   "480 numbers; 4 s",
+   "10 numbers; 0.4 s"
+  ],
+  "why": "10 × 12 = 120; 10 × 0.04 s = 0.4 s.",
+  "source": "week10 slides (planning-and-imitation) · receding horizon"
+ },
+ {
+  "id": "df10-024",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Physics steps per decision",
+  "kind": "calc",
+  "q": "K = 64 futures, each 0.4 s of physics at 2 ms per step. How many physics steps per decision?",
+  "choices": [
+   "12,800",
+   "200",
+   "6,400",
+   "25,600"
+  ],
+  "why": "0.4 s / 0.002 s = 200 steps per future; 64 × 200 = 12,800, to choose 40 ms of action.",
+  "source": "week10 slides (planning-and-imitation) · receding horizon"
+ },
+ {
+  "id": "df10-025",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Decisions per second",
+  "kind": "calc",
+  "q": "MPPI decides every 40 ms. How many decisions per second, and how many in a 4 s run?",
+  "choices": [
+   "25 per second; 100 per run",
+   "40 per second; 160 per run",
+   "50 per second; 200 per run",
+   "10 per second; 40 per run"
+  ],
+  "why": "1/0.04 = 25 Hz; 4 s × 25 = 100 decisions (part 2 records 100 per shove).",
+  "source": "week10 slides (planning-and-imitation) · lab.run"
+ },
+ {
+  "id": "df10-026",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Planner does not see the shove",
+  "kind": "concept",
+  "q": "Can the MPPI planner see the shove coming?",
+  "choices": [
+   "No: xfrc_applied is not in the state it copies",
+   "Yes: the shove is in mj_getState's state vector",
+   "Yes: the cost function includes the shove force",
+   "No: but only because K = 64 is too few samples"
+  ],
+  "why": "It only sees what the shove has already done to the robot.",
+  "source": "week10 slides (planning-and-imitation) · the whole planner"
+ },
+ {
+  "id": "df10-027",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "MPC and Bellman",
+  "kind": "concept",
+  "q": "MPC with horizon H = 1 and an exact value function at the end is the same as…",
+  "choices": [
+   "Acting greedily on V*: week 7's π*",
+   "Behaviour cloning of the planner's plan",
+   "PPO with a clipped ratio of 1 ± 0.2",
+   "Random shooting with only K = 1 sample"
+  ],
+  "why": "Unroll Bellman H times: large H with V̂ = 0 is today's MPPI; H = 1 with V* is the greedy policy.",
+  "source": "week10 slides (planning-and-imitation) · planning and RL"
+ },
+ {
+  "id": "df10-028",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Learn vs plan",
+  "kind": "concept",
+  "q": "How does the planner handle a new task, compared with a learned policy?",
+  "choices": [
+   "Planner: change the cost and run. Learner: retrain",
+   "Planner: retrain. Learner: change the reward and run",
+   "Both must be retrained from scratch",
+   "Neither can: both are fixed to one task"
+  ],
+  "why": "Learning thinks before, for hours; planning thinks every step and only needs a restartable model.",
+  "source": "overview.md week 10 · learn vs plan table"
+ },
+ {
+  "id": "df10-029",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "What planning needs",
+  "kind": "concept",
+  "q": "In the guide's table, what does planning need instead of 'a reward and lots of practice'?",
+  "choices": [
+   "A simulator of the world",
+   "An expert it can copy",
+   "A table of P values",
+   "A trained critic network"
+  ],
+  "why": "A model that can be restarted from any state; MuJoCo since week 1.",
+  "source": "overview.md week 10 · learn vs plan table"
+ },
+ {
+  "id": "df10-030",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Three sampling planners",
+  "kind": "concept",
+  "q": "How does MPPI differ from random shooting?",
+  "choices": [
+   "It keeps and refines a plan, softly averaged; shooting keeps the best",
+   "It keeps the single best plan; shooting softly averages all of them",
+   "It needs gradients of the cost through MuJoCo; shooting does not",
+   "It plans only one step ahead; random shooting plans many steps"
+  ],
+  "why": "Random shooting starts from nothing each decision (hard choice). CEM refits to an elite. MPPI: one soft round per decision, continued next decision.",
+  "source": "week10 slides (planning-and-imitation) · Algorithm 13"
+ },
+ {
+  "id": "df10-031",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Pendulum planners",
+  "kind": "number",
+  "q": "On the weak-motor pendulum, largest kick saved: PD rule, CEM, MPPI, random shooting?",
+  "choices": [
+   "1.00 / 0.90 / 0.80 / 0.40",
+   "0.40 / 0.80 / 0.90 / 1.00",
+   "0.80 / 0.80 / 0.80 / 0.80",
+   "0.90 / 1.00 / 0.40 / 0.80"
+  ],
+  "why": "With dynamics this simple, write the controller; the planner earns its cost on the G1.",
+  "source": "week10 slides (planning-and-imitation) · three planners and a PD rule"
+ },
+ {
+  "id": "df10-032",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Samples matter",
+  "kind": "number",
+  "q": "On the G1 at 150 N, how did the number of MPPI samples matter?",
+  "choices": [
+   "2 samples fell; 4 and 16 stood",
+   "2 samples stood; 64 fell",
+   "All sample counts fell at 150 N",
+   "Only 1,000 samples stood"
+  ],
+  "why": "More samples find rarer good futures. 16 with σ 0.25 stood even at 300 N.",
+  "source": "week10 slides (planning-and-imitation) · the price of thinking"
+ },
+ {
+  "id": "df10-033",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Model-based RL",
+  "kind": "concept",
+  "q": "With no simulator, what does model-based RL do?",
+  "choices": [
+   "Learn f̂ ≈ f from the robot's own transitions; plan inside f̂",
+   "Copy an expert's actions with least squares, then plan",
+   "Use value iteration on a P table given by the robot maker",
+   "Plan with the real robot by trying 64 futures physically"
+  ],
+  "why": "PETS, MBPO, Dreamer. Pays: imagined samples are cheap. Fails: the planner hunts for where f̂ is wrong in its favour.",
+  "source": "week10 slides (planning-and-imitation) · when there is no simulator"
+ },
+ {
+  "id": "df10-034",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Learned pendulum model",
+  "kind": "number",
+  "q": "A pendulum model fitted from only 10 random transitions: how well did MPPI plan on it?",
+  "choices": [
+   "As well as on the true model (0.80)",
+   "Not at all: 10 samples are far too few",
+   "Better than the true model (1.20)",
+   "Only with the PD rule added on top of it"
+  ],
+  "why": "With the right model class, 10 samples suffice; even a slightly wrong linear model planned as well here.",
+  "source": "week10 slides (planning-and-imitation) · core template: learn the model"
+ },
+ {
+  "id": "df10-035",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Why copy the planner",
+  "kind": "concept",
+  "q": "Why record the planner and fit a copy?",
+  "choices": [
+   "The planner is slow (~90 ms); a copy is one product",
+   "The planner falls, so the copy must fix its mistakes",
+   "The planner cannot be run at all without a GPU",
+   "The copy can see the shove coming, the planner cannot"
+  ],
+  "why": "Distillation: train something expensive, copy it into something cheap.",
+  "source": "overview.md week 10 · big idea"
+ },
+ {
+  "id": "df10-036",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Behaviour cloning",
+  "kind": "concept",
+  "q": "What is behaviour cloning?",
+  "choices": [
+   "Supervised fitting of the expert's actions: no reward",
+   "RL with the expert's reward function inferred first",
+   "Planning with a copy of the simulator and its cost",
+   "PPO with the expert network acting as the critic"
+  ],
+  "why": "min Σ‖Wo + b − a*‖²: least squares, like fitting a line. No r, no J.",
+  "source": "overview.md week 10 · key formula"
+ },
+ {
+  "id": "df10-037",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "DAgger",
+  "kind": "concept",
+  "q": "What does DAgger add to behaviour cloning?",
+  "choices": [
+   "Run the copy; ask the expert to label the copy's states; refit",
+   "Run the expert; ask the copy what it would do; refit the expert",
+   "Add noise to the expert's actions so the copy sees more variety",
+   "Train the copy with PPO after cloning, using the expert's reward"
+  ],
+  "why": "Labels come from the expert, states from the copy: the error is measured where the copy will be tested.",
+  "source": "overview.md week 10 · key formula"
+ },
+ {
+  "id": "df10-038",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "DAgger needs",
+  "kind": "concept",
+  "q": "Which expert can DAgger NOT use?",
+  "choices": [
+   "A recorded human you cannot ask again",
+   "A hand-written rule such as the ankle gain",
+   "The MPPI planner, at about 90 ms per label",
+   "A trained PPO teacher running in simulation"
+  ],
+  "why": "DAgger must query the expert at new states. A rule or a planner can be asked; a recording cannot.",
+  "source": "week10 slides (planning-and-imitation) · DAgger"
+ },
+ {
+  "id": "df10-039",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "BC vs DAgger states",
+  "kind": "concept",
+  "q": "What is the only difference between the BC and DAgger objectives?",
+  "choices": [
+   "Where the states come from: the expert's or the copy's",
+   "Which loss is used: least squares or cross-entropy",
+   "Whether a reward term is added to the fitting loss",
+   "Whether the expert is deterministic or random"
+  ],
+  "why": "BC: s ~ d_expert. DAgger: s ~ d_π, where the copy will actually be tested.",
+  "source": "week10 slides (planning-and-imitation) · Algorithm 15"
+ },
+ {
+  "id": "df10-040",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Error bounds",
+  "kind": "concept",
+  "q": "If one mistake can lose the robot for the rest of a T-step episode, how do the BC and DAgger bounds grow with T?",
+  "choices": [
+   "BC ~ T²ε; DAgger ~ Tε",
+   "BC ~ Tε; DAgger ~ T²ε",
+   "Both ~ T²ε",
+   "Both ~ Tε"
+  ],
+  "why": "Plain copying compounds (εT(T+1)/2); DAgger trains where the copy goes. Upper bounds from the paper.",
+  "source": "week10 slides (planning-and-imitation) · DAgger"
+ },
+ {
+  "id": "df10-041",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Covariate shift",
+  "kind": "concept",
+  "q": "What is covariate shift?",
+  "choices": [
+   "A copy's small mistakes take it to states it never saw",
+   "The expert changes its behaviour between recordings",
+   "The inputs are scaled differently at test time than in training",
+   "The reward drifts slowly as the robot keeps learning"
+  ],
+  "why": "The copy only saw the expert's states; once it strays, it is off its data.",
+  "source": "overview.md week 10 · glossary"
+ },
+ {
+  "id": "df10-042",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Result not cause",
+  "kind": "concept",
+  "q": "What did the 29-input copy of the ankle rule actually learn?",
+  "choices": [
+   "The ankle angle (the action's result); tilt got the wrong sign",
+   "The tilt exactly, with the right sign and a gain of 2",
+   "The clock: what time each of the four pushes arrived",
+   "Nothing: all its weights came out exactly zero"
+  ],
+  "why": "On the expert's path the servo follows its target, so the ankle angle predicts the action better than tilt. Alone it is wrong.",
+  "source": "week10 slides (planning-and-imitation) · what the table teaches, 2"
+ },
+ {
+  "id": "df10-043",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Planner copy fit",
+  "kind": "number",
+  "q": "Copying the planner from 29 inputs: fit error vs the planner's own spread?",
+  "choices": [
+   "0.188 rad of a 0.202 rad spread: mostly dice",
+   "0.003 rad of a 0.202 rad spread: nearly exact",
+   "0.020 rad of a 0.202 rad spread: 90 % explained",
+   "0.202 rad of a 0.003 rad spread: hopeless fit"
+  ],
+  "why": "Most of MPPI's action is whichever random sample won, which no input explains. No copy can beat that floor.",
+  "source": "week10 slides (planning-and-imitation) · the copy table"
+ },
+ {
+  "id": "df10-044",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Planner from tilt",
+  "kind": "number",
+  "q": "The planner copied from the tilt alone: who stands?",
+  "choices": [
+   "Stands at 60 and 75 N, falls at 100 and 150 N",
+   "Stands at all four pushes, like the planner",
+   "Falls at every push, like the 29-input copy",
+   "Stands only at 150 N, falling at the smaller pushes"
+  ],
+  "why": "It learned the planner's average lean: better than holding (which falls at 70), far from the planner.",
+  "source": "week10 slides (planning-and-imitation) · the copy table"
+ },
+ {
+  "id": "df10-045",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Noise floor",
+  "kind": "concept",
+  "q": "Why can no copy of the MPPI planner reach a small fit error, however much data?",
+  "choices": [
+   "Its random samples vary a* for the same state",
+   "Least squares cannot fit 12 outputs at once",
+   "The ridge term forbids fitting it exactly",
+   "The planner's inputs change units each step"
+  ],
+  "why": "E‖g − a*‖² = E‖g − m‖² + E‖a* − m‖². The second term is untouchable.",
+  "source": "week10 slides (planning-and-imitation) · what the table teaches, 1"
+ },
+ {
+  "id": "df10-046",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Floor on input scale",
+  "kind": "concept",
+  "q": "Why does the lab's fit floor each input's spread at 0.01?",
+  "choices": [
+   "An input that never moved would blow up once it does",
+   "To make every input count exactly equally in the fit",
+   "To keep the fit error below 0.01 rad on the recordings",
+   "To turn the least-squares fit into a classifier"
+  ],
+  "why": "Dividing by sd ≈ 0 turns any later change into a huge number. The floor stops division by zero, not trust in the input.",
+  "source": "week10 slides (planning-and-imitation) · least squares, written out"
+ },
+ {
+  "id": "df10-047",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Least squares solution",
+  "kind": "concept",
+  "q": "The lab's copy solves which equation?",
+  "choices": [
+   "(ZᵀZ + ρI′)Θ = ZᵀY, ridge least squares",
+   "Θ = argmax_a Q(Z, a), a greedy table fit",
+   "Θ ← Θ + η(G⁺ − G⁻)ε/2σ, a random search",
+   "Θ = Σ w_k(Θ + ε_k), a weighted average"
+  ],
+  "why": "Normal equations with a small ridge (ρ = 10⁻³) on the weights, none on the bias.",
+  "source": "week10 slides (planning-and-imitation) · least squares, written out"
+ },
+ {
+  "id": "df10-048",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Clock as input",
+  "kind": "trap",
+  "q": "Should adding 'time' to the copy's inputs help copy the planner?",
+  "choices": [
+   "No: the planner never looks at the clock",
+   "Yes: the shove always comes at t = 1 s",
+   "Yes: time is the planner's main input",
+   "No: time cannot be standardised by the fit"
+  ],
+  "why": "A copy should see what the expert's action depends on. Clues it does not use invite spurious fits.",
+  "source": "week10 slides (planning-and-imitation) · part 2"
+ },
+ {
+  "id": "df10-049",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Open-loop walker",
+  "kind": "number",
+  "q": "A time-indexed walker (week 4) as an expert: what happened to its copy?",
+  "choices": [
+   "Walks like the tape, falls to a 40 N shove",
+   "Survives 150 N by stepping, like MPPI",
+   "Cannot walk at all from the clock alone",
+   "Beats the expert by learning to step"
+  ],
+  "why": "Open loop: the expert itself does not react to the robot, so neither does its copy.",
+  "source": "week10 slides (planning-and-imitation) · the rule"
+ },
+ {
+  "id": "df10-050",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "DAgger on the G1",
+  "kind": "number",
+  "q": "An earlier G1 student blind to joint velocities: BC vs DAgger at 100 N?",
+  "choices": [
+   "BC 0 of 20; DAgger (3 rounds) 16 of 20",
+   "BC 16 of 20; DAgger (3 rounds) 0 of 20",
+   "Both 20 of 20, as many as the expert",
+   "Both 0 of 20: velocity is essential"
+  ],
+  "why": "DAgger fixes covariate shift. It does not fix dice: copying MPPI, the training error rose each round.",
+  "source": "week10 slides (planning-and-imitation) · DAgger"
+ },
+ {
+  "id": "df10-051",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Pendulum BC vs DAgger",
+  "kind": "number",
+  "q": "Pendulum, 50 noisy tests: BC on 5 demos, then 4 DAgger rounds?",
+  "choices": [
+   "BC 43–47; DAgger 50 of 50",
+   "BC 50 of 50; DAgger 43–47",
+   "BC 0 of 50; DAgger 16 of 50",
+   "Both 50 of 50 from the start"
+  ],
+  "why": "On a forgiving pendulum DAgger's rounds are worth about as much as more demonstrations (BC on 25 demos: 48–50).",
+  "source": "week10 slides (planning-and-imitation) · BC and DAgger, measured"
+ },
+ {
+  "id": "df10-052",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Copy the goal",
+  "kind": "concept",
+  "q": "How do inverse RL and GAIL differ from behaviour cloning?",
+  "choices": [
+   "They copy the goal (a reward), then do RL on it",
+   "They copy the action, but only at the expert's states",
+   "They need no expert data at all, only a reward",
+   "They plan with the expert's own simulator"
+  ],
+  "why": "Slower, but a copy off the expert's states still knows what to aim for.",
+  "source": "week10 slides (planning-and-imitation) · learning from an expert, sorted"
+ },
+ {
+  "id": "df10-053",
+  "chapter": "Week 10 · MPPI and imitation",
+  "topic": "Imitation is not RL",
+  "kind": "concept",
+  "q": "Is behaviour cloning reinforcement learning?",
+  "choices": [
+   "No: no reward; it is supervised learning",
+   "Yes: it maximises the expert's own return",
+   "Yes: it is off-policy RL with a replay buffer",
+   "No: it is a planning method, like MPPI"
+  ],
+  "why": "Same states, actions and policies, but learned from an expert, not a reward.",
+  "source": "week10 slides (planning-and-imitation) · where this week sits"
+ }
+]

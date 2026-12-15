@@ -199,6 +199,12 @@ function setup() {
       <button class="btn primary" id="start" style="margin-top:4px">Start</button>
       <div class="keys"><kbd>Enter</kbd> start · <kbd>o</kbd> course order · <kbd>m</kbd> mix · <kbd>x</kbd> only missed${cards.some(c => c.star) ? " · <kbd>s</kbd> ★ only" : ""} · <kbd>Esc</kbd> back</div>
     </div>
+    ${deck.practice ? `<div class="card">
+      <h2>Practice open questions</h2>
+      <p class="meta">${deck.practice} exam-style questions with worked solutions. Answer on paper first, then reveal the solution and mark yourself.</p>
+      <button class="btn" id="practice">Open practice questions</button>
+      <div class="keys"><kbd>p</kbd> practice</div>
+    </div>` : ""}
     <div class="card">
       <h2>Progress</h2>
       <table><thead><tr><th></th><th class="num">cards</th><th class="num">seen</th><th class="num">mastered</th><th class="num">right</th></tr></thead>
@@ -217,6 +223,7 @@ function setup() {
   app.querySelector("#missed").onclick = () => { settings.missed = !settings.missed; store.set(setKey(deck.key), settings); setup(); };
   app.querySelector("#starred")?.addEventListener("click", () => { settings.starred = !settings.starred; store.set(setKey(deck.key), settings); setup(); });
   app.querySelector("#start").onclick = start;
+  app.querySelector("#practice")?.addEventListener("click", () => openPractice());
   app.querySelector("#reset").onclick = () => {
     if (confirm(`Wipe all progress for ${deck.title}? This can't be undone.`)) { prog = emptyProg(); store.remove(progKey(deck.key)); setup(); }
   };
@@ -343,6 +350,75 @@ function summary() {
   app.querySelector("#menu").onclick = setup;
 }
 
+// ---------------------------------------------------------------- practice (open questions)
+
+let practice = null;  // { items, i, shown, marks }
+const practiceKey = k => `mq:${k}:practice`;
+
+// Just enough markdown for the worked solutions: code fences, tables, **bold**, `code`, paragraphs.
+function md(text) {
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const out = []; const lines = text.split("\n"); let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.trim().startsWith("```")) {
+      const buf = []; i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) buf.push(lines[i++]);
+      i++; out.push(`<pre>${esc(buf.join("\n"))}</pre>`); continue;
+    }
+    if (l.trim().startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const body = rows.filter(r => !cells(r).every(c => /^:?-+:?$/.test(c) || c === ""));
+      out.push(`<div class="scroll"><table>${body.map((r, j) => `<tr>${cells(r).map(c => j === 0 ? `<th>${inline(c)}</th>` : `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</table></div>`);
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !lines[i].trim().startsWith("```") && !lines[i].trim().startsWith("|")) para.push(lines[i++]);
+    out.push(`<p>${inline(para.join(" "))}</p>`);
+  }
+  return out.join("");
+}
+
+async function openPractice() {
+  setView("loading");
+  const items = await (await fetch(`decks/${deck.key}-practice.json`)).json();
+  practice = { items, i: 0, shown: false, marks: store.get(practiceKey(deck.key), {}) };
+  drawPractice();
+}
+
+function drawPractice() {
+  setView("practice");
+  const { items, i, shown, marks } = practice, it = items[i];
+  const got = items.filter(x => marks[x.id] === "got").length;
+  const tag = marks[it.id] === "got" ? `<span class="meta" style="color:var(--good, #1a7f37)">got it before</span>`
+    : marks[it.id] === "miss" ? `<span class="meta" style="color:var(--bad, #c62828)">missed before</span>` : `<span class="meta">new</span>`;
+  app.innerHTML = `
+    <div class="top"><button class="btn link" id="pback">← Deck menu</button><span class="meta">${i + 1} / ${items.length} · ${got} got it</span></div>
+    <div class="card">
+      <div class="meta">L${it.lecture} · ${esc(it.source)} ${tag}${it.star ? ` · <span class="star-note">★ board topic</span>` : ""}</div>
+      <h2>${esc(it.title.replace(/★/g, "").replace(/\s+:/, ":"))}</h2>
+      ${md(it.q)}
+      ${shown ? `<div class="why">${md(it.a)}</div>` : ""}
+      <div class="row" style="margin-top:12px">
+        ${shown ? `<button class="btn" id="pmiss">Not yet</button><button class="btn primary" id="pgot">I got it</button>`
+                : `<button class="btn primary" id="pshow">Show solution</button>`}
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn link" id="pprev">← Previous</button><button class="btn link" id="pnext">Next →</button></div>
+      <div class="keys"><kbd>Enter</kbd> ${shown ? "I got it" : "show solution"}${shown ? " · <kbd>n</kbd> not yet" : ""} · <kbd>←</kbd>/<kbd>→</kbd> move · <kbd>Esc</kbd> back</div>
+    </div>`;
+  const move = d => { practice.i = (practice.i + d + items.length) % items.length; practice.shown = false; drawPractice(); window.scrollTo(0, 0); };
+  const mark = m => { marks[it.id] = m; store.set(practiceKey(deck.key), marks); move(1); };
+  app.querySelector("#pback").onclick = setup;
+  app.querySelector("#pprev").onclick = () => move(-1);
+  app.querySelector("#pnext").onclick = () => move(1);
+  app.querySelector("#pshow")?.addEventListener("click", () => { practice.shown = true; drawPractice(); });
+  app.querySelector("#pgot")?.addEventListener("click", () => mark("got"));
+  app.querySelector("#pmiss")?.addEventListener("click", () => mark("miss"));
+}
+
 // Keyboard, CLI style: every screen can be driven without the mouse. Held keys don't repeat.
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -357,6 +433,13 @@ document.addEventListener("keydown", e => {
     if (go) tap("#start");
     else if (k === "escape" || k === "backspace") tap("#back");
     else if (toggles[k]) tap(toggles[k]);
+    else if (k === "p") tap("#practice");
+  } else if (view === "practice") {
+    if (k === "escape" || k === "backspace") tap("#pback");
+    else if (k === "arrowright") tap("#pnext");
+    else if (k === "arrowleft") tap("#pprev");
+    else if (go) tap(practice.shown ? "#pgot" : "#pshow");
+    else if (k === "n" && practice.shown) tap("#pmiss");
   } else if (view === "summary") {
     if (go) tap("#again");
     else if (k === "escape" || k === "backspace") tap("#menu");

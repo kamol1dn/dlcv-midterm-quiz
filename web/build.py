@@ -66,6 +66,11 @@ def main() -> None:
             continue
         (OUT / f"{deck['key']}.json").write_text(json.dumps(cards, ensure_ascii=False), encoding="utf-8")
         meta = {k: deck[k] for k in ("key", "title", "subtitle", "exam", "unit", "share", "store") if k in deck}
+        practice = ROOT / deck["dir"] / ".." / "practice.json"  # open questions with worked answers, optional
+        if practice.exists():
+            items = json.loads(practice.read_text(encoding="utf-8"))
+            (OUT / f"{deck['key']}-practice.json").write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+            meta["practice"] = len(items)
         index.append({**meta, "count": len(cards)})
         print(f"{deck['key']}: {len(cards)} cards")
     (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")

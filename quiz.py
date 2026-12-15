@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Midterm flashcards for Deep Learning for Computer Vision ("Robot and AI", weeks 0-6).
 
-    python quiz.py              all weeks
+    python quiz.py              menu: pick a deck, then a mode (like the website)
+    python quiz.py --deck dl    straight into a deck, as before (all weeks)
     python quiz.py 4            only week 4, walking  (any of 0-6; 2 includes 2b, 2b alone is 2b)
     python quiz.py 5 6          several weeks
     python quiz.py --missed     only cards you got wrong and haven't fixed yet
@@ -76,6 +77,19 @@ DECKS = {
     "ai-final": ("ai-final/questions", "progress-ai-final.json", "answers-ai-final.jsonl", None),
     "dl-final": ("dl-final/questions", "progress-dl-final.json", "answers-dl-final.jsonl", None),
 }
+# Menu order, titles and exam slots (same as web/build.py). Practice = open questions with worked answers.
+DECK_INFO = [
+    ("embedded-final", "Embedded Software: FINAL", "Tue 15 Dec 14:00"),
+    ("multimedia-final", "Multimedia Computing: FINAL", "Tue 15 Dec 17:00"),
+    ("ai-final", "Artificial Intelligence: FINAL", "Wed 16 Dec 15:30"),
+    ("dl-final", "Deep Learning for CV: FINAL", "Fri 18 Dec 13:00"),
+    ("distinguished", "Distinguished Lecture (midterm)", "done"),
+    ("embedded", "Embedded Software (midterm)", "done"),
+    ("multimedia", "Multimedia Computing (midterm)", "done"),
+    ("ai", "Artificial Intelligence (midterm)", "done"),
+    ("dl", "Deep Learning for CV (midterm)", "done"),
+    ("distinguished-full", "Distinguished Lecture: full bank", "done"),
+]
 BANK = HERE / "questions"
 PROGRESS = HERE / "progress.json"
 ANSWER_LOG = HERE / "answers.jsonl"  # one line per answered card, so mistakes can be reviewed later
@@ -176,6 +190,10 @@ def merge_progress(a: dict, b: dict) -> dict:
     for cid in sorted(set(a.get("cards", {})) | set(b.get("cards", {}))):  # stable order keeps git diffs small
         sa, sb = a.get("cards", {}).get(cid), b.get("cards", {}).get(cid)
         out["cards"][cid] = sa if tries(sa) >= tries(sb) else sb
+    seen = lambda s: -1 if s is None else s.get("got", 0) + s.get("miss", 0)
+    for pid in sorted(set(a.get("practice", {})) | set(b.get("practice", {}))):
+        pa, pb = a.get("practice", {}).get(pid), b.get("practice", {}).get(pid)
+        out.setdefault("practice", {})[pid] = pa if seen(pa) >= seen(pb) else pb
     return out
 
 
@@ -202,7 +220,7 @@ def sync_pull() -> None:
             local_ans = answer_lines((HERE / log_name).read_text(encoding="utf-8"))
         prog = merge_progress(local_prog, remote_prog)
         lines = sorted(set(local_ans) | set(remote_ans), key=lambda l: json.loads(l).get("time", ""))
-        merged[prog_name] = json.dumps(prog, ensure_ascii=False, indent=0) if prog["cards"] else None
+        merged[prog_name] = json.dumps(prog, ensure_ascii=False, indent=0) if prog["cards"] or prog.get("practice") else None
         merged[log_name] = "".join(l + "\n" for l in lines) if lines else None
         merged[broken] = None
     git("reset", "-q", "--hard", "origin/main")  # code and questions as on GitHub
@@ -534,15 +552,199 @@ def stats(cards: list[dict], prog: dict) -> None:
     print()
 
 
-def main(argv: list[str]) -> None:
+# ---------------------------------------------------------------- menu (python quiz.py with no arguments)
+
+def use_deck(name: str) -> None:
     global BANK, PROGRESS, ANSWER_LOG, EXAM_SHARE
+    folder, prog_name, log_name, EXAM_SHARE = DECKS[name]
+    BANK, PROGRESS, ANSWER_LOG = HERE / folder, HERE / prog_name, HERE / log_name
+
+
+def menu_key(valid: str) -> str:
+    """One key from `valid` (digits stay digits here), or 'enter'."""
+    while True:
+        if READ_KEY:
+            k = READ_KEY()
+        else:
+            s = input(f"{DIM}> {RESET}").strip().lower()
+            k = "enter" if not s else s[0]
+        if k == "enter" or k in valid:
+            return k
+
+
+def clear() -> None:
+    print("\033[2J\033[H", end="")
+
+
+def counts(cards: list[dict], prog: dict) -> tuple[int, int]:
+    states = prog["cards"]
+    seen = sum(1 for c in cards if c["id"] in states)
+    mastered = sum(1 for c in cards if states.get(c["id"], {}).get("box", 0) >= MASTERED)
+    return seen, mastered
+
+
+def practice_items() -> list[dict]:
+    path = BANK.parent / "practice.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def md(text: str) -> str:
+    """Just enough markdown for a terminal: **bold**, `code`, no fences or <details> tags."""
+    import re
+    out = []
+    for line in text.splitlines():
+        if line.strip().startswith("```") or line.strip() in ("<details>", "</details>") or "<summary>" in line:
+            continue
+        line = re.sub(r"\*\*(.+?)\*\*", BOLD + r"\1" + RESET, line)
+        line = re.sub(r"`([^`]+)`", CYAN + r"\1" + RESET, line)
+        out.append(" " + line)
+    return "\n".join(out)
+
+
+def practice(prog: dict) -> None:
+    """Open questions: read, answer on paper, Enter shows the worked solution, then mark it."""
+    items = practice_items()
+    state = prog.setdefault("practice", {})
+    # Never seen first, then the ones you missed, in lecture order; the ones you got go last.
+    rank = lambda it: (0 if it["id"] not in state else 1 if state[it["id"]].get("last") == "miss" else 2)
+    queue = sorted(items, key=lambda it: (rank(it), it["lecture"], it["id"]))
+    try:
+        for n, it in enumerate(queue, 1):
+            st = state.get(it["id"])
+            tag = (f"{CYAN}NEW{RESET}" if st is None else f"{RED}MISSED BEFORE{RESET}" if st.get("last") == "miss"
+                   else f"{GREEN}GOT IT BEFORE{RESET}")
+            clear()
+            star = f"   {YELLOW}{BOLD}★ BOARD TOPIC{RESET}" if it.get("star") else ""
+            print(f" {DIM}L{it['lecture']} · {it['source']} · {n}/{len(queue)}{RESET}   {tag}{star}")
+            print(f" {BOLD}{it['title']}{RESET}")
+            print(" " + "─" * (width() - 1))
+            print(md(it["q"]))
+            print(f"\n {DIM}Work it out on paper. Enter = show the solution · s skip · q back to menu{RESET}")
+            k = menu_key("sq")
+            if k == "q":
+                break
+            if k == "s":
+                continue
+            print("\n " + "─" * (width() - 1))
+            print(md(it["a"]))
+            print(f"\n {DIM}y = I got it · n = not yet · q back to menu{RESET}")
+            k = menu_key("ynq")
+            if k == "q":
+                break
+            if k in ("y", "n"):
+                st = state.setdefault(it["id"], {"got": 0, "miss": 0})
+                st["got" if k == "y" else "miss"] += 1
+                st["last"] = "got" if k == "y" else "miss"
+                save_progress(prog)
+    except (KeyboardInterrupt, EOFError):
+        pass
+    save_progress(prog)
+    got = sum(1 for it in items if state.get(it["id"], {}).get("last") == "got")
+    print(f"\n {BOLD}Practice:{RESET} {got}/{len(items)} marked as got it. Saved.\n")
+
+
+def pick_chapters(cards: list[dict]) -> list[dict]:
+    chapters: dict[int, str] = {}
+    for c in cards:
+        chapters.setdefault(c["chnum"], c["chapter"])
+    clear()
+    for num, name in sorted(chapters.items()):
+        n = sum(1 for c in cards if c["chnum"] == num)
+        print(f"  {BOLD}{num:>3}{RESET}  {name}  {DIM}({n} cards){RESET}")
+    try:
+        picked = input(f"\n Type the numbers you want, e.g. {' '.join(map(str, sorted(chapters)[:2]))}: ")
+    except (KeyboardInterrupt, EOFError):
+        return []
+    want = {w for w in picked.replace(",", " ").split()}
+    return [c for c in cards if str(c["chnum"]) in want or c["week"] in want]
+
+
+def deck_menu(name: str, title: str, exam: str) -> bool:
+    """One deck's modes. Returns False when the user quits the whole program."""
+    use_deck(name)
+    while True:
+        cards, prog = load_cards(), load_progress()
+        items = practice_items()
+        seen, mastered = counts(cards, prog)
+        stars = sum(1 for c in cards if c.get("star"))
+        missed = [c for c in cards if prog["cards"].get(c["id"], {}).get("box", 99) <= 1]
+        clear()
+        print(f" {BOLD}{title}{RESET}   {DIM}{exam}{RESET}")
+        print(f" {DIM}{len(cards)} cards · seen {seen} · mastered {mastered}{RESET}")
+        print(" " + "─" * (width() - 1))
+        opts = [("1", "Play, course order", lambda: play(cards, prog, True)),
+                ("2", "Play, mixed", lambda: play(cards, prog, False))]
+        if stars:
+            opts.append(("3", f"Only ★ ({stars})", lambda: play([c for c in cards if c.get("star")], prog, True)))
+        if missed:
+            opts.append(("4", f"Only the ones I missed ({len(missed)})", lambda: play(missed, prog, True)))
+        opts.append(("5", "Pick chapters", lambda: (lambda cs: cs and play(cs, prog, True))(pick_chapters(cards))))
+        if items:
+            opts.append(("6", f"Practice open questions with worked answers ({len(items)})", lambda: practice(prog)))
+        opts.append(("7", "Stats", lambda: (stats(cards, prog), input(f" {DIM}Enter to go back{RESET}"))))
+        for key, label, _ in opts:
+            print(f"  {BOLD}{key}{RESET}  {label}")
+        print(f"\n {DIM}b back to decks · q quit{RESET}")
+        k = menu_key("".join(o[0] for o in opts) + "bq")
+        if k == "b":
+            return True
+        if k == "q":
+            return False
+        for key, _, run in opts:
+            if k == key:
+                try:
+                    run()
+                except (KeyboardInterrupt, EOFError):
+                    pass
+                if key in "12345":
+                    input(f" {DIM}Enter for the menu{RESET}")
+
+
+def main_menu() -> None:
+    sync_pull()
+    decks = [d for d in DECK_INFO if (HERE / DECKS[d[0]][0]).is_dir()]
+    keys = "1234567890"[:len(decks)]
+    try:
+        while True:
+            clear()
+            print(f" {BOLD}IUT flashcards{RESET}   {DIM}same decks as iut-midterm-flashcards.vercel.app{RESET}")
+            print(" " + "─" * (width() - 1))
+            for key, (name, title, exam) in zip(keys, decks):
+                use_deck(name)
+                cards, prog = load_cards(), load_progress()
+                seen, mastered = counts(cards, prog)
+                extra = f" + {len(practice_items())} practice Qs" if practice_items() else ""
+                when = f"{YELLOW}{exam}{RESET}" if exam != "done" else f"{DIM}midterm done{RESET}"
+                if key == "5":
+                    print(f" {DIM}  ── midterm decks ──{RESET}")
+                print(f"  {BOLD}{key}{RESET}  {title:34} {when:28} "
+                      f"{DIM}{len(cards)} cards{extra} · seen {seen} · mastered {mastered}{RESET}")
+            print(f"\n {DIM}pick a deck · q quit (progress is pushed to GitHub on quit){RESET}")
+            k = menu_key(keys + "q")
+            if k == "q":
+                break
+            if k == "enter":
+                continue
+            name, title, exam = decks[keys.index(k)]
+            if not deck_menu(name, title, exam):
+                break
+    except (KeyboardInterrupt, EOFError):
+        pass
+    sync_push()
+
+
+def main(argv: list[str]) -> None:
+    if not argv or argv == ["menu"]:
+        return main_menu()
     if "--deck" in argv:
         i = argv.index("--deck")
         name = argv[i + 1] if i + 1 < len(argv) else ""
         if name not in DECKS:
             sys.exit(f"--deck takes one of: {', '.join(DECKS)}")
-        folder, prog_name, log_name, EXAM_SHARE = DECKS[name]
-        BANK, PROGRESS, ANSWER_LOG = HERE / folder, HERE / prog_name, HERE / log_name
+        use_deck(name)
         argv = argv[:i] + argv[i + 2:]
     if not (argv and argv[0] == "reset"):
         sync_pull()

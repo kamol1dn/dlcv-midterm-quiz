@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Midterm flashcards for Deep Learning for Computer Vision ("Robot and AI", weeks 0-6).
 
-    python quiz.py              menu: pick a deck, then a mode (like the website)
+    python quiz.py              menu: Enter (or a number) opens a deck straight into cards; q there
+                                shows that deck's modes (mixed, ★ only, missed, chapters, practice, stats)
+                                Every start pulls from GitHub and merges progress card by card; if the code
+                                changed it restarts itself on the new version. Progress is pushed after
+                                each session, every 20 cards, and on quit, so two devices stay in step.
     python quiz.py --deck dl    straight into a deck, as before (all weeks)
     python quiz.py 4            only week 4, walking  (any of 0-6; 2 includes 2b, 2b alone is 2b)
     python quiz.py 5 6          several weeks
@@ -103,6 +107,7 @@ COOLDOWN = 10                           # no repeats within this many cards (mis
 # so this follows how much of the guide each week fills (2 includes 2b).
 EXAM_SHARE = {(0,): 0.10, (1,): 0.15, (2,): 0.20, (3,): 0.12, (4,): 0.15, (5,): 0.14, (6,): 0.14}
 LETTERS = "abcd"
+PUSH_EVERY = 20                         # cards between background pushes to GitHub
 
 os.system("")  # turns on ANSI colours in the classic Windows console
 BOLD, DIM, RED, GREEN, YELLOW, CYAN, RESET = (
@@ -197,15 +202,23 @@ def merge_progress(a: dict, b: dict) -> dict:
     return out
 
 
-def sync_pull() -> None:
-    """Fetch GitHub's copy and merge it into this device's progress; git never merges these files."""
+def sync_pull(quiet: bool = False) -> None:
+    """Fetch GitHub's copy and merge it into this device's progress; git never merges these files.
+    Also brings the code and questions up to date (reset to GitHub's main)."""
     if not (HERE / ".git").exists():
         return
-    print(f"{DIM}Pulling progress from GitHub…{RESET}", flush=True)
+    with GIT_LOCK:
+        _sync_pull(quiet)
+
+
+def _sync_pull(quiet: bool) -> None:
+    if not quiet:
+        print(f"{DIM}Pulling progress from GitHub…{RESET}", flush=True)
     git("rebase", "--abort")  # leftovers from the first version of this script
     git("merge", "--abort")
     if not git("fetch", "-q", "origin"):
-        print(f"{YELLOW}Couldn't pull (offline?). Using the progress on this device.{RESET}")
+        if not quiet:
+            print(f"{YELLOW}Couldn't pull (offline?). Using the progress on this device.{RESET}")
         return
     merged = {}  # every deck's files, so playing one deck never drops another deck's unpushed progress
     for _, prog_name, log_name, _ in DECKS.values():
@@ -231,9 +244,24 @@ def sync_pull() -> None:
             (HERE / name).unlink(missing_ok=True)
 
 
-def sync_push() -> None:
+import threading
+GIT_LOCK = threading.RLock()  # background and menu syncs never run git at once; re-entrant for the push retry
+
+
+def sync_push(quiet: bool = False) -> None:
+    """Commit this device's progress and push it. quiet = background push during play: no output,
+    no merge on failure (the next menu or quit push merges)."""
     if not (HERE / ".git").exists():
         return
+    if not GIT_LOCK.acquire(blocking=not quiet):
+        return
+    try:
+        _sync_push(quiet)
+    finally:
+        GIT_LOCK.release()
+
+
+def _sync_push(quiet: bool) -> None:
     import datetime
     # A fresh git install (Termux) has no name/email, and then every commit fails.
     who = [] if git_out("config", "user.email") else ["-c", "user.name=quiz", "-c", "user.email=quiz@localhost"]
@@ -241,11 +269,16 @@ def sync_push() -> None:
         git("add", *[f for f in SYNC_FILES if (HERE / f).exists()])
         if not git("diff", "--cached", "--quiet") and \
                 not git(*who, "commit", "-q", "-m", f"progress {datetime.datetime.now():%Y-%m-%d %H:%M}"):
-            print(f"{YELLOW}Couldn't commit the progress. Saved on this device only.{RESET}")
+            if not quiet:
+                print(f"{YELLOW}Couldn't commit the progress. Saved on this device only.{RESET}")
             return
-        print(f"{DIM}Pushing progress to GitHub…{RESET}", flush=True)
+        if not quiet:
+            print(f"{DIM}Pushing progress to GitHub…{RESET}", flush=True)
         if git("push", "-q", "origin", "HEAD:main"):
-            print(f"{GREEN}Progress pushed.{RESET}")
+            if not quiet:
+                print(f"{GREEN}Progress pushed.{RESET}")
+            return
+        if quiet:
             return
         if attempt == 0:
             sync_pull()  # the other device pushed in between: merge its progress in and try again
@@ -482,6 +515,8 @@ def play(cards: list[dict], prog: dict, in_order: bool = True) -> None:
             session["n"] += 1
             session["right"] += right
             session["new"] += before is None
+            if session["n"] % PUSH_EVERY == 0:  # so a device left open still shares its progress
+                threading.Thread(target=sync_push, kwargs={"quiet": True}, daemon=True).start()
 
             draw(card, order, prog, cards, session, tag, chosen=chosen, done=True)
             answer = f"{LETTERS[order.index(0)]}) {card['choices'][0]}"
@@ -663,8 +698,16 @@ def pick_chapters(cards: list[dict]) -> list[dict]:
 
 
 def deck_menu(name: str, title: str, exam: str) -> bool:
-    """One deck's modes. Returns False when the user quits the whole program."""
+    """Opening a deck goes straight into cards (course order); q from the cards lands on this deck's
+    modes. Returns False when the user quits the whole program."""
     use_deck(name)
+    sync_pull(quiet=True)  # pick up what the other device did since this one started
+    cards, prog = load_cards(), load_progress()
+    try:
+        play(cards, prog, True)
+    except (KeyboardInterrupt, EOFError):
+        pass
+    sync_push()
     while True:
         cards, prog = load_cards(), load_progress()
         items = practice_items()
@@ -687,8 +730,10 @@ def deck_menu(name: str, title: str, exam: str) -> bool:
         opts.append(("7", "Stats", lambda: (stats(cards, prog), input(f" {DIM}Enter to go back{RESET}"))))
         for key, label, _ in opts:
             print(f"  {BOLD}{key}{RESET}  {label}")
-        print(f"\n {DIM}b back to decks · q quit{RESET}")
+        print(f"\n {DIM}Enter play · b back to decks · q quit{RESET}")
         k = menu_key("".join(o[0] for o in opts) + "bq")
+        if k == "enter":
+            k = "1"
         if k == "b":
             return True
         if k == "q":
@@ -699,13 +744,16 @@ def deck_menu(name: str, title: str, exam: str) -> bool:
                     run()
                 except (KeyboardInterrupt, EOFError):
                     pass
-                if key in "12345":
+                if key in "123456":
+                    sync_push()
                     input(f" {DIM}Enter for the menu{RESET}")
 
 
 def main_menu() -> None:
-    sync_pull()
+    # Decks from DECK_INFO first; any deck added to DECKS later (next semester) shows up too.
+    known = {d[0] for d in DECK_INFO}
     decks = [d for d in DECK_INFO if (HERE / DECKS[d[0]][0]).is_dir()]
+    decks = [(n, n, "") for n in DECKS if n not in known and (HERE / DECKS[n][0]).is_dir()] + decks
     keys = "1234567890"[:len(decks)]
     try:
         while True:
@@ -717,17 +765,17 @@ def main_menu() -> None:
                 cards, prog = load_cards(), load_progress()
                 seen, mastered = counts(cards, prog)
                 extra = f" + {len(practice_items())} practice Qs" if practice_items() else ""
-                when = f"{YELLOW}{exam}{RESET}" if exam != "done" else f"{DIM}midterm done{RESET}"
-                if key == "5":
-                    print(f" {DIM}  ── midterm decks ──{RESET}")
+                when = f"{YELLOW}{exam}{RESET}" if exam != "done" else f"{DIM}done{RESET}"
+                if exam == "done" and decks[keys.index(key) - 1][2] != "done":
+                    print(f" {DIM}  ── earlier decks ──{RESET}")
                 print(f"  {BOLD}{key}{RESET}  {title:34} {when:28} "
                       f"{DIM}{len(cards)} cards{extra} · seen {seen} · mastered {mastered}{RESET}")
-            print(f"\n {DIM}pick a deck · q quit (progress is pushed to GitHub on quit){RESET}")
+            print(f"\n {DIM}pick a deck (Enter = {decks[0][1]}) · q quit · progress syncs with GitHub{RESET}")
             k = menu_key(keys + "q")
             if k == "q":
                 break
             if k == "enter":
-                continue
+                k = keys[0]
             name, title, exam = decks[keys.index(k)]
             if not deck_menu(name, title, exam):
                 break
@@ -736,7 +784,21 @@ def main_menu() -> None:
     sync_push()
 
 
+def code_hash() -> str:
+    import hashlib
+    return hashlib.sha1(Path(__file__).read_bytes()).hexdigest()
+
+
 def main(argv: list[str]) -> None:
+    # Pull progress, questions and code from GitHub. If quiz.py itself changed, run the new version.
+    if argv[:1] != ["reset"] and not os.environ.get("QUIZ_UPDATED"):
+        before = code_hash()
+        sync_pull()
+        if code_hash() != before:
+            import subprocess
+            print(f"{GREEN}Updated from GitHub, restarting with the new version…{RESET}", flush=True)
+            sys.exit(subprocess.call([sys.executable, str(Path(__file__).resolve()), *argv],
+                                     env={**os.environ, "QUIZ_UPDATED": "1"}))
     if not argv or argv == ["menu"]:
         return main_menu()
     if "--deck" in argv:
@@ -746,8 +808,6 @@ def main(argv: list[str]) -> None:
             sys.exit(f"--deck takes one of: {', '.join(DECKS)}")
         use_deck(name)
         argv = argv[:i] + argv[i + 2:]
-    if not (argv and argv[0] == "reset"):
-        sync_pull()
     cards = load_cards()
     if not cards:
         sys.exit(f"No questions found in {BANK}")

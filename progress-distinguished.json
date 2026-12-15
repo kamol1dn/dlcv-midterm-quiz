@@ -1,6 +1,15 @@
 {
 "version": 1,
-"turn": 0,
-"recent": [],
-"cards": {}
+"turn": 1,
+"recent": [
+"ch1-005"
+],
+"cards": {
+"ch1-005": {
+"box": 0,
+"right": 0,
+"wrong": 1,
+"last": 1
+}
+}
 }

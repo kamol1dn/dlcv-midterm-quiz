@@ -46,7 +46,9 @@ def main(argv: list[str]) -> None:
     out_path, files = Path(argv[0]), [Path(a) for a in argv[1:]]
     items = []
     for f in files:
-        prefix = "mock" if "mock" in f.name else "set" + f.stem[:2]
+        # 00-mock-exam → "mock" (keeps the ids already in people's progress), mock-exam-2 → "mock2", 02-problems… → "set02"
+        num = "".join(ch for ch in f.stem if ch.isdigit())
+        prefix = ("mock" if f.stem.startswith("00") else "mock" + num) if "mock" in f.name else "set" + f.stem[:2]
         items += parse(f, prefix)
     out_path.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(items)} questions → {out_path}")
